@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一卦一景 · V15</title>
+<title>一卦一景 · V16</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#24473d;background:#f6f3eb;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif}
 main{width:min(95%,880px);margin:0 auto 40px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:16px 3px}h1,h2,h3{font-family:serif;letter-spacing:.07em;margin:0}h1{font-size:23px}h1:before{content:'景';background:#993f2c;color:#fff6de;margin-right:11px;font-size:16px;padding:5px 7px;border-radius:4px}small,.muted{font-size:13px;color:#63776c}button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid #cbd7cc;background:#fffefa;padding:9px 13px}button{cursor:pointer}button:hover{border-color:#48735c;background:#edf4e9}.solid,button[aria-pressed=true]{background:#30624f;color:white;border-color:#30624f}.solid:hover{background:#204b3d}button:disabled{opacity:.5}input,select{width:100%;min-width:0}button:focus-visible,input:focus,select:focus{outline:2px solid #bd8e42}
@@ -73,6 +73,20 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 #frame{position:relative}#resetZoom{position:absolute;right:8px;top:8px;z-index:1;padding:6px 10px;font-size:13px}
 #details button:not(:first-child) b small:after{content:' ⊕'}#details button[aria-pressed=true] b small:after{content:' ⊖'}
 #qa{background:#fffefa;padding:15px;border-radius:14px}#qa article{padding:10px 0;border-bottom:1px solid #c5d3c3}#qa select{width:auto;max-width:100%}#qa p{margin:3px 0}#qa small{display:block}
+#insight{margin:12px auto 0;max-width:760px}
+#insight .d-grid{margin:0}#insight .d-cell{background:#fbfcf7;padding:9px 14px}
+#insight .d-lab{letter-spacing:.1em;font-size:13px;color:#586f60}
+#insight .d-val{font-size:15px}#insight .d-yiji b{display:inline;margin-right:12px}
+#insight .risk{display:inline-flex;gap:4px;margin-right:10px;vertical-align:middle}
+.risk i{width:7px;height:13px;border:1px solid currentColor;border-radius:1px}
+.risk i.solidbar{background:currentColor}
+#unfold{border:1px solid #c2c6ae;border-radius:15px;background:#faf6ea;color:#295644;padding:12px;width:min(94vw,810px);overflow:auto}
+#unfold::backdrop{background:#182e2bf0}
+#unfold canvas{cursor:default;border-radius:7px;max-height:71vh;object-fit:contain}
+#unfold .row{padding:9px 2px 0;font-family:serif;letter-spacing:.16em}
+#unfold button{font:14px system-ui;padding:5px 12px}
+@media(min-width:1020px){#insight{max-width:none}#insight .d-grid{grid-template-columns:repeat(4,1fr)}}
+@media(max-width:600px){#insight .d-cell,#insight .d-yiji div{padding:8px}#insight .d-val{font-size:14px}#insight .d-yiji b{display:block}}
 </style><main><header><h1>一卦一景</h1><span id="headpath">選問題　›　看畫　›　解景</span><button id="journal">我的卦紀錄</button></header>
 <section id="qa" hidden><div class="row"><h2>解讀試閱</h2><button id="exitQA">返回</button></div><p>同一組牌比較不同問題，試閱不會存入卦紀錄。</p><div class="row"><select aria-label="領域" id="qc"></select><select id="qi" aria-label="問法"></select><select id="qd" aria-label="期間"></select><select id="qm" aria-label="主景"></select><button id="reroll">換三張小牌</button></div><p id="sample"></p><div id="examples"></div></section><section id="history"  hidden><div class="row"><h2>我的卦紀錄</h2><button id="return">返回</button></div><div id="stats"></div><small>自評分布不代表預測準確率。到期但未評的卦會排在最前面。紀錄只保存在這個瀏覽器，請用同一個檔案開啟。</small><div id="past"></div><button id="export">匯出回饋 JSON</button><br><small>匯出領域、問法類型、觀察天數、經過天數、牌組與評價，不含原問題或補充文字。由你決定是否分享。</small></section>
 <section id="form"><div class="row"><h2>想問哪件事？</h2><button id="resume" hidden>回到上一卦</button></div>
@@ -83,10 +97,11 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 <label for="q">你的問題</label><input id="q" maxlength="160" autocomplete="off" placeholder="誰、哪件事、怎樣算有結果？">
 <label>想看多久的趨勢？</label><div id="days"></div><small id="range"></small>
 <button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small></section>
+<dialog id="unfold" aria-label="山水成畫"><canvas id="scrollArt" width="960" height="640"></canvas><div class="row"><span id="brushStage"></span><button id="fastForward">直接看結果</button></div></dialog>
 <section id="out" hidden><div id="top" role="region" aria-labelledby="headline"><small id="path"></small><div id="query"></div><h2 id="headline"></h2><div id="forecast"></div></div>
 <div class="spread"><figure id="frame"><button id="resetZoom" hidden>回到全景</button><canvas id="painting" width="1536" height="1024"></canvas></figure>
 <div id="dash"><div class="sceneTitle"><div class="d-name" id="name"></div><div id="luck"></div><div id="toolbar" class="row"><button id="save">存畫</button></div></div>
-<div id="details"></div><div id="tips"></div></div></div><div class="foot">
+<div id="details"></div><div id="tips"></div></div></div><section id="insight" aria-label="情境分析"></section><div class="foot">
 <div id="legend">僅供自我整理。請以實際通知與可核實資訊為準。</div><section id="feedback"><h3>回頭看，這一卦準嗎？</h3><small id="until"></small><div id="votes"></div><details id="comment"><summary>補充實際結果（選填）</summary><textarea id="note" rows="3" maxlength="400" aria-label="實際結果" placeholder="例如：新人確定會來，但比預期晚兩週。"></textarea></details><small role="status" id="saved"></small></section><button id="again">再問一句</button></div></section></main><script>
 (()=>{
 const $=id=>document.getElementById(id),W=1536,H=1024,cv=$('painting'),ctx=cv.getContext('2d'),images={},PI=Math.PI
@@ -553,7 +568,7 @@ function visit(){
  tag(47,x,y-h*.44,w*.52)
 }
 
-function paint(){
+function paint(base=null){
 $('resetZoom').hidden=focus<0
 marks=[];seed=state.seed;main=state.ms.at(-1);animal=(state.cards.find(x=>x>=40)??39)-40
 let [fire,water,wind,dirt]=seq(4).map(k=>state.cards.filter(i=>Math.floor(i/10)===k).sort((a,b)=>b-a).flatMap(i=>Array(i%10+1).fill(i)))
@@ -562,6 +577,7 @@ hasRice=dirt.length>0;hasWind=wind.length>0;hasCherry=fire.length>0;hasLily=wate
 habitat()
 scene()
 if(active&&(hasWind||hasRice||field))land()
+if(base){base.save();if(mirror){base.translate(960,0);base.scale(-1,1)}base.drawImage(cv,0,0,960,640);base.restore()}
 fauna.clearRect(0,0,W,H);ink.clearRect(0,0,W,H)
 if(animal>=0&&!hide){c=fauna;creature(animal);blend(c,true)}
 c=ink;if(water.length){
@@ -697,7 +713,7 @@ function windowNote(q,s,o){
  const slow=pace[s.ms.at(-1)]<0
  let line=g?'先看'+next+'。':p===4?'人選已有意願，剩下的變數是交接與到職時間。':p===3?'錄取通知已發出，接下來看對方是否接受，再談到職日。':n<=14?'較適合看有沒有新消息，直接等到報到可能太早。':slow&&n===30?'較可能先有合適人選的消息，報到可能還要再等。':n>30?'可以觀察從選人到敲定報到日的進展，交接仍可能拉長等待。':'先看'+next+'，報到還要等雙方敲定時間。'
  if(o.idx<2&&p<3)line='流程可能反覆，先看'+next+'。'
- return n+' 天內｜'+line+(g||p===4?'':'排工作時，先按現有人力安排。')
+ return n+' 天內｜'+line
 }
 const suitNotes=['有動力，還需要把想法化成行動。','留意彼此的期待和感受。','先核對訊息，釐清分歧。','重點在時間、資源和實際安排。']
 const numbers=['剛起步','需要取捨','合作成形','有穩定基礎','容易變動','依靠合作','有堅持也有阻力','需要持續投入','重視自身需求','走到收尾']
@@ -733,7 +749,8 @@ function interpret(s,q){
  let outcome=hire?(phase===4?'人選已接受':idx>2?'補人有望':idx<2?'補人仍有阻力':'補人尚未明朗'):(idx>2?'有順利推進的機會':idx<2?'目前阻力偏多':'走向仍待觀察')
  const person=court===undefined?'牌面未指向特定人物':hire&&court===52?'能核准人力的主管':['有決定權的人','願意協調的人','實際推動的人','提供新消息的人'][court%4]
  const detail=i=>{
- if(i>=40)return hire?(i===52?'主事者可能寧缺勿濫，重視經驗和穩定度，篩選會花時間。':['用人主管的決定可能左右進度。','雙方期待能否談攏，可能取決於居中協調的人。','有人積極推進，消息可能來得快。','可能先有初步消息，還要等正式決定。'][i%4]):person+'可能影響進展。'
+ if(i>=40)return hire&&phase<3?(i===52?'主事者可能寧缺勿濫，重視經驗和穩定度，篩選會花時間。':['用人主管的決定可能左右進度。','雙方期待能否談攏，可能取決於居中協調的人。','有人積極推進，消息可能來得快。','可能先有初步消息，還要等正式決定。'][i%4]):person+'可能影響進展。'
+ if(hire&&phase===4)return (i===18?'彼此期待較接近，有利於後續磨合':i===39?'分工有望逐漸穩定':numbers[i%10])+'。'+suitNotes[Math.floor(i/10)]
  if(hire)return hiringNotes[i].replace(/。?$/,'。')
  return numbers[i%10]+'。'+suitNotes[Math.floor(i/10)]}
  let head=[outcome,trend,hire&&q.intent===0?'報到日還看不出來':timed?'日期尚難確定':''].filter(Boolean).join('，')
@@ -749,6 +766,56 @@ function interpret(s,q){
  const watch=hire?step[1]:signals[q.sub]||profile[2]
  const check=hire?(g?goalChecks[g]:step[2]):'留意'+watch+'。'
  return {head,idx,risk,trend,person,detail,watch,check,outcome,now:hire?(phase?step[0]:'招募階段尚待確認'):profile[0],yes:hire?'主動確認下一步':profile[1],no:hire?'先把新人算進排班':profile[3],condition:hire?(a.includes(39)?'員額、預算與報到通知':'招募核准與錄取通知'):profile[2],timed}
+}
+function naturalName(i){return i>=40?animals[i-40]:flowers[i/10|0]+' × '+(i%10+1)}
+const hiringPros={0:'有開缺機會',3:'團隊有望添人',5:'人選可望獲認可',7:'聯繫可能加快',10:'有人感興趣',11:'雙方期待接近',12:'容易融入團隊',15:'熟人引薦',18:'人選合拍',19:'磨合順利',20:'條件漸明',25:'安排有轉機',30:'資源有望到位',32:'分工更明確',35:'人力有支援',37:'重視能力',38:'有望獨立作業',39:'有望穩定任職'}
+const hiringCons={1:'方向未定',4:'篩選意見不一',6:'標準較嚴',8:'後段易反覆',9:'交接負擔重',13:'條件吸引力不足',14:'人選可能改變心意',16:'人選難取捨',17:'意願可能變動',21:'決定暫緩',22:'期待有落差',23:'消息暫停',24:'內部意見不一',26:'口頭消息未定',27:'條件受限制',28:'等待容易焦慮',29:'原安排可能中止',31:'預算需取捨',33:'員額受限',34:'資源不足',36:'尚需時間'}
+const actions={
+面試:['整理最能說明能力的案例','把面試氣氛當成錄取','下一輪通知到來時'],
+離職:['列出交接項目和時間','低估交接所需時間','離職日與交接安排明確後'],
+復合:['從一次輕鬆的對話開始','把一次回覆當成復合','對方願意談過去的分歧時'],
+曖昧:['試著約一次具體的見面','用回訊速度衡量心意','彼此都願意主動聯絡時'],
+考試:['用限時練習找出弱項','只重讀已經熟悉的章節','下一次模擬測驗後'],
+搬家:['預留新舊住處的交接時間','把搬遷和退租排得太近','入住日期確定後'],
+求職:['針對職缺調整履歷','只等一間公司的回音','收到面試邀請時'],
+升遷:['整理具體工作成果','把新增工作當成升遷承諾','考核或職務調整前'],
+轉職:['比較新職務的實際內容','只憑口頭承諾離職','收到書面條件後']}
+function facets(q,s,o){
+ const m=s.ms.at(-1),p=q.phase,h=q.hire,fast=pace[m],pro=[],con=[]
+ const plus=['新機會','選擇空間','合作成形','基礎穩定','有調整空間','有人協助','已有累積','持續投入','需求明確','接近收尾']
+ const minus=['仍在起步','難以取捨','分工未明','容易停滯','變動較多','依賴配合','阻力尚在','耗費心力','容易忽略其他需求','收尾壓力']
+ for(const i of s.cards){
+  if(i>=40){
+   if(h&&p<4&&i===52)con.push('黑熊 · 把關較嚴，可能慢些')
+   else if(i%4===1)pro.push(naturalName(i)+' · 有人協調')
+   else if(i%4===2)pro.push(naturalName(i)+' · 有人推動')
+   else if(i%4===3)con.push(naturalName(i)+' · 消息尚待確認')
+   continue
+  }
+  const label=flowers[i/10|0]+(i%10+1)+' · '
+  if(h&&p!==4){if(hiringPros[i])pro.push(label+hiringPros[i]);if(hiringCons[i])con.push(label+hiringCons[i]);continue}
+  const positive=[3,5,7,8,9].includes(i%10)||[11,12].includes(i)
+  const negative=[4,6].includes(i%10)||[13,20].includes(i)
+  if(negative)con.push(label+minus[i%10])
+  else if(positive)pro.push(label+plus[i%10])
+ }
+ const [yes,no,when]=h?[
+ ['把急件和可延後的工作分開','先安排短期支援','整理交接要點','保留交接時間','準備新人第一週的工作'][p],
+ ['把到職時間當成已定案','把申請當成核准','把面試當成錄取','把發出通知當成接受','日期未定就排滿工作'][p],
+ ['出現面試或交接安排時','員額正式核准後','面試結果明朗時','候選人明確答覆後','到職日敲定後'][p]
+ ]:actions[q.sub]||[o.yes,o.no,fast<0?'先小步嘗試，等回應再推進':fast>0?'近期先做能調整的一步':'條件明朗後再決定']
+ const topic=QTREE[cats[q.cat]].includes(q.sub)?q.sub:'其他'
+ const now=h?['尚不清楚補人走到哪一步','員額仍在等核准','正在面試，尚未定案','已發錄取通知，等對方回覆','已接受錄取，等報到日'][p]:topic+' · '+['目前阻力較大','條件還在磨合','目前仍有變數','已有推進空間','有利條件較多'][o.idx]
+ const next=h?['職缺進度','員額審核','人選去留','錄取意願','到職時間'][p]:'後續安排'
+ const future=next+(o.idx<2?'可能反覆':o.idx===2?'仍有變數':'有望明朗')+'，'+(fast<0?'需要時間':fast>0?'變化較快':'步調平穩')
+ const risk=['低','偏低','中等','偏高','高'][o.risk-1]
+ const cells=[['當前處境',now],['未來走勢',future],['有利因素',pro.slice(0,2).join('、')||'暫無明顯助力','good'],['不利因素',con.slice(0,2).join('、')||(fast<0?'等待時間可能拉長':'暫無明顯阻力'),'bad'],['風險程度',risk],['關鍵人物',o.person],['行動方向',h?['先穩住現有人力','保留調度彈性','預作交接準備','等待明確答覆','著手規劃到職安排'][p]:o.idx<2?'縮小範圍，保留退路':o.idx>2?'主動推進，分段確認':'先釐清'+guidance[q.cat][0]],['行動時機',when]]
+ return {cells,yes,no}
+}
+function panel(q,s,o){
+ const {cells,yes,no}=facets(q,s,o)
+ const bars='<span class="risk" aria-hidden="true">'+seq(5).map(i=>'<i class="'+(i<o.risk?'solidbar':'')+'"></i>').join('')+'</span>'
+ return '<div class="d-grid">'+cells.map(([name,value,kind],i)=>'<div class="d-cell '+(kind||'')+'"><div class="d-lab">'+name+'</div><div class="d-val">'+(i===4?bars:'')+value+'</div></div>').join('')+'</div><div class="d-yiji"><div class="yi"><b>✓ 宜</b>'+yes+'</div><div class="ji"><b>× 忌</b>'+no+'</div></div>'
 }
 function display(){
  const q=last,s=state,o=interpret(s,q),m=s.ms.at(-1)
@@ -767,30 +834,85 @@ function display(){
  const thumb=document.createElement('canvas');thumb.width=thumb.height=88
  thumb.getContext('2d').drawImage(cv,430,0,676,676,0,0,88,88)
  const icon=m===17?stars:'<img alt="" src="'+thumb.toDataURL()+'">'
- const note=m===17&&q.hire?'補人有希望，但進展偏慢。':meanings[m]+'。'
- sky.innerHTML='<span class="skyIcon">'+icon+'</span><b>'+sceneLabel+'<small>主景 · '+m+'</small></b><span>'+note+(q.hire&&earth>=2?'土牌偏多，挑對人比趕時間更重要。':'')+'</span>'
+ const note=m===17&&q.hire&&o.idx>2?'補人有希望，但進展偏慢。':meanings[m]+'。'
+ sky.innerHTML='<span class="skyIcon">'+icon+'</span><b>'+sceneLabel+'</b><span>'+note+(q.hire&&q.phase<3&&earth>=2?'挑對人比趕時間更重要。':'')+'</span>'
  sky.onclick=()=>{focus=-1;paint();Array.from(details.children).slice(1).forEach(x=>x.setAttribute('aria-pressed',false));$('frame').scrollIntoView({behavior:'smooth',block:'center'})}
  details.appendChild(sky)
  s.cards.forEach((i,j)=>{
  const label=i>=40?animals[i-40]:flowers[i/10|0]+' × '+(i%10+1)
  let key=i>=40?'a'+(i-40):['p8','p0','p14','p12'][i/10|0]
  let row=document.createElement('button')
- row.innerHTML='<img alt="" src="'+images[key].src+'"><b>'+label+'<small>'+short(i)+'</small></b><span>'+o.detail(i)+'</span>'
- row.setAttribute('aria-pressed',focus===j)
+ row.innerHTML='<img alt="" src="'+images[key].src+'"><b>'+label+'</b><span>'+o.detail(i)+'</span>'
+ row.title='放大查看'+label;row.setAttribute('aria-pressed',focus===j)
  row.onclick=()=>{focus=focus===j?-1:j;paint();Array.from(details.children).slice(1).forEach((x,k)=>x.setAttribute('aria-pressed',focus===k));$('frame').scrollIntoView({behavior:'smooth',block:'center'})}
  details.appendChild(row)
  })
- text('tips',windowNote(q,s,o))
- cv.setAttribute('aria-label',themes[m]+'，'+s.cards.map(short).join('、'))
+ text('tips',windowNote(q,s,o));$('insight').innerHTML=panel(q,s,o)
+ cv.setAttribute('aria-label',themes[m]+'，'+s.cards.map(naturalName).join('、'))
 }
+function sketchCanvas(){
+ const el=document.createElement('canvas');el.width=960;el.height=640;return el.getContext('2d')
+}
+function unfold(base){
+ const dlg=$('unfold'),screen=$('scrollArt').getContext('2d'),plants=sketchCanvas(),work=sketchCanvas(),mask=sketchCanvas()
+ plants.save();if(mirror){plants.translate(960,0);plants.scale(-1,1)}
+ plants.globalAlpha=.965;plants.drawImage(ink.canvas,0,0,960,640);plants.restore()
+ const paper='#f8f3e6',ease=u=>Math.min(1,Math.max(0,u))
+ const drawWash=(source,t,up)=>{
+  if(t<=0)return
+  if(t>=1){screen.drawImage(source,0,0,960,640);return}
+  work.clearRect(0,0,960,640);work.drawImage(source,0,0,960,640)
+  work.save();work.globalCompositeOperation='destination-in'
+  mask.clearRect(0,0,960,640);mask.save()
+  if(up){mask.translate(960,640);mask.scale(-1,-1)}
+  const y=-130+t*890
+  const grad=mask.createLinearGradient(0,y-98,0,y+110)
+  grad.addColorStop(0,'#000');grad.addColorStop(.5,'#000a');grad.addColorStop(1,'#0000')
+  mask.fillStyle=grad
+  for(let x=0;x<960;x+=4){
+   const offset=28*Math.sin(x*.012+t*6)+13*Math.sin(x*.04)+4*Math.sin(x*.21)
+   mask.save();mask.translate(0,offset);mask.fillRect(x,-80,4,800);mask.restore()
+  }
+  mask.restore();work.drawImage(mask.canvas,0,0)
+  work.restore();screen.drawImage(work.canvas,0,0)
+ }
+ let done=false,raf,start,stage=-1
+ function finish(){
+  if(done)return
+  done=true;cancelAnimationFrame(raf);dlg.oncancel=null;$('fastForward').onclick=null
+  if(dlg.open)dlg.close()
+  $('out').hidden=false;window.scrollTo(0,0)
+ }
+ function frame(time){
+  if(done)return
+  start??=time
+  const t=time-start
+  if(t>=3000){finish();return}
+  const step=t<1190?0:t<2110?1:2
+  if(step!==stage){stage=step;$('brushStage').textContent=['遠山入墨','草木著色',animal>=0?'生靈入景':'山水成景'][step]}
+  screen.fillStyle=paper;screen.fillRect(0,0,960,640)
+  drawWash(base.canvas,t/1700,false)
+  drawWash(plants.canvas,(t-1110)/1330,true)
+  const u=ease((t-2110)/730)
+  screen.globalAlpha=u*u*(3-2*u);screen.drawImage(cv,0,0,960,640);screen.globalAlpha=1
+  raf=requestAnimationFrame(frame)
+ }
+ $('fastForward').onclick=finish;dlg.oncancel=e=>{e.preventDefault();finish()}
+ screen.fillStyle=paper;screen.fillRect(0,0,960,640)
+ dlg.showModal();raf=requestAnimationFrame(frame)
+}
+
 function openDraw(){
  let text=$('q').value.trim(),sub=$('sub').value
  if(/醫療|健康|生病|癌症|用藥|診斷|病情|手術|懷孕|治療/.test(text)){$('q').setCustomValidity('不提供健康或醫療占卜，請改問其他生活議題。');$('q').reportValidity();return}
  let hire=cat===1&&sub==='招募補人'
  last={goal:$('phase').hidden?0:+$('goal').value||0,days,date:period(days),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||sub+' · '+$('intent').value,hire,phase:$('phase').hidden?0:$('stage').selectedIndex}
  state=randomDeal(false)
- focus=-1;hide=false;paint();display();remember()
- $('form').hidden=true;$('out').hidden=false
+ const animate=typeof requestAnimationFrame==='function'&&typeof $('unfold').showModal==='function'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+ const base=animate?sketchCanvas():null
+ focus=-1;hide=false;paint(base);display();remember()
+ $('form').hidden=true;$('out').hidden=animate
+ if(animate)unfold(base)
  window.scrollTo(0,0)
 }
 const storageKey='onedraw.feedback.10',answers=['準','部分準','不準','還不知道']
@@ -886,7 +1008,7 @@ function qaSetup(){
  $('examples').replaceChildren()
  for(const {q,o,tip} of list){
  const el=document.createElement('article')
- el.innerHTML='<small>'+cats[q.cat]+' · '+intents[q.intent]+'</small><b>'+q.text+'</b><p>'+['大凶','偏凶','中平','偏吉','大吉'][o.idx]+' ｜ '+o.head+'。</p><p>'+tip+'</p><details><summary>三張小牌</summary>'+hand.cards.map(x=>short(x)+'　'+o.detail(x)).join('<br>')+'</details>'
+ el.innerHTML='<small>'+cats[q.cat]+' · '+intents[q.intent]+'</small><b>'+q.text+'</b><p>'+['大凶','偏凶','中平','偏吉','大吉'][o.idx]+' ｜ '+o.head+'。</p><p>'+tip+'</p><details><summary>情境分析與小牌</summary>'+panel(q,hand,o)+''+hand.cards.map(x=>short(x)+'　'+o.detail(x)).join('<br>')+'</details>'
  $('examples').appendChild(el)
  }
  }
