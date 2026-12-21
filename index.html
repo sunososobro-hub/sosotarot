@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>一卦一景 · V13</title>
+<title>一卦一景 · V14</title>
 <style>
 *{box-sizing:border-box}body{margin:0;color:#24473d;background:#f6f3eb;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif}
 main{width:min(95%,880px);margin:0 auto 40px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:16px 3px}h1,h2,h3{font-family:serif;letter-spacing:.07em;margin:0}h1{font-size:23px}h1:before{content:'景';background:#993f2c;color:#fff6de;margin-right:11px;font-size:16px;padding:5px 7px;border-radius:4px}small,.muted{font-size:13px;color:#63776c}button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid #cbd7cc;background:#fffefa;padding:9px 13px}button{cursor:pointer}button:hover{border-color:#48735c;background:#edf4e9}.solid,button[aria-pressed=true]{background:#30624f;color:white;border-color:#30624f}.solid:hover{background:#204b3d}button:disabled{opacity:.5}input,select{width:100%;min-width:0}button:focus-visible,input:focus,select:focus{outline:2px solid #bd8e42}
@@ -62,6 +62,14 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 #details{margin-top:9px}#details .skyIcon{display:grid;place-items:center;width:100%;aspect-ratio:1;border-radius:50%;overflow:hidden}
 .skyIcon svg{width:100%;display:block}
 #details .skyIcon img{width:100%;height:100%;object-fit:cover}
+#top{max-width:760px;margin:0 auto 12px;padding:12px 16px;background:#f1f6ed;border:1px solid #a9bfac;border-radius:14px}
+#top #path{display:block;font-size:12px;color:#526b5d}
+#top #query{font-size:15px;color:#38584a}
+#top h2{color:#153f32;font-weight:700;line-height:1.42;margin:4px auto 6px;letter-spacing:.035em}
+#top #forecast{color:#536858;text-wrap:balance}
+#toolbar #save{padding:5px 13px;color:#285440;border-color:#adc3b4}
+@media(min-width:1020px){#top{max-width:none}}
+@media(max-width:520px){#top{padding:10px;margin-bottom:8px}#top #forecast{font-size:12px}#toolbar #save{padding:5px 9px}}
 </style><main><header><h1>一卦一景</h1><span id="headpath">選問題　›　看畫　›　解景</span><button id="journal">我的卦紀錄</button></header>
 <section id="history" hidden><div class="row"><h2>我的卦紀錄</h2><button id="return">返回</button></div><div id="stats"></div><small>自評分布不代表預測準確率。到期但未評的卦會排在最前面。紀錄只保存在這個瀏覽器，請用同一個檔案開啟。</small><div id="past"></div><button id="export">匯出回饋 JSON</button><br><small>匯出領域、問法類型、觀察天數、經過天數、牌組與評價，不含原問題或補充文字。由你決定是否分享。</small></section>
 <section id="form"><div class="row"><h2>想問哪件事？</h2><button id="resume" hidden>回到上一卦</button></div>
@@ -72,9 +80,9 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 <label for="q">你的問題</label><input id="q" maxlength="160" autocomplete="off" placeholder="誰、哪件事、怎樣算有結果？">
 <label>想看多久的趨勢？</label><div id="days"></div><small id="range"></small>
 <button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small></section>
-<section id="out" hidden><div id="top"><small id="path"></small><div id="query"></div><h2 id="headline"></h2><div id="forecast"></div></div>
+<section id="out" hidden><div id="top" role="region" aria-labelledby="headline"><small id="path"></small><div id="query"></div><h2 id="headline"></h2><div id="forecast"></div></div>
 <div class="spread"><figure id="frame"><canvas id="painting" width="1536" height="1024"></canvas></figure>
-<div id="dash"><div class="sceneTitle"><div class="d-name" id="name"></div><div id="luck"></div><div id="toolbar" class="row"><button id="layout">換景</button><button id="save">存畫</button><button id="feedbackJump">回饋</button></div></div>
+<div id="dash"><div class="sceneTitle"><div class="d-name" id="name"></div><div id="luck"></div><div id="toolbar" class="row"><button id="save">存畫</button></div></div>
 <div id="details"></div><div id="tips"></div></div></div><div class="foot">
 <div id="legend">僅供自我整理。請以實際通知與可核實資訊為準。</div><section id="feedback"><h3>回頭看，這一卦準嗎？</h3><small id="until"></small><div id="votes"></div><details id="comment"><summary>補充實際結果（選填）</summary><textarea id="note" rows="3" maxlength="400" aria-label="實際結果" placeholder="例如：新人確定會來，但比預期晚兩週。"></textarea></details><small role="status" id="saved"></small></section><button id="again">再問一句</button></div></section></main><script>
 (()=>{
@@ -758,7 +766,6 @@ function initJournal(){
  }catch{}
  $('journal').onclick=()=>{previous=!$('out').hidden;$('out').hidden=$('form').hidden=true;$('history').hidden=false;listPast();window.scrollTo(0,0)}
  $('return').onclick=()=>{$('history').hidden=true;$('out').hidden=!previous;$('form').hidden=previous}
- $('feedbackJump').onclick=()=>$('feedback').scrollIntoView({behavior:'smooth',block:'center'})
  $('note').oninput=()=>{if(current){current.note=$('note').value;current.updated=Date.now();persist();statusText()}}
  $('export').onclick=()=>{
  let data=records.filter(o=>o.vote!=null).map(o=>({domain:cats[o.q.cat],questionType:intents[o.q.intent],days:o.q.days,daysElapsed:o.dayVoted-o.day,major:o.s.ms.map(i=>themes[i]),minor:o.s.cards.map(short),feedback:answers[o.vote]}))
@@ -820,7 +827,6 @@ function setup(){
  $('intent').innerHTML=opt(intents);$('intent').onchange=suggested;$('sub').onchange=()=>{$('stage').selectedIndex=0;$('goal').value='0';$('q').value='';resetGoals()};$('stage').onchange=resetGoals;$('goal').onchange=suggested;choose(1);span(30)
  $('q').oninput=()=>$('q').setCustomValidity('');$('ask').disabled=false
  $('ask').onclick=()=>openDraw()
- $('layout').onclick=()=>{state.view=shot+1;state.seed+=17873;focus=-1;paint();display()}
  $('save').onclick=()=>{let before=focus;focus=-1;paint();let a=document.createElement('a');a.download=themes[main]+'.png';a.href=cv.toDataURL();a.click();focus=before;paint()}
 
  cv.onclick=()=>document.fullscreenElement?document.exitFullscreen():$('frame').requestFullscreen?.()
