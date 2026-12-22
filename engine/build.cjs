@@ -1,0 +1,15 @@
+// Re-embed maintained source into the standalone HTML. No network dependencies.
+const fs=require('node:fs'),path=require('node:path')
+const target=path.resolve(__dirname,'../index.html')
+let html=fs.readFileSync(target,'utf8')
+const bundle=['card-data.js','context-data.js','interpret.js'].map(x=>fs.readFileSync(path.join(__dirname,x),'utf8').trimEnd()).join('\n')+'\n'
+const start='// V18 ENGINE START\n',end='// V18 ENGINE END'
+const first=html.indexOf(start),last=html.indexOf(end,first+start.length)
+if(first<0||last<0)throw Error('engine markers absent')
+html=html.slice(0,first+start.length)+bundle+html.slice(last)
+const feedback=fs.readFileSync(path.join(__dirname,'feedback.js'),'utf8')
+const a=html.indexOf('// Explicit local-first feedback:'),b=html.indexOf('function remember(){',a)
+if(a<0||b<0)throw Error('feedback markers absent')
+html=html.slice(0,a)+feedback+html.slice(b)
+fs.writeFileSync(target,html)
+console.log('V18 HTML rebuilt')
