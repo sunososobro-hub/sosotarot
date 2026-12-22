@@ -75,3 +75,5 @@ V18 首次測試：72,160 次批次運行（82 個選項 × 8 問法 × 5 天數
 
 - `interpret.js` 的 `PRESETS`：戀愛時機、戀愛結果、求職時機各四句，各有自己的觀察訊號與行動建議；其他組合顯示一句範例。
 - 點按鈕（文字未改）會把該句記在 `question`；自己打的問題只有勾選 `shareAsk`（預設不勾）才上傳。關閉匿名統計則都不傳。Worker 與 D1 欄位不變。
+
+- 第二輪筆觸融合與遮擋改善的固定種子 A/B 比較：[01–08](art-review/compare-1.jpg)、[09–16](art-review/compare-2.jpg)、[17–24](art-review/compare-3.jpg)；可用 `node engine/art-compare.cjs <第一輪樣張目錄>` 重建。

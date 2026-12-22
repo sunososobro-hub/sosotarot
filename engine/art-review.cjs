@@ -44,20 +44,20 @@ eval(prefix+art+'\n'+atlas+`
   state={m:ms[0],ms,cards,seed};focus=-1;hide=false
   const st=Date.now(),tags=paint();times.push(Date.now()-st)
   const found={};for(const p of tags){found[p.id]=(found[p.id]||0)+1;assert(p.x>=0&&p.x<=W&&p.y>=0&&p.y<=H,'offscreen mark '+JSON.stringify(p))}
-  assert.deepEqual(found,expected(cards));assert.deepEqual(counts(artPlan),expected(cards))
+  assert.deepEqual(found,expected(cards));assert.deepEqual(counts(artPlan),expected(cards));assert(artPigmentBytes<=ART_PIGMENT_BUDGET)
   const image=cv.toBuffer('image/jpeg',91),file=String(i+1).padStart(2,'0')+'.jpg'
   fs.writeFileSync(path.join(out,file),image);layouts.add(artPlan.layout)
   manifest.push({file,major:ms,minor:cards,seed,layout:artPlan.layout,mirror,counts:found,sha256:hash(image)})
   console.log(file,artPlan.layout,ms.join('>'),cards.join(','),times.at(-1)+'ms')
-  if(i===0){const before=hash(image);paint();assert.equal(hash(cv.toBuffer('image/jpeg',91)),before);focus=0;paint();assert.notEqual(hash(cv.toBuffer('image/jpeg',91)),before);focus=-1}
+  if(i===0){const before=hash(image);paint();assert.equal(hash(cv.toBuffer('image/jpeg',91)),before);artLastKey='';artPigmentCache.clear();artPigmentBytes=0;paint();assert.equal(hash(cv.toBuffer('image/jpeg',91)),before);focus=0;paint();assert.notEqual(hash(cv.toBuffer('image/jpeg',91)),before);focus=-1}
  }
  assert.equal(layouts.size,ART_LAYOUTS.length)
  // Contact sheets deliberately identify only fixture ID; review without card labels.
  for(let j=0;j<3;j++){
-  const sheet=createCanvas(1280,4*438),g=sheet.getContext('2d');g.fillStyle='#e7e0d0';g.fillRect(0,0,sheet.width,sheet.height);g.font='16px sans-serif';g.fillStyle='#332b24'
-  for(let i=0;i<8;i++){const f=manifest[j*8+i],im=await loadImage(path.join(out,f.file)),x=i%2*640,y=Math.floor(i/2)*438;g.drawImage(im,x+8,y+23,624,416);g.fillText(f.file.slice(0,2),x+8,y+18)}
+  const sheet=createCanvas(1280,4*444),g=sheet.getContext('2d');g.fillStyle='#e7e0d0';g.fillRect(0,0,sheet.width,sheet.height);g.font='16px sans-serif';g.fillStyle='#332b24'
+  for(let i=0;i<8;i++){const f=manifest[j*8+i],im=await loadImage(path.join(out,f.file)),x=i%2*640,y=Math.floor(i/2)*444;g.drawImage(im,x+8,y+23,624,416);g.fillText(f.file.slice(0,2),x+8,y+18)}
   fs.writeFileSync(path.join(out,'sheet-'+(j+1)+'.jpg'),sheet.toBuffer('image/jpeg',91))
  }
- fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({art:ART_VERSION,fixtures:manifest},null,2)+'\\n')
- console.log('PASS '+manifest.length+' rendered fixtures, 6 layouts, deterministic repaint & zoom; render ms median='+(times.sort((a,b)=>a-b)[times.length>>1]))
+ fs.writeFileSync(path.join(out,'manifest.json'),JSON.stringify({art:ART_VERSION,revision:ART_REVISION,fixtures:manifest},null,2)+'\\n')
+ console.log('PASS '+manifest.length+' rendered fixtures, 6 layouts, deterministic cached/uncached repaint & zoom; render ms median='+(times.sort((a,b)=>a-b)[times.length>>1]))
 })().catch(e=>{console.error(e);process.exitCode=1})`)
