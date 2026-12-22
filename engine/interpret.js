@@ -43,28 +43,68 @@ const stageRx=[/投(?:遞|了|完|過)?履歷|頭履歷|送出履歷|履歷已�
 // Quick questions for the most asked combinations: [text, what to watch, what to do].
 const PRESETS={
  '戀愛|0':[
-  ['什麼時候會遇到對的人？','是否有認識新朋友的場合與後續聯絡','固定參加一個能認識新朋友的活動，聊得來的主動約下一次'],
-  ['什麼時候適合告白？','對方是否主動回應、願意單獨見面','先約一次單獨相處，看對方的回應再決定要不要開口'],
-  ['對方什麼時候會主動約我？','對方是否開始主動傳訊或提出邀約','拋一個好回的話題一次，之後留空間讓對方接'],
-  ['這段感情什麼時候會穩定下來？','兩人是否談到彼此期待並安排固定相處','找輕鬆的時機說出自己的期待，也問對方的']
+  ['什麼時候會遇到對的人？','是否有認識新朋友的場合與後續聯絡','固定參加一個能認識新朋友的活動，聊得來的主動約下一次','新的認識機會'],
+  ['什麼時候適合告白？','對方是否主動回應、願意單獨見面','先約一次單獨相處，看對方的回應再決定要不要開口','表達心意的時機'],
+  ['對方什麼時候會主動約我？','對方是否開始主動傳訊或提出邀約','拋一個好回的話題一次，之後留空間讓對方接','對方主動邀約'],
+  ['這段感情什麼時候會穩定下來？','兩人是否談到彼此期待並安排固定相處','找輕鬆的時機說出自己的期待，也問對方的','關係穩定']
  ],
  '戀愛|1':[
-  ['我跟喜歡的人會在一起嗎？','雙方是否都持續投入時間','提出一個具體邀約，用對方實際的回應判斷'],
-  ['現在告白會成功嗎？','對方是否回應熱絡、願意再約','先確認相處是否自在，再清楚表達心意並接受任何答案'],
-  ['這段關係能走得長久嗎？','遇到分歧時兩人是否願意談','挑一件常卡住的事，兩人講好一個做法試一陣子'],
-  ['這次約會會順利嗎？','時間地點是否敲定、對方是否期待','先確認時間地點，準備一個備案，多聽對方說']
+  ['我跟喜歡的人會在一起嗎？','雙方是否都持續投入時間','提出一個具體邀約，用對方實際的回應判斷','彼此靠近'],
+  ['現在告白會成功嗎？','對方是否回應熱絡、願意再約','先確認相處是否自在，再清楚表達心意並接受任何答案','心意得到回應'],
+  ['這段關係能走得長久嗎？','遇到分歧時兩人是否願意談','挑一件常卡住的事，兩人講好一個做法試一陣子','長久相處'],
+  ['這次約會會順利嗎？','時間地點是否敲定、對方是否期待','先確認時間地點，準備一個備案，多聽對方說','約會順利']
  ],
  '求職|0':[
-  ['什麼時候會收到面試通知？','投遞後是否有回覆或面試邀約','挑最匹配的職缺調整履歷後投出，並記錄投遞日期'],
-  ['什麼時候會拿到錄取通知？','招募方是否告知下一步與回覆日期','向招募窗口詢問預計回覆時間，同時繼續投其他職缺'],
-  ['投出去的履歷何時有回音？','已投職缺是否有已讀、回覆或追問','過了約定或合理的等待時間，禮貌追問一次'],
-  ['什麼時候適合換一批職缺投？','目前這批的回覆比例','回覆太少就先改履歷開頭或調整職務範圍，再投下一批']
+  ['什麼時候會收到面試通知？','投遞後是否有回覆或面試邀約','挑最匹配的職缺調整履歷後投出，並記錄投遞日期','面試通知'],
+  ['什麼時候會拿到錄取通知？','招募方是否告知下一步與回覆日期','向招募窗口詢問預計回覆時間，同時繼續投其他職缺','錄取通知'],
+  ['投出去的履歷何時有回音？','已投職缺是否有已讀、回覆或追問','過了約定或合理的等待時間，禮貌追問一次','履歷回音'],
+  ['什麼時候適合換一批職缺投？','目前這批的回覆比例','回覆太少就先改履歷開頭或調整職務範圍，再投下一批','投遞調整']
  ]
+}
+// V18.6: free-text love situations -> [match, goal, what to watch, what to do].
+const LOVE_CASES=[
+ [/告白|表白|表達心意/,'表達心意的時機','對方是否主動回應、願意單獨見面','先約一次單獨相處，看回應再決定要不要開口'],
+ [/主動(?:約|找|聯絡|傳)|(?:會|何時|什麼時候)[^，。？?]{0,6}(?:回我|回覆|回訊|聯絡我|找我)/,'對方主動聯繫','對方是否開始主動傳訊或提出邀約','拋一個好回的話題一次，之後留空間讓對方接'],
+ [/遇到|脫單|對的人|正緣|新對象|桃花/,'新的認識機會','是否有認識新朋友的場合與後續聯絡','固定參加一個能認識新朋友的活動，聊得來的主動約下一次'],
+ [/穩定下來|確定關係|定下來|交往|在一起|結婚/,'關係確定','兩人是否談到彼此期待並有具體安排','找輕鬆的時機說出自己的期待，也問對方的']
+]
+const TEMPO={
+ early:['節奏偏快','期間前段就值得留意消息'],
+ mid:['節奏中等','期間中段前後核對較合適'],
+ late:['節奏偏慢','較可能要等到後段，也可能超出期間'],
+ uneven:['快慢交錯','可能忽快忽慢，以實際訊號為準'],
+ blocked:['條件未齊','先解開卡點，期間內不宜預設會發生']
+}
+const DRAG=['delay','control','uncertain','isolation'],PUSH=['action','new','skill'],HELP=['care','mutual','resource','success','hope'],LOAD=['overload','boundary','scarcity','conflict','loss']
+const tagOf=(x,v)=>v<0?x.bad:v>0?x.good:''
+// A symbolic pace from all four cards; never a date.
+function tempoOf(speed,all,values){
+ const drag=all.filter(x=>DRAG.includes(tagOf(x,values(x)))).length
+ const push=all.filter(x=>PUSH.includes(tagOf(x,values(x)))).length
+ const score=speed-.2*drag+.1*push
+ if(drag>=2&&speed<=0)return 'blocked'
+ if(score>=.35)return 'early'
+ if(score<=-.25)return 'late'
+ return all.some(x=>x.speed>0)&&all.some(x=>x.speed<0)?'uneven':'mid'
+}
+function interplay(all,suits,values){
+ const tags=all.map(x=>tagOf(x,values(x))),has=list=>tags.some(t=>list.includes(t))
+ const push=has(PUSH),drag=has(DRAG),help=has(HELP),load=has(LOAD)
+ const [key,text]=push&&drag?['push-drag','推力和牽制同時在：可以動，但要留等待空間']
+  :push&&load?['push-load','有行動力，卡在承受範圍：小步做']
+  :help&&(drag||load)?['help-stuck','有支持但卡在條件：先解卡點再借力']
+  :push&&help?['push-help','行動和支持接得上：適合先走一小步']
+  :drag&&load?['stacked','卡點疊在一起：先減負擔，不加碼']
+  :help?['help','支持多於牽制：把好意接成具體安排']
+  :drag||load?['drag','牽制較明顯：先確認卡在哪裡']
+  :['open','牌面沒有明顯牽制：以實際回應為準']
+ const clash=(suits[0]&&suits[1])||(suits[2]&&suits[3])
+ return {key,text:text+(clash?'；元素彼此拉扯，步調需要協調':'')}
 }
 function context(q){
  const t=(q.text||'').trim().slice(0,1200)
  const d=clip(Number(q.cat)||0,0,DOMAIN_FALLBACK.length-1),sub=q.sub||'其他問題'
- const refined=q.engine==='V18.5'
+ const refined=q.engine==='V18.5'||q.engine==='V18.6'
  const situation=(refined||q.engine==='V18.4')?cleanSituation(q.situation,d,sub):{}
  const subject=t.replaceAll('其他','')
  let topic=TOPIC_ROWS[sub]?sub:DOMAIN_FALLBACK[d]
@@ -161,7 +201,7 @@ function context(q){
    now='已有到期款項待確認';goal='款項入帳';action='核對約定付款日與帳務紀錄，向付款方確認付款狀態並保留書面紀錄';watch='是否確認付款日期及實際入帳';gate='付款約定、帳務紀錄與必要支出';when='已到約定付款日即可核對，不必等待牌面時機';avoid='把尚未入帳的款項當成可用現金'
   }
  }
- const cause=Number(q.intent)===8||(['V18.2','V18.3','V18.4','V18.5'].includes(q.engine)&&Number(q.intent)===3&&/為什麼|為啥|怎麼會|啥原因|什麼原因|何故|原因是|因為啥/.test(t))
+ const cause=Number(q.intent)===8||(['V18.2','V18.3','V18.4','V18.5','V18.6'].includes(q.engine)&&Number(q.intent)===3&&/為什麼|為啥|怎麼會|啥原因|什麼原因|何故|原因是|因為啥/.test(t))
  const petCause=topic==='寵物'&&cause
  if(petCause){
   goal='了解寵物行為';now='行為原因尚待確認'
@@ -172,13 +212,20 @@ function context(q){
  }
  const preset=PRESETS[q.sub+'|'+Number(q.intent)]?.find(p=>p[0]===t)
  if(preset)[,watch,action]=preset
+ if(q.engine==='V18.6'){
+  if(preset)goal=preset[3]
+  // "對方何時找我" is about the two of them, not a request for help.
+  if(d===0&&role==='helper'&&!/幫|協助|代為/.test(t))role='mutual'
+  const love=!preset&&d===0&&!refusal&&!['復合','分手','第三者'].includes(topic)&&LOVE_CASES.find(x=>x[0].test(t))
+  if(love)[,goal,watch,action]=love
+ }
  return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed,cause,petCause,situation}
 }
 function name(i){return i>=40?['猛虎','赤狐','赤馬','赤腹松鼠','揚子鱷','天鵝','鮭魚','小水獺','熊鷹','台灣藍鵲','遊隼','寬尾鳳蝶','台灣黑熊','梅花鹿','水牛','台灣野兔'][i-40]:['山櫻','蓮花','桂竹','稻穗'][Math.floor(i/10)]+(i%10+1)}
 // The main scene sets the reading; change/amplifier cards preserve the
 // transition rather than silently replacing the first main card.
 function interpret(s,q){
- const refined=q.engine==='V18.5',layered=refined||q.engine==='V18.4',modern=layered||q.engine==='V18.3',binary=Number(q.intent)===9,noWindow=!q.days
+ const v6=q.engine==='V18.6',refined=v6||q.engine==='V18.5',layered=refined||q.engine==='V18.4',modern=layered||q.engine==='V18.3',binary=Number(q.intent)===9,noWindow=!q.days
  const c=context(q), m=s.ms.at(-1), major=MAJORS[m], cards=s.cards.map(i=>MINORS[i])
  const original=MAJORS[s.ms[0]],amplified=s.ms.length>1
  const changing=/分手|離職|放下|疏遠/.test(c.topic)||c.refusal
@@ -581,10 +628,30 @@ function interpret(s,q){
    if(intent===9&&verifyOnly){head='無法判定；請以可核實的資訊為準';synthesis+='正面牌義不等於客觀事件成立。'}
   }
  }
+ let timing=null,pattern=null
+ if(v6&&c.kind!=='spiritual'&&!c.cause){
+  const all=[major,...cards],suits=[0,0,0,0]
+  s.cards.forEach(i=>suits[i>=40?(i-40)>>2:Math.floor(i/10)]++)
+  pattern=interplay(all,suits,values)
+  synthesis+='交互作用：'+pattern.text+'。'
+  const factual=verifyOnly||['投資','偏財','買房','借貸'].includes(c.topic)
+  const support=cards.filter(x=>values(x)>0).length,tension=cards.filter(x=>values(x)<0).length
+  if(!factual&&Number(q.intent)===0){
+   timing=tempoOf(speed,all,values)
+   const [label,phase]=TEMPO[timing]
+   const known=c.kind==='hiring'&&c.stage===4
+   head=(known?outcome:c.goal+(idx>2?'有望':idx<2?'仍有阻力':'尚未明朗'))+'，'+label+'；'+(c.kind==='hiring'&&!q.goal?'報到日還看不出來':timing==='blocked'?'先確認'+c.gate:'先看'+c.watch)
+   when=(q.days?phase+'。建議第 '+Math.ceil(q.days/2)+' 天回頭核對一次':label+'；出現實際訊號再推進')+'（牌面節奏，不是日期預言）'
+  }
+  if(!factual&&Number(q.intent)===1){
+   const label=score>=.3?(tension?'有進展空間，但有條件':'偏向有進展'):score<=-.3?(support?'阻力偏多，仍有可用支持':'目前阻力較多'):support&&tension?'訊號拉鋸，還沒定':'訊號未明'
+   head=label+'；關鍵看'+next
+  }
+ }
  const cells=[['當前處境',now],[binary?'判斷依據':c.cause||noWindow?'觀察線索':'未來走勢',noWindow&&!binary&&!c.cause&&c.kind!=='spiritual'&&!layered?'留意'+c.watch.replace(/^是否/,''):future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],[binary||modern&&c.kind==='spiritual'?'判讀不確定性':'風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
  const timeframe=slow&&q.days<=14?'較適合觀察下一步消息，不宜預設會在期限內完成':fast?'可留意近期出現的消息或安排':'先觀察條件是否逐步到位'
- const window=noWindow?'觀察線索｜'+c.watch+'。':q.days+' 天內｜'+c.watch+'；'+(c.cause||c.kind==='spiritual'?'這是觀察期間，不是原因判定或預言':timeframe)+'。'
- return {head,idx,risk,trend,verdict,synthesis,spatialSelection,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
+ const window=noWindow?'觀察線索｜'+c.watch+'。':q.days+' 天內｜'+c.watch+'；'+(c.cause||c.kind==='spiritual'?'這是觀察期間，不是原因判定或預言':timing?TEMPO[timing][1]:timeframe)+'。'
+ return {head,idx,risk,trend,verdict,synthesis,spatialSelection,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed,timing,pattern:pattern?.key||null}
 }
 function facets(q,s,o){return {cells:o.cells,yes:o.yes,no:o.no}}
 function windowNote(q,s,o){return o.check}

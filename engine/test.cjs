@@ -168,3 +168,12 @@ const firstRank=read({ms:[21],cards:[0,1,2]},spaceAll).spatialSelection
 const waterRank=read({ms:[21],cards:[10,11,12]},spaceAll).spatialSelection
 assert.notDeepEqual(firstRank,waterRank);assert(firstRank.every(x=>allZones.includes(x))&&waterRank.every(x=>allZones.includes(x)))
 console.log('PASS same hand/different inputs and different suit distributions change ranked zones')
+
+// V18.6 batch: every topic x intent x window x main scene stays well-formed and deterministic.
+let v6=0
+for(const {cat,sub} of allTopics)for(let intent=0;intent<intents.length;intent++)for(const days of [0,7,90])for(let m=0;m<22;m++){
+ const question=q(cat,sub,'關於'+sub+'，想知道'+intents[intent],intent,days,{engine:'V18.6',hire:sub==='招募補人',phase:0,goal:0}),h={ms:[m],cards:[(m*3)%40,(m*3+11)%40,40+m%16]}
+ const o=E.interpret(h,question)
+ assert(o.head&&!/undefined|NaN|\[object/.test(o.head+o.synthesis+o.cells.join()));assert.deepEqual(o.head,E.interpret(h,question).head);v6++
+}
+console.log('V18.6: '+v6+' batch interpretations PASS')
