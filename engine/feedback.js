@@ -1,5 +1,5 @@
 // Default minimal statistics; free-text material requires separate consent.
-const CURRENT_ENGINE='V18.5',FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
+const CURRENT_ENGINE='V18.6',FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
 const OPT_OUT_KEY='sosotarot.stats.optout',VISITOR_KEY='sosotarot.stats.browser'
 let statsEnabled=true
 const syncQueues=new Map()
