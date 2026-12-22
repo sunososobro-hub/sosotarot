@@ -43,6 +43,7 @@ const stageRx=[/投(?:遞|了|完|過)?履歷|頭履歷|送出履歷|履歷已�
 function context(q){
  const t=(q.text||'').trim().slice(0,1200)
  const d=clip(Number(q.cat)||0,0,DOMAIN_FALLBACK.length-1),sub=q.sub||'其他問題'
+ const situation=q.engine==='V18.4'?cleanSituation(q.situation,d,sub):{}
  const subject=t.replaceAll('其他','')
  let topic=TOPIC_ROWS[sub]?sub:DOMAIN_FALLBACK[d]
  // When the label is relational or unspecified, use explicit event words
@@ -61,6 +62,7 @@ function context(q){
  let [goal,action,watch,gate,avoid,actor]=TOPIC_ROWS[topic]
  let now='尚未提供具體進度',when='先從可驗證的小步驟開始',kind=topic,relation=event?event[2]:d,stage=-1
  let role=roleRx.test(subject)&&(/幫|替|協助|代為|問我|找我|請我|介紹/.test(subject))?'helper':roleRx.test(subject)&&/他|她|它|朋友|同事|孩子/.test(subject)&&!/我們|我和|我跟|我與/.test(t)?'observer':'self'
+ if(situation.who)role=({'自己':'self','我與對方':'mutual','我在協助他人':'helper','我在觀察他人的事情':'observer'})[situation.who]||role
  const job=jobRx.test(t),money=moneyRx.test(t)
  const support=role==='helper'||role==='observer'&&/幫|協助|求助|問我|找我|想借/.test(t)
  const sent=stageRx.findLastIndex(rx=>known(t,rx))
@@ -125,7 +127,7 @@ function context(q){
  if(resource&&!facts.some(x=>x.includes('資源')))facts.push('現有資源可能有壓力')
  if(replied&&kind.startsWith('job')&&support)facts.push('對方已有聯絡或回覆')
  if(delayed&&kind.startsWith('job'))facts.push('目前仍在等待回覆')
- const cause=Number(q.intent)===8||(['V18.2','V18.3'].includes(q.engine)&&Number(q.intent)===3&&/為什麼|為啥|怎麼會|啥原因|什麼原因|何故|原因是|因為啥/.test(t))
+ const cause=Number(q.intent)===8||(['V18.2','V18.3','V18.4'].includes(q.engine)&&Number(q.intent)===3&&/為什麼|為啥|怎麼會|啥原因|什麼原因|何故|原因是|因為啥/.test(t))
  const petCause=topic==='寵物'&&cause
  if(petCause){
   goal='了解寵物行為';now='行為原因尚待確認'
@@ -134,13 +136,13 @@ function context(q){
   gate='實際行為、基本照顧需求與環境變化'
   actor='照顧者';avoid='僅靠牌面判定寵物的身體狀況、情緒或靈異原因';when='現在即可開始記錄；持續異常時請專業評估'
  }
- return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed,cause,petCause}
+ return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed,cause,petCause,situation}
 }
 function name(i){return i>=40?['猛虎','赤狐','赤馬','赤腹松鼠','揚子鱷','天鵝','鮭魚','小水獺','熊鷹','台灣藍鵲','遊隼','寬尾鳳蝶','台灣黑熊','梅花鹿','水牛','台灣野兔'][i-40]:['山櫻','蓮花','桂竹','稻穗'][Math.floor(i/10)]+(i%10+1)}
 // The main scene sets the reading; change/amplifier cards preserve the
 // transition rather than silently replacing the first main card.
 function interpret(s,q){
- const modern=q.engine==='V18.3',binary=Number(q.intent)===9,noWindow=!q.days
+ const layered=q.engine==='V18.4',modern=layered||q.engine==='V18.3',binary=Number(q.intent)===9,noWindow=!q.days
  const c=context(q), m=s.ms.at(-1), major=MAJORS[m], cards=s.cards.map(i=>MINORS[i])
  const original=MAJORS[s.ms[0]],amplified=s.ms.length>1
  const changing=/分手|離職|放下|疏遠/.test(c.topic)||c.refusal
@@ -346,12 +348,101 @@ function interpret(s,q){
  if((!modern||c.petCause)&& (c.petCause||c.kind==='spiritual')) {
   const label=c.petCause?'寵物行為':'主觀感受';pro.unshift('可核實線索 · '+c.gate);con.unshift('尚未確認 · '+label+'的實際原因')
  }
- const cells=[['當前處境',now],[binary?'判斷依據':c.cause||noWindow?'觀察線索':'未來走勢',noWindow&&!binary&&!c.cause&&c.kind!=='spiritual'?'留意'+c.watch.replace(/^是否/,''):future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],[binary||modern&&c.kind==='spiritual'?'判讀不確定性':'風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
+ // V18.4: one major anchors the situation; every minor contributes as
+ // support, tension or a condition. No sequential prediction from unordered cards.
+ let synthesis='',spatialSelection=[]
+ if(layered){
+  const sit=c.situation,focusCheck=focusRows(c.d,q.sub)[sit.focus]||'',subject=sit.who||''
+  if(noWindow&&!binary&&!c.cause&&c.kind!=='spiritual')future='留意'+c.watch.replace(/^是否/,'')
+  // Explicit optional context is treated as supplied information, not as
+  // something the cards "detected". Facts in the original question or a
+  // detailed recruitment/job phase take precedence over broad stages.
+  const status=sit.stage||'',stageApplies=status&&!q.hire&&!c.kind.startsWith('job')&&c.kind!=='money-help'&&!c.tried&&!c.refusal&&!c.replied&&!c.delayed
+  if(stageApplies){
+   const nextSteps={
+    '尚未採取行動':['先做一項低成本、可逆的嘗試：'+action,'完成第一步後核對實際回饋'],
+    '正在進行':['回看已完成的部分，優先確認'+(focusCheck||c.gate),'下一步條件明確後再投入'],
+    '已行動，等待回覆':['保留已完成的紀錄，等具體回覆；必要時再確認'+(focusCheck||c.gate),'收到回覆或到了原定確認時間再行動'],
+    '已遇到阻礙':['先把已遇到的阻礙和可調整條件分開，確認'+(focusCheck||c.gate),'找到可逆的調整方案再推進'],
+    '已告一段落':['整理已知結果及可改進之處，不急著重啟原安排','有新的明確需求或條件時再行動']
+   }
+   if(!c.petCause){[action,when]=nextSteps[status]}
+  }
+  if(focusCheck){
+   if(!c.petCause&&!c.kind.startsWith('job')&&c.kind!=='hiring'&&c.kind!=='money-help'&&!stageApplies)action+='；優先核對'+focusCheck
+   if(!binary)future='優先核對'+focusCheck+'；'+future
+  }
+  const limitAction={
+   '時間有限':'限定可投入時段，只先做一件最重要的事',
+   '預算有限':'先用現有資源，不增加未確認或不可承擔的支出',
+   '資訊不足':'先核對一項可重複確認的資訊，不提早下結論',
+   '他人意願未定':'保留對方選擇，等待明確回應，不代替對方決定',
+   '自己的精力有限':'縮小投入範圍，保留休息及可承擔的界線'
+  }
+  if(sit.limit)action+='；'+limitAction[sit.limit]
+  if(subject==='我在觀察他人的事情'&&!q.hire&&!c.kind.startsWith('job')&&!c.petCause){
+   action='留意當事人對'+(focusCheck||c.gate)+'的實際安排；不代替對方作決定'+(sit.limit?'；'+limitAction[sit.limit]:'')
+  }else if(subject==='我在協助他人'&&!c.kind.startsWith('job')&&c.kind!=='money-help'&&!c.petCause){
+   action='確認對方需要何種協助；自己可做的是：'+action
+  }
+  if(stageApplies)now='使用者提供的狀態：'+status+'；'+(c.kind==='spiritual'?'感受來源仍需觀察':c.now==='尚未提供具體進度'?c.goal:c.now)
+  const suitOf=i=>i>=40?(i-40)>>2:Math.floor(i/10)
+  const counts=[0,0,0,0];s.cards.forEach(i=>counts[suitOf(i)]++)
+  const suitNames=['行動','感受與關係','思考與資訊','資源與落實']
+  const interaction=[
+   ['同方向的行動須有可持續節奏','行動需配合感受與彼此意願','先把資訊釐清再採取行動','把想法轉成可負擔的安排'],
+   ['行動需配合感受與彼此意願','感受需要和實際回應互相核對','把感受與已確認的資訊分開','以實際照顧及可用資源承接感受'],
+   ['先把資訊釐清再採取行動','把感受與已確認的資訊分開','資訊須交叉核對，避免反覆猜測','把資訊核對轉成具體可行的安排'],
+   ['把想法轉成可負擔的安排','以實際照顧及可用資源承接感受','把資訊核對轉成具體可行的安排','先看資源是否足以支撐長期安排']
+  ]
+  const dominant=counts.indexOf(Math.max(...counts)),present=counts.map((n,i)=>n?i:-1).filter(i=>i>=0)
+  const counterpart=present.find(i=>i!==dominant)??dominant
+  const third=present.find(i=>i!==dominant&&i!==counterpart)
+  const balance=interaction[dominant][counterpart]+(third===undefined?'':'，同時'+interaction[counterpart][third])
+  const parts=s.cards.map((i,j)=>{
+   const card=cards[j],value=values(card),meaning=c.kind==='spiritual'?spiritualCue(card):value<0?card.challenge:value>0?card.strength:i>=40?card.core:card.core
+   return {name:rwsName(card),value,meaning,suit:suitOf(i)}
+  })
+  const support=parts.filter(x=>x.value>0),tension=parts.filter(x=>x.value<0),conditional=parts.filter(x=>x.value===0)
+  const describe=a=>a.map(x=>x.name+'（'+x.meaning+'）').join('、')
+  const combined=[support.length?'助力來自'+describe(support):'',tension.length?'但須處理'+describe(tension):'',conditional.length?'另外要看'+describe(conditional)+'如何落實':''].filter(Boolean).join('；')
+  let relationText
+  if(support.length&&tension.length)relationText='助力和阻力同時存在，不能只憑主景吉凶下定論'
+  else if(values(major)<0&&support.length)relationText='主景偏受限，小牌仍指出可掌握的條件'
+  else if(values(major)>0&&tension.length)relationText='主景偏有利，但具體條件仍可能牽制'
+  else if(support.length&&!tension.length)relationText='小牌的助力相互支持，但仍需落實條件'
+  else if(tension.length&&!support.length)relationText='小牌提醒先處理限制，不宜只加大投入'
+  else relationText='小牌以條件和角色為主，需要實際回應才能釐清'
+  // Select from existing user-confirmed functional zones only. Element tags
+  // are an illustrative prioritization, not detection of faults or entities.
+  if(spaceTopic(q.sub)){
+   const spaceWeights=counts.map((n,e)=>n+parts.filter(x=>x.suit===e&&x.value<0).length*0.7)
+   const emphasis={'採光通風':[0,2],'動線與收納':[2,3],'休息與安定':[1,3],'工作與學習':[0,2],'家庭相處':[0,1],'財務與生活安排':[3]}
+   for(const e of emphasis[sit.focus]||[])spaceWeights[e]+=.75
+   spatialSelection=(sit.spaces||[]).map((zone,index)=>({zone,index,score:SPACE_ROWS[zone].suits.reduce((sum,e)=>sum+spaceWeights[e],0)/SPACE_ROWS[zone].suits.length})).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,2).map(x=>x.zone)
+   if(spatialSelection.length){
+    const checks=spatialSelection.map(z=>z+'：'+SPACE_ROWS[z].check).join('；')
+    action='依你勾選的區域，優先檢視'+checks+'。若需要調整，先試不花錢且可還原的小改動'+(sit.limit?'；'+limitAction[sit.limit]:'')
+    if(Number(q.intent)===4||Number(q.intent)===6)head='優先檢視'+spatialSelection.join('、')+'；再依實際使用感受調整'
+    future='優先觀察'+checks+'；不是判定這些區域存在問題'
+    when='不必等特定日期，可先按日常使用狀況檢視'
+   }else{
+    action='尚未指定現有功能區；先依自己實際使用的空間觀察'+(focusCheck||'光線、通風與動線')+'，不指定房間'
+    if(Number(q.intent)===4)head='先檢視實際使用的空間；未指定功能區，不指認位置'
+   }
+  }
+  const direction=focusCheck?'；回到你關注的'+focusCheck:'；回到'+c.gate
+  synthesis='主景'+rwsName(major)+'（'+major.core+'）定調；'+combined+'。'+relationText+'，'+balance+direction+'。'+(status?'目前先依「'+status+'」調整下一步。':'')
+  if(spatialSelection.length)synthesis+='對應你勾選的功能區，優先觀察'+spatialSelection.join('、')+'。'
+  if(Number(q.intent)===4&&!spaceTopic(q.sub)&&!verifyOnly)head=action
+  if(binary&&verifyOnly)head='無法判定有或沒有；牌面不能確認客觀事實'
+ }
+ const cells=[['當前處境',now],[binary?'判斷依據':c.cause||noWindow?'觀察線索':'未來走勢',noWindow&&!binary&&!c.cause&&c.kind!=='spiritual'&&!layered?'留意'+c.watch.replace(/^是否/,''):future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],[binary||modern&&c.kind==='spiritual'?'判讀不確定性':'風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
  const timeframe=slow&&q.days<=14?'較適合觀察下一步消息，不宜預設會在期限內完成':fast?'可留意近期出現的消息或安排':'先觀察條件是否逐步到位'
  const window=noWindow?'觀察線索｜'+c.watch+'。':q.days+' 天內｜'+c.watch+'；'+(c.cause||c.kind==='spiritual'?'這是觀察期間，不是原因判定或預言':timeframe)+'。'
- return {head,idx,risk,trend,verdict,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
+ return {head,idx,risk,trend,verdict,synthesis,spatialSelection,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
 }
 function facets(q,s,o){return {cells:o.cells,yes:o.yes,no:o.no}}
 function windowNote(q,s,o){return o.check}
-return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,rwsName}
+return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,rwsName,situationSchema,cleanSituation,situationText}
 })()
