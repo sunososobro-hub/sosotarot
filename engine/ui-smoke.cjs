@@ -18,7 +18,7 @@ eval(code.replace('(()=>{','')+`
  function draw(){last={...question};state=fill({m:17,cards:[52,18,39],seed:80});paint();display();remember();return current}
  async function drain(o){await syncQueues.get(o.id);await Promise.resolve()}
  let first=draw();await drain(first)
- assert.equal(requests.length,1);assert.equal(remote.size,1);assert.equal(requests[0].body.question,'');assert.equal(requests[0].body.reading,'（僅統計，未分享文字）');assert.equal(requests[0].body.engine_version,'V18.4');assert(requests[0].body.visitor_id)
+ assert.equal(requests.length,1);assert.equal(remote.size,1);assert.equal(requests[0].body.question,'');assert.equal(requests[0].body.reading,'（僅統計，未分享文字）');assert.equal(requests[0].body.engine_version,'V18.5');assert(requests[0].body.visitor_id)
  assert.match(dom.headline.textContent,/報到日還看不出來/)
  assert.equal(dom.details.children.length,4)
  for(const [j,name] of ['星星','台灣黑熊','蓮花','稻穗'].entries())assert(dom.details.children[j].innerHTML.includes(name))
@@ -50,9 +50,9 @@ eval(code.replace('(()=>{','')+`
  // Portable files omit all IDs, feedback and upload flags; preserve exact spread.
  const exported=portableReading(first),raw=JSON.stringify(exported)
  assert(raw.includes(question.text));assert(!raw.includes(first.id));assert(!raw.includes('測試私密實際結果'))
- assert.equal(exported.engine,'V18.4');assert.deepEqual(exported.spread.major,[17]);assert.deepEqual(exported.spread.minor,[52,18,39]);assert.equal(exported.spread.seed,80)
+ assert.equal(exported.engine,'V18.5');assert.deepEqual(exported.spread.major,[17]);assert.deepEqual(exported.spread.minor,[52,18,39]);assert.equal(exported.spread.seed,80)
  const portableOld={...exported,engine:'V17',originalEngine:'V17',previousSummary:'舊結論'};const imported=importReading(JSON.stringify(portableOld))
- assert.equal(imported.q.engine,'V18.4');assert.equal(imported.sourceEngine,'V17');assert.deepEqual(imported.s.ms,[17]);assert.deepEqual(imported.s.cards,[52,18,39]);assert.equal(imported.s.seed,80)
+ assert.equal(imported.q.engine,'V18.5');assert.equal(imported.sourceEngine,'V17');assert.deepEqual(imported.s.ms,[17]);assert.deepEqual(imported.s.cards,[52,18,39]);assert.equal(imported.s.seed,80)
  assert.equal(imported.q.text,question.text);assert.equal(imported.day,first.day);assert.match($('forecast').textContent,/未重抽/);assert.match($('replayInfo').textContent,/舊結論/)
  $('statsOptIn').checked=true;$('statsOptIn').onchange();$('votes').children[0].onclick();await drain(imported);assert.equal(requests.length,count)
  const bads=[
@@ -88,7 +88,7 @@ eval(code.replace('(()=>{','')+`
   $('limitTime').checked=true;updateTime()
   assert.equal(selectedDays(i,true,30),[0,1,2,4].includes(i)?30:0)
  }
- const unknown={...spiritual,engine:'V18.4',question:{...spiritual.question,intent:'是非判斷',days:0}}
+ const unknown={...spiritual,engine:'V18.5',question:{...spiritual.question,intent:'是非判斷',days:0}}
  const ui=importReading(JSON.stringify(unknown))
  assert.equal(ui.q.days,0);assert.equal(ui.end,null);assert.equal(due(ui),false)
  assert.equal(dom.luck.textContent,'無法判定');assert(!dom.forecast.textContent.includes('未來 0 天'));assert(!dom.until.textContent.includes('1970'))
@@ -109,7 +109,7 @@ eval(code.replace('(()=>{','')+`
  assert.equal(requests.length,priorRequests);assert(!JSON.stringify(readingBody(current)).includes('休息區'))
  choose(1);$('sub').value='招募補人';$('sub').onchange();assert($('spaceBlock').hidden);assert($('ctxStageField').hidden)
  assert(!getSituation().spaces)
- console.log('PASS: V18.4 context form, functional-zone selection, portable, no implicit context upload, synthesis')
+ console.log('PASS: V18.5 context form, functional-zone selection, portable, no implicit context upload, synthesis')
  console.log('PASS: dynamic windows, zero-day portable, no false deadlines, yes/no UI')
  console.log('PASS: default minimal stats, unique browser id, 3 upserted mock rows, vote ordering, explicit share, errors/retry, opt-out, old/imported no auto-upload, portable file round-trip, 14 invalid files, 22 canvas scenes, QA')
 })().catch(e=>{console.error(e);process.exitCode=1})`)
