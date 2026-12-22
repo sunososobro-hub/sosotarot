@@ -72,9 +72,9 @@ for(const [cat,sub] of [[2,'投資'],[2,'偏財'],[7,'買房'],[2,'借貸']]){
 }
 let count=0,cardSeen=new Set(),headings=new Set()
 const variants=[{cards:[10,28,35]},{cards:[52,18,39]},{cards:[4,24,29]},{cards:[0,7,30]}]
-for(const {cat,sub} of allTopics)for(let intent=0;intent<8;intent++)for(const days of [7,14,30,60,90])for(let major=0;major<22;major++){
+for(const {cat,sub} of allTopics)for(let intent=0;intent<9;intent++)for(const days of [7,14,30,60,90])for(let major=0;major<22;major++){
  const v=variants[(major+intent)%variants.length],ms=major===10||major===20?[major,17]:[major],s={ms,cards:v.cards}
- const question=q(cat,sub,'關於'+sub+'，想知道'+intents[intent],intent,days,{hire:sub==='招募補人',phase:0,goal:0})
+ const question=q(cat,sub,'關於'+sub+'，想知道'+intents[intent],intent,days,{engine:'V18.2',hire:sub==='招募補人',phase:0,goal:0})
  const o=read(s,question),panel=E.facets(question,s,o)
  const text=[o.head,o.scene,o.check,...s.cards.map(o.detail),...panel.cells.flat(),panel.yes,panel.no].join(' ')
  assert(o.head.length>3&&panel.cells.length===8&&o.idx>=0&&o.idx<=4&&o.risk>=1&&o.risk<=5)
@@ -89,7 +89,7 @@ for(let m=0;m<22;m++)for(let i=0;i<56;i++){
  const ms=[10,20].includes(m)?[m,17]:[m],r=read({ms,cards},q(0,'戀愛','最近交往狀況如何？',1))
  assert(r.detail(i).includes(E.MINORS[i].core));cardSeen.add(i)
 }
-for(let phase=0;phase<5;phase++)for(let goal=0;goal<4;goal++)for(let i=0;i<8;i++){
+for(let phase=0;phase<5;phase++)for(let goal=0;goal<4;goal++)for(let i=0;i<9;i++){
  if(goal&&goal<phase)continue
  let o=read(hireHand,q(1,'招募補人','部門招募如何？',i,30,{hire:true,phase,goal}))
  assert(!/undefined|NaN/.test(o.head+o.check))
@@ -98,3 +98,19 @@ console.log(JSON.stringify({cards:78,minorsIndividually:cardSeen.size,domains:ca
 console.log('同牌跨領域：',examples.map(([d,s,t])=>s+'：'+read(hand,q(d,s,t)).head).join('\n'))
 console.log('引薦案例：',a.head,'｜',a.no)
 console.log('星景招募：',hire.head)
+
+assert.equal(E.rwsName(E.MAJORS[9]),'隱者')
+assert.equal(E.rwsName(E.MINORS[3]),'權杖四')
+assert.equal(E.rwsName(E.MINORS[30]),'錢幣一')
+assert.equal(E.rwsName(E.MINORS[53]),'錢幣皇后')
+assert.equal(new Set([...E.MAJORS,...E.MINORS].map(E.rwsName)).size,78)
+const pet=q(7,'寵物','貓咪一直叫，想知道是什麼原因',3,7,{engine:'V18.2'})
+const pr=read({ms:[9],cards:[3,30,53]},pet)
+assert(pr.context.cause&&pr.context.petCause)
+assert.match(pr.head,/照顧需求.*環境變化/);assert.match(pr.yes,/時段.*獸醫/);assert.match(pr.cells[1][0],/觀察線索/)
+assert(!read({ms:[9],cards:[3,30,53]},{...pet,engine:'V18.1'}).context.cause)
+for(const sub of QTREE.玄學)for(let i=0;i<9;i++){
+ const r=read(hand,q(9,sub,'想了解近期的感受',i,14,{engine:'V18.2'}))
+ assert.match(r.head,/無法確認超自然原因/);assert.match(r.person,/不指認靈體/)
+}
+console.log('V18.2: 78 RWS names, new cause/legacy routing, 63 spiritual intent cases PASS')
