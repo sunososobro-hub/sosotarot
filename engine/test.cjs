@@ -74,10 +74,10 @@ let count=0,cardSeen=new Set(),headings=new Set()
 const variants=[{cards:[10,28,35]},{cards:[52,18,39]},{cards:[4,24,29]},{cards:[0,7,30]}]
 for(const {cat,sub} of allTopics)for(let intent=0;intent<10;intent++)for(const days of ([0,2].includes(intent)?[7,14,30,60,90]:[1,4].includes(intent)?[0,7,14,30,60,90]:[0]))for(let major=0;major<22;major++){
  const v=variants[(major+intent)%variants.length],ms=major===10||major===20?[major,17]:[major],s={ms,cards:v.cards}
- const question=q(cat,sub,'關於'+sub+'，想知道'+intents[intent],intent,days,{engine:'V18.5',hire:sub==='招募補人',phase:0,goal:0})
+ const question=q(cat,sub,'關於'+sub+'，想知道'+intents[intent],intent,days,{engine:'V18.6',hire:sub==='招募補人',phase:0,goal:0})
  const o=read(s,question),panel=E.facets(question,s,o)
  const text=[o.head,o.scene,o.check,...s.cards.map(o.detail),...panel.cells.flat(),panel.yes,panel.no].join(' ')
- assert(o.synthesis&&s.cards.every(i=>o.synthesis.includes(E.rwsName(E.MINORS[i]))))
+ assert(o.synthesis&&s.cards.every(i=>o.synthesis.includes(E.labelFor(question)(E.MINORS[i]))))
  assert(o.head.length>3&&panel.cells.length===8&&o.idx>=0&&o.idx<=4&&o.risk>=1&&o.risk<=5)
  assert(!/undefined|NaN|\[object Object\]/.test(text),question.text+' '+text)
  assert(o.check.startsWith(days?days+' 天內｜':'觀察線索｜'))

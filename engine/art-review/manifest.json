@@ -1,0 +1,487 @@
+{
+  "art": "V18.6",
+  "fixtures": [
+    {
+      "file": "01.jpg",
+      "major": [
+        0
+      ],
+      "minor": [
+        40,
+        4,
+        24
+      ],
+      "seed": 201,
+      "layout": "洲渚深庭",
+      "mirror": true,
+      "counts": {
+        "4": 5,
+        "24": 5,
+        "40": 1
+      },
+      "sha256": "ec627222119909e8662d4817fb43eeeab94b4af000abaf54584d4b4e3dca8ff8"
+    },
+    {
+      "file": "02.jpg",
+      "major": [
+        1
+      ],
+      "minor": [
+        41,
+        11,
+        34
+      ],
+      "seed": 722,
+      "layout": "遠浦留白",
+      "mirror": false,
+      "counts": {
+        "11": 2,
+        "34": 5,
+        "41": 1
+      },
+      "sha256": "65e9d1a85d1014c86bf7afbc66eac7e20f20a42297452a144ebb324e3d4ce9e5"
+    },
+    {
+      "file": "03.jpg",
+      "major": [
+        2
+      ],
+      "minor": [
+        42,
+        12,
+        6
+      ],
+      "seed": 833,
+      "layout": "曲水雙岸",
+      "mirror": true,
+      "counts": {
+        "6": 7,
+        "12": 3,
+        "42": 1
+      },
+      "sha256": "bde77e5d6b61cb585a228384edd122b300c62048a88031a5e120b5874530c8e5"
+    },
+    {
+      "file": "04.jpg",
+      "major": [
+        3
+      ],
+      "minor": [
+        43,
+        8,
+        22
+      ],
+      "seed": 144,
+      "layout": "洲渚深庭",
+      "mirror": false,
+      "counts": {
+        "8": 9,
+        "22": 3,
+        "43": 1
+      },
+      "sha256": "d627daaab950b5b6772210a66ebebdd0e5e8f981a3a63fdc034955f06bb3249b"
+    },
+    {
+      "file": "05.jpg",
+      "major": [
+        4
+      ],
+      "minor": [
+        44,
+        14,
+        37
+      ],
+      "seed": 209,
+      "layout": "湖畔長卷",
+      "mirror": false,
+      "counts": {
+        "14": 5,
+        "37": 8,
+        "44": 1
+      },
+      "sha256": "4e0560680554f6ac9ac62d0aecc7abc068c525a2c88acee25b460e54a7b629a8"
+    },
+    {
+      "file": "06.jpg",
+      "major": [
+        5
+      ],
+      "minor": [
+        45,
+        17,
+        4
+      ],
+      "seed": 719,
+      "layout": "近岸回灣",
+      "mirror": true,
+      "counts": {
+        "4": 5,
+        "17": 8,
+        "45": 1
+      },
+      "sha256": "22df45cae0cc39ec19b7537f0ce04e9f0adf583fe32c967a045d3d4a8d74b6fa"
+    },
+    {
+      "file": "07.jpg",
+      "major": [
+        6
+      ],
+      "minor": [
+        46,
+        13,
+        27
+      ],
+      "seed": 326,
+      "layout": "遠浦留白",
+      "mirror": true,
+      "counts": {
+        "13": 4,
+        "27": 8,
+        "46": 1
+      },
+      "sha256": "8ecbda9d0d9167d0bf2b2be49841accf53941b828e1e10c8f0178a1489565235"
+    },
+    {
+      "file": "08.jpg",
+      "major": [
+        7
+      ],
+      "minor": [
+        47,
+        16,
+        2
+      ],
+      "seed": 80,
+      "layout": "遠浦留白",
+      "mirror": true,
+      "counts": {
+        "2": 3,
+        "16": 7,
+        "47": 1
+      },
+      "sha256": "71307d2958acd6a6c9aacc8b58659a96d064ca1e3491ebd2f24f31c13954946d"
+    },
+    {
+      "file": "09.jpg",
+      "major": [
+        8
+      ],
+      "minor": [
+        48,
+        9,
+        33
+      ],
+      "seed": 29,
+      "layout": "洲渚深庭",
+      "mirror": true,
+      "counts": {
+        "9": 10,
+        "33": 4,
+        "48": 1
+      },
+      "sha256": "b036cab755f0022f20fbcc9e11edb29aed2083beec2bcf3c71d5b63a543d851d"
+    },
+    {
+      "file": "10.jpg",
+      "major": [
+        9
+      ],
+      "minor": [
+        49,
+        6,
+        28
+      ],
+      "seed": 97,
+      "layout": "斜岸疏林",
+      "mirror": true,
+      "counts": {
+        "6": 7,
+        "28": 9,
+        "49": 1
+      },
+      "sha256": "771c0ed1189c88dec8ba24b61a31b478723b5803f74cedd42041c15cc5ccf61b"
+    },
+    {
+      "file": "11.jpg",
+      "major": [
+        10,
+        19
+      ],
+      "minor": [
+        50,
+        7,
+        31
+      ],
+      "seed": 545,
+      "layout": "洲渚深庭",
+      "mirror": true,
+      "counts": {
+        "7": 8,
+        "31": 2,
+        "50": 1
+      },
+      "sha256": "0c7c530ee2c02b29844451e1a346035719f4fd4b5336b87a35087f1f785e2766"
+    },
+    {
+      "file": "12.jpg",
+      "major": [
+        11
+      ],
+      "minor": [
+        51,
+        18,
+        3
+      ],
+      "seed": 32,
+      "layout": "近岸回灣",
+      "mirror": false,
+      "counts": {
+        "3": 4,
+        "18": 9,
+        "51": 1
+      },
+      "sha256": "63d9e08f96e119e6aa03a5b4d5320de71cadb8de2584cbfef02c9930d5572b03"
+    },
+    {
+      "file": "13.jpg",
+      "major": [
+        12
+      ],
+      "minor": [
+        52,
+        29,
+        36
+      ],
+      "seed": 405,
+      "layout": "斜岸疏林",
+      "mirror": false,
+      "counts": {
+        "29": 10,
+        "36": 7,
+        "52": 1
+      },
+      "sha256": "ba4ddbbe9202fbb0326bea7615a863b5240b5112c541d6071ca9920875d0cabd"
+    },
+    {
+      "file": "14.jpg",
+      "major": [
+        13
+      ],
+      "minor": [
+        53,
+        25,
+        38
+      ],
+      "seed": 600,
+      "layout": "洲渚深庭",
+      "mirror": false,
+      "counts": {
+        "25": 6,
+        "38": 9,
+        "53": 1
+      },
+      "sha256": "981686574ed1a90aa083f261b702f3cbd25a7d4b4b93653629dab5af66e18a66"
+    },
+    {
+      "file": "15.jpg",
+      "major": [
+        14
+      ],
+      "minor": [
+        54,
+        32,
+        15
+      ],
+      "seed": 701,
+      "layout": "近岸回灣",
+      "mirror": false,
+      "counts": {
+        "15": 6,
+        "32": 3,
+        "54": 1
+      },
+      "sha256": "354afd208b73e5ed19c433ee9d4dfddc2c2c7f7a38d05fd4dea5bae1fa7913fe"
+    },
+    {
+      "file": "16.jpg",
+      "major": [
+        15
+      ],
+      "minor": [
+        55,
+        24,
+        34
+      ],
+      "seed": 80,
+      "layout": "斜岸疏林",
+      "mirror": true,
+      "counts": {
+        "24": 5,
+        "34": 5,
+        "55": 1
+      },
+      "sha256": "fe758a3619a96b538e9ed68be138aed57f92c8662a3d58f8f5485b050d319263"
+    },
+    {
+      "file": "17.jpg",
+      "major": [
+        16
+      ],
+      "minor": [
+        7,
+        17,
+        27
+      ],
+      "seed": 601,
+      "layout": "斜岸疏林",
+      "mirror": false,
+      "counts": {
+        "7": 8,
+        "17": 8,
+        "27": 8
+      },
+      "sha256": "7181b9c40a09b0a478c71d1eba590f78e8b4b5e2328b6c4d22300ba1e6ba4969"
+    },
+    {
+      "file": "18.jpg",
+      "major": [
+        17
+      ],
+      "minor": [
+        7,
+        8,
+        9
+      ],
+      "seed": 777,
+      "layout": "遠浦留白",
+      "mirror": false,
+      "counts": {
+        "7": 8,
+        "8": 9,
+        "9": 10
+      },
+      "sha256": "efbe6f86a085d81952e6e4000d5236377ab59eddb4a77c8c228e13318b68f33f"
+    },
+    {
+      "file": "19.jpg",
+      "major": [
+        18
+      ],
+      "minor": [
+        17,
+        18,
+        19
+      ],
+      "seed": 88,
+      "layout": "近岸回灣",
+      "mirror": true,
+      "counts": {
+        "17": 8,
+        "18": 9,
+        "19": 10
+      },
+      "sha256": "5df7b09a590a51e73e46f1d8a85ea44317029b1ecfcfcc0067287374e120cd30"
+    },
+    {
+      "file": "20.jpg",
+      "major": [
+        19
+      ],
+      "minor": [
+        27,
+        28,
+        29
+      ],
+      "seed": 112,
+      "layout": "遠浦留白",
+      "mirror": false,
+      "counts": {
+        "27": 8,
+        "28": 9,
+        "29": 10
+      },
+      "sha256": "f3f92e5e6f6833930c3cb35003c8f0729175256f9c7839a00804e51d35ea5bff"
+    },
+    {
+      "file": "21.jpg",
+      "major": [
+        20,
+        21
+      ],
+      "minor": [
+        37,
+        38,
+        39
+      ],
+      "seed": 93,
+      "layout": "洲渚深庭",
+      "mirror": true,
+      "counts": {
+        "37": 8,
+        "38": 9,
+        "39": 10
+      },
+      "sha256": "28b05fda4685a60f8541fff346388b8b63f13b632b28172388688d9d702b0fb9"
+    },
+    {
+      "file": "22.jpg",
+      "major": [
+        21
+      ],
+      "minor": [
+        0,
+        10,
+        20
+      ],
+      "seed": 20,
+      "layout": "斜岸疏林",
+      "mirror": true,
+      "counts": {
+        "0": 1,
+        "10": 1,
+        "20": 1
+      },
+      "sha256": "3b48027bf15294517753ee77973e71f116998f5b9c0699f43a605cfd9061d5b9"
+    },
+    {
+      "file": "23.jpg",
+      "major": [
+        3
+      ],
+      "minor": [
+        39,
+        29,
+        19
+      ],
+      "seed": 45,
+      "layout": "曲水雙岸",
+      "mirror": true,
+      "counts": {
+        "19": 10,
+        "29": 10,
+        "39": 10
+      },
+      "sha256": "e93211ee93589ec07b114371ffc5e6e0447e1f08c54286c33383ab64a86b7f0b"
+    },
+    {
+      "file": "24.jpg",
+      "major": [
+        18
+      ],
+      "minor": [
+        47,
+        18,
+        19
+      ],
+      "seed": 214,
+      "layout": "湖畔長卷",
+      "mirror": false,
+      "counts": {
+        "18": 9,
+        "19": 10,
+        "47": 1
+      },
+      "sha256": "8c259d7816585bc8ec4f57cd9306db81464f7d0b97dc3d3078735bc126573aa0"
+    }
+  ]
+}
