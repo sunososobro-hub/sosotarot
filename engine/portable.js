@@ -7,7 +7,7 @@ function portableReading(o){
  return {schema:PORTABLE_SCHEMA,version:PORTABLE_VERSION,engine:q.engine||'V17',originalEngine:o.sourceEngine||q.engine||'V17',drawnDay:o.day,
   question:{domain:cats[q.cat],topic:q.sub,intent:intents[q.intent],text:q.text,days:q.days,phase:q.phase||0,goal:q.goal||0},
   spread:{major:[...s.ms],minor:[...s.cards],seed:s.seed},
-  previousSummary:String(o.summary||'').slice(0,800)}
+  previousSummary:String(o.summary||'').slice(0,800),...(o.originalDays!=null?{originalDays:o.originalDays}:{})}
 }
 function validInt(n,min,max){return Number.isInteger(n)&&n>=min&&n<=max}
 function parsePortable(input){
@@ -20,16 +20,16 @@ function parsePortable(input){
  const cat=cats.indexOf(q.domain),intent=intents.indexOf(q.intent)
  if(cat<0||intent<0||!(QTREE[cats[cat]].includes(q.topic)||(cat!==8&&q.topic==='其他'))||
   typeof q.text!=='string'||!q.text.trim()||q.text.length>160||q.text.includes('\0')||
-  ![7,14,30,60,90].includes(q.days)||!validInt(q.phase,0,4)||!validInt(q.goal,0,3))fail()
+  !([7,14,30,60,90].includes(q.days)||q.days===0&&timeMode(intent)!=='required')||!validInt(q.phase,0,4)||!validInt(q.goal,0,3))fail()
  if(medicalQuery.test(q.text))throw Error('本系統不提供健康或醫療占卜，原卦仍可保留。')
  const ms=s.major,minor=s.minor
  const validArray=(a,max)=>Array.isArray(a)&&a.every(n=>validInt(n,0,max))&&new Set(a).size===a.length
  if(!validArray(ms,21)||ms.length<1||ms.length>3||!ms.slice(0,-1).every(amp)||amp(ms.at(-1))||
   !validArray(minor,55)||minor.length!==3||minor.filter(n=>n>=40).length>1||!validInt(s.seed,0,4294967295))fail()
- const hire=cat===1&&q.topic==='招募補人'
- return {q:{engine:CURRENT_ENGINE,cat,sub:q.topic,intent,text:q.text.trim(),days:q.days,phase:hire?q.phase:0,goal:hire?q.goal:0,hire,date:period(q.days,new Date(p.drawnDay*86400000))},
+ const hire=cat===1&&q.topic==='招募補人',duration=timeMode(intent)==='none'?0:q.days
+ return {q:{engine:CURRENT_ENGINE,cat,sub:q.topic,intent,text:q.text.trim(),days:duration,phase:hire?q.phase:0,goal:hire?q.goal:0,hire,date:period(duration,new Date(p.drawnDay*86400000))},
   s:{m:ms[0],ms:[...ms],cards:[...minor],seed:s.seed},
-  day:p.drawnDay,sourceEngine:typeof p.originalEngine==='string'&&/^[A-Za-z0-9.-]{1,20}$/.test(p.originalEngine)?p.originalEngine:p.engine,
+  day:p.drawnDay,originalDays:validInt(p.originalDays,0,90)?p.originalDays:q.days,sourceEngine:typeof p.originalEngine==='string'&&/^[A-Za-z0-9.-]{1,20}$/.test(p.originalEngine)?p.originalEngine:p.engine,
   previousEngine:p.engine,previousSummary:typeof p.previousSummary==='string'?p.previousSummary.slice(0,800):''}
 }
 function exportReading(o){
@@ -37,15 +37,18 @@ function exportReading(o){
  const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(portableReading(o),null,2)],{type:'application/json;charset=utf-8'}))
  a.href=url;a.download='sosotarot-'+labelDay(o.day).replaceAll('/','-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
+function replayForecast(o){
+ return (o.end==null?'不限定期間':'原觀察期 '+labelDay(o.day)+' – '+labelDay(o.end))+'　｜　'+CURRENT_ENGINE+' 重新解讀（未重抽）'
+}
 function importReading(contents){
  const p=parsePortable(contents)
  last=p.q;state=p.s;focus=-1;hide=false;paint();display()
- current={id:newRecordId(false),q:last,s:{...state},day:p.day,end:p.day+last.days-1,note:'',vote:null,
+ current={id:newRecordId(false),q:last,s:{...state},day:p.day,end:last.days?p.day+last.days-1:null,originalDays:p.originalDays,note:'',vote:null,
  summary:$('headline').textContent,reading:readingSnapshot(last,state,interpret(state,last)),imported:true,statsAllowed:false,
  sourceEngine:p.sourceEngine,previousEngine:p.previousEngine,previousSummary:p.previousSummary}
  records.unshift(current);persist();drawVote()
  $('form').hidden=$('history').hidden=true;$('out').hidden=false;$('resume').hidden=false
- $('forecast').textContent='原觀察期 '+labelDay(p.day)+' – '+labelDay(current.end)+'　｜　'+CURRENT_ENGINE+' 重新解讀（未重抽）'
+ $('forecast').textContent=replayForecast(current)
  $('replayInfo').hidden=false;$('replayInfo').textContent='原解讀 '+p.previousEngine+' → '+CURRENT_ENGINE+(p.previousSummary?'　｜　原結論：'+p.previousSummary:'')
  window.scrollTo(0,0)
  return current

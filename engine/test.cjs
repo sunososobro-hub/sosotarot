@@ -72,14 +72,15 @@ for(const [cat,sub] of [[2,'投資'],[2,'偏財'],[7,'買房'],[2,'借貸']]){
 }
 let count=0,cardSeen=new Set(),headings=new Set()
 const variants=[{cards:[10,28,35]},{cards:[52,18,39]},{cards:[4,24,29]},{cards:[0,7,30]}]
-for(const {cat,sub} of allTopics)for(let intent=0;intent<9;intent++)for(const days of [7,14,30,60,90])for(let major=0;major<22;major++){
+for(const {cat,sub} of allTopics)for(let intent=0;intent<10;intent++)for(const days of ([0,2].includes(intent)?[7,14,30,60,90]:[1,4].includes(intent)?[0,7,14,30,60,90]:[0]))for(let major=0;major<22;major++){
  const v=variants[(major+intent)%variants.length],ms=major===10||major===20?[major,17]:[major],s={ms,cards:v.cards}
- const question=q(cat,sub,'關於'+sub+'，想知道'+intents[intent],intent,days,{engine:'V18.2',hire:sub==='招募補人',phase:0,goal:0})
+ const question=q(cat,sub,'關於'+sub+'，想知道'+intents[intent],intent,days,{engine:'V18.3',hire:sub==='招募補人',phase:0,goal:0})
  const o=read(s,question),panel=E.facets(question,s,o)
  const text=[o.head,o.scene,o.check,...s.cards.map(o.detail),...panel.cells.flat(),panel.yes,panel.no].join(' ')
  assert(o.head.length>3&&panel.cells.length===8&&o.idx>=0&&o.idx<=4&&o.risk>=1&&o.risk<=5)
  assert(!/undefined|NaN|\[object Object\]/.test(text),question.text+' '+text)
- assert(o.check.startsWith(days+' 天內｜'))
+ assert(o.check.startsWith(days?days+' 天內｜':'觀察線索｜'))
+ if(intent===9){assert(['偏向是','偏向否','尚不明朗','無法判定'].includes(o.verdict));assert.equal(panel.cells[1][0],'判斷依據')}
  assert(!/一定會|必定|保證會|百分之百/.test(text))
  if(sub!=='招募補人')assert(!/員額核准|新人報到|部門補人/.test(text))
  count++;headings.add(o.head)
@@ -89,7 +90,7 @@ for(let m=0;m<22;m++)for(let i=0;i<56;i++){
  const ms=[10,20].includes(m)?[m,17]:[m],r=read({ms,cards},q(0,'戀愛','最近交往狀況如何？',1))
  assert(r.detail(i).includes(E.MINORS[i].core));cardSeen.add(i)
 }
-for(let phase=0;phase<5;phase++)for(let goal=0;goal<4;goal++)for(let i=0;i<9;i++){
+for(let phase=0;phase<5;phase++)for(let goal=0;goal<4;goal++)for(let i=0;i<10;i++){
  if(goal&&goal<phase)continue
  let o=read(hireHand,q(1,'招募補人','部門招募如何？',i,30,{hire:true,phase,goal}))
  assert(!/undefined|NaN/.test(o.head+o.check))
@@ -114,3 +115,18 @@ for(const sub of QTREE.玄學)for(let i=0;i<9;i++){
  assert.match(r.head,/無法確認超自然原因/);assert.match(r.person,/不指認靈體/)
 }
 console.log('V18.2: 78 RWS names, new cause/legacy routing, 63 spiritual intent cases PASS')
+
+const yesno=q(1,'工作','這個合作是否可行？',9,0,{engine:'V18.3'})
+const yes=read({ms:[19],cards:[3,5,39]},yesno)
+const no=read({ms:[16],cards:[9,22,29]},yesno)
+const unclear=read({ms:[21],cards:[16,41,15]},yesno)
+assert.equal(yes.verdict,'偏向是');assert.equal(no.verdict,'偏向否');assert.equal(unclear.verdict,'尚不明朗')
+const spirit=q(9,'空間氣場','總覺得家中某處有好兄弟，是不是有靈體？',9,0,{engine:'V18.3'})
+const sr=read({ms:[21],cards:[16,41,15]},spirit)
+assert.equal(sr.verdict,'無法判定');assert.match(sr.head,/無法判定有或沒有/)
+assert.match(sr.detail(16),/多種|各種可能解釋/);assert.match(sr.detail(41),/主導權/);assert.match(sr.detail(15),/過往記憶/)
+assert(!sr.detail(15).includes('不代表外在靈體'));assert(!sr.check.includes('天內'))
+assert.equal(read({ms:[19],cards:[3,5,39]},{...yesno,text:'是不是有鬼？'}).verdict,'無法判定')
+assert.equal(read({ms:[19],cards:[3,5,39]},{...yesno,cat:2,sub:'投資'}).verdict,'無法判定')
+assert.match(read({ms:[21],cards:[16,41,15]},{...spirit,intent:8}).head,/主景意象偏安定.*原因仍未確定/)
+console.log('V18.3: yes/no/disagreement/unknown, spiritual cues, no duration and context guard PASS')
