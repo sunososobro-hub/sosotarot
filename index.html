@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>一卦一景 sosotarot</title>
-<meta name="sosotarot-engine" content="V18">
+<meta name="sosotarot-engine" content="V18.1">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#24473d;background:#f6f3eb;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif}
 main{width:min(95%,880px);margin:0 auto 40px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:16px 3px}h1,h2,h3{font-family:serif;letter-spacing:.07em;margin:0}h1{font-size:23px}h1:before{content:'景';background:#993f2c;color:#fff6de;margin-right:11px;font-size:16px;padding:5px 7px;border-radius:4px}small,.muted{font-size:13px;color:#63776c}button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid #cbd7cc;background:#fffefa;padding:9px 13px}button{cursor:pointer}button:hover{border-color:#48735c;background:#edf4e9}.solid,button[aria-pressed=true]{background:#30624f;color:white;border-color:#30624f}.solid:hover{background:#204b3d}button:disabled{opacity:.5}input,select{width:100%;min-width:0}button:focus-visible,input:focus,select:focus{outline:2px solid #bd8e42}
@@ -89,8 +89,9 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 @media(min-width:1020px){#insight{max-width:none}#insight .d-grid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:600px){#insight .d-cell,#insight .d-yiji div{padding:8px}#insight .d-val{font-size:14px}#insight .d-yiji b{display:block}}
 #feedback input[type=checkbox]{width:auto;margin-right:5px}#feedback #sendFeedback{font-size:14px}#uploadStatus{display:block;margin-top:4px}
-</style><main><header><h1>一卦一景</h1><span id="headpath">選問題　›　看畫　›　解景</span><button id="journal">我的卦紀錄</button></header>
-<section id="qa" hidden><div class="row"><h2>解讀試閱</h2><button id="exitQA">返回</button></div><p>同一組牌比較不同問題，試閱不會存入卦紀錄。</p><div class="row"><select aria-label="領域" id="qc"></select><select id="qi" aria-label="問法"></select><select id="qd" aria-label="期間"></select><select id="qm" aria-label="主景"></select><button id="reroll">換三張小牌</button></div><p id="sample"></p><div id="examples"></div></section><section id="history"  hidden><div class="row"><h2>我的卦紀錄</h2><button id="return">返回</button></div><div id="stats"></div><small>自評分布不代表預測準確率。到期但未評的卦會排在最前面。紀錄只保存在這個瀏覽器，請用同一個檔案開啟。</small><div id="past"></div><button id="export">匯出回饋 JSON</button><br><small>匯出領域、問法類型、觀察天數、經過天數、牌組與評價，不含原問題或補充文字。由你決定是否分享。</small></section>
+#statsOptIn{width:auto;vertical-align:middle}#form .statOpt{font-size:13px;font-weight:500;margin:6px 0}#form .statOpt small{display:block}#importStatus:empty,#replayInfo:empty,#uploadStatus:empty{display:none}#importStatus{display:block;color:#9a4a3c}#replayInfo{font-size:13px;color:#63776c;margin:4px 0}#feedback #shareDetails{margin-top:8px}#feedback #shareDetails label{font-weight:500;margin:6px 0}#feedback #sendFeedback,#feedback #retryStats{font-size:14px}#form .fileActions{margin-top:12px}#form .fileActions small{font-size:12px}#importFile[hidden]{display:none!important}
+</style><main><header><h1>一卦一景</h1><span id="headpath">選問題　›　看畫　›　解景</span><button id="journal">我的卦紀錄</button></header><input id="importFile" type="file" accept=".json,application/json" hidden><small id="importStatus" role="status"></small>
+<section id="qa" hidden><div class="row"><h2>解讀試閱</h2><button id="exitQA">返回</button></div><p>同一組牌比較不同問題，試閱不會存入卦紀錄。</p><div class="row"><select aria-label="領域" id="qc"></select><select id="qi" aria-label="問法"></select><select id="qd" aria-label="期間"></select><select id="qm" aria-label="主景"></select><button id="reroll">換三張小牌</button></div><p id="sample"></p><div id="examples"></div></section><section id="history"  hidden><div class="row"><h2>我的卦紀錄</h2><button id="return">返回</button></div><div id="stats"></div><small>自評分布不代表預測準確率。到期但未評的卦會排在最前面。紀錄只保存在這個瀏覽器，請用同一個檔案開啟。</small><div id="past"></div><button id="export">匯出回饋 JSON</button><button id="importHistory" type="button">匯入卦檔</button><br><small>匯出領域、問法類型、觀察天數、經過天數、牌組與評價，不含原問題或補充文字。由你決定是否分享。</small></section>
 <section id="form"><div class="row"><h2>想問哪件事？</h2><button id="resume" hidden>回到上一卦</button></div>
 <label>生活領域</label><div id="areas" class="tiles"></div>
 <div class="two"><div><label for="sub">想問的事</label><select id="sub"></select></div><div><label for="intent">想知道什麼</label><select id="intent"></select></div></div>
@@ -98,13 +99,13 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 <div id="goalBox"><label for="goal">想等到哪一步？</label><select id="goal"></select></div></div></details>
 <label for="q">你的問題</label><input id="q" maxlength="160" autocomplete="off" placeholder="誰、哪件事、怎樣算有結果？">
 <label>想看多久的趨勢？</label><div id="days"></div><small id="range"></small>
-<button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small></section>
+<label class="statOpt"><input id="statsOptIn" type="checkbox" checked> 同意預設匿名使用統計（可取消）<small>記錄隨機瀏覽器碼、分類、牌組、版本；原始問題、解讀文字與補充結果不會自動上傳。</small></label><button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small><div class="row fileActions"><button id="importReading" type="button">匯入卦檔 · 重新解讀</button><small>V18.1</small></div></section>
 <dialog id="unfold" aria-label="山水成畫"><canvas id="scrollArt" width="960" height="640"></canvas><div class="row"><span id="brushStage"></span><button id="fastForward">直接看結果</button></div></dialog>
-<section id="out" hidden><div id="top" role="region" aria-labelledby="headline"><small id="path"></small><div id="query"></div><h2 id="headline"></h2><div id="forecast"></div></div>
+<section id="out" hidden><div id="top" role="region" aria-labelledby="headline"><small id="path"></small><div id="query"></div><h2 id="headline"></h2><div id="forecast"></div><div id="replayInfo" hidden></div></div>
 <div class="spread"><figure id="frame"><button id="resetZoom" hidden>回到全景</button><canvas id="painting" width="1536" height="1024"></canvas></figure>
-<div id="dash"><div class="sceneTitle"><div class="d-name" id="name"></div><div id="luck"></div><div id="toolbar" class="row"><button id="save">存畫</button></div></div>
+<div id="dash"><div class="sceneTitle"><div class="d-name" id="name"></div><div id="luck"></div><div id="toolbar" class="row"><button id="save">存畫</button><button id="exportReading" title="下載含原始問題與牌組的 JSON；請妥善保管">匯出卦檔</button></div></div>
 <div id="details"></div><div id="tips"></div></div></div><section id="insight" aria-label="情境分析"></section><div class="foot">
-<div id="legend">僅供自我整理。請以實際通知與可核實資訊為準。</div><section id="feedback"><h3>回頭看，這一卦準嗎？</h3><small id="until"></small><div id="votes"></div><details id="comment"><summary>補充實際結果（選填）</summary><textarea id="note" rows="3" maxlength="400" aria-label="實際結果" placeholder="例如：新人確定會來，但比預期晚兩週。"></textarea></details><label style="display:block;margin-top:9px;font-size:14px"><input type="checkbox" id="consent"> 同意匿名上傳分類、牌組、解讀及回饋</label><label style="display:block;font-size:14px"><input type="checkbox" id="shareRaw"> 另同意上傳原始問題（選填；請勿填姓名或個資）</label><button id="sendFeedback" type="button">送出匿名回饋</button><small id="uploadStatus" role="status"></small><small role="status" id="saved"></small></section><button id="again">再問一句</button></div></section></main><script>
+<div id="legend">僅供自我整理。請以實際通知與可核實資訊為準。</div><section id="feedback"><h3>回頭看，這一卦準嗎？</h3><small id="until"></small><div id="votes"></div><details id="comment"><summary>補充實際結果（選填）</summary><textarea id="note" rows="3" maxlength="400" aria-label="實際結果" placeholder="例如：新人確定會來，但比預期晚兩週。"></textarea></details><details id="shareDetails"><summary>分享原題與詳解（選填）</summary><label><input type="checkbox" id="shareRaw"> 上傳原始問題</label><label><input type="checkbox" id="shareReading"> 上傳完整解讀文字</label><label><input type="checkbox" id="shareActual"> 上傳補充實際結果</label><small>僅送出已選內容，並附分類與牌組；請勿包含姓名或其他個資。</small><button id="sendFeedback" type="button">分享選取內容</button></details><button id="retryStats" type="button" hidden>重試匿名統計</button><small id="uploadStatus" role="status"></small><small role="status" id="saved"></small></section><button id="again">再問一句</button></div></section></main><script>
 (()=>{
 const $=id=>document.getElementById(id),W=1536,H=1024,cv=$('painting'),ctx=cv.getContext('2d'),images={},PI=Math.PI
 const themes='晨霧初開 雲隙透光 靜湖映月 春回大地 赤峰臨水 群山環抱 雙溪交會 飛瀑奔流 暗火藏峰 雪峰獨立 風雲流轉 清光分水 霧鎖重山 冰消雪霽 煙暖平湖 暮色深潭 雷動千山 疏星入夜 滿月湧潮 朝陽普照 雲開天光 山水同輝'.split(' ')
@@ -1342,9 +1343,9 @@ function unfold(base){
 
 function openDraw(){
  let text=$('q').value.trim(),sub=$('sub').value
- if(/醫療|健康|生病|癌症|用藥|診斷|病情|手術|懷孕|治療/.test(text)){$('q').setCustomValidity('不提供健康或醫療占卜，請改問其他生活議題。');$('q').reportValidity();return}
+ if(medicalQuery.test(text)){$('q').setCustomValidity('不提供健康或醫療占卜，請改問其他生活議題。');$('q').reportValidity();return}
  let hire=cat===1&&sub==='招募補人'
- last={engine:'V18',goal:$('phase').hidden?0:+$('goal').value||0,days,date:period(days),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||sub+' · '+$('intent').value,hire,phase:$('phase').hidden?0:$('stage').selectedIndex}
+ last={engine:CURRENT_ENGINE,goal:$('phase').hidden?0:+$('goal').value||0,days,date:period(days),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||sub+' · '+$('intent').value,hire,phase:$('phase').hidden?0:$('stage').selectedIndex}
  state=randomDeal(false)
  const animate=typeof requestAnimationFrame==='function'&&typeof $('unfold').showModal==='function'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  const base=animate?sketchCanvas():null
@@ -1378,57 +1379,201 @@ function due(o){return pending(o)&&twDay()>o.end}
 function badge(){
  let n=records.filter(due).length
  $('journal').textContent='我的卦紀錄'+(n?' · '+n+' 待回顧':'')
- $('privacy').textContent=durable?'抽牌後會在此瀏覽器保存問題、牌面與回饋，可在「我的卦紀錄」刪除。資料不會自動上傳。':'瀏覽器未開放儲存，紀錄只能保留到關閉或重整頁面。'
+ $('privacy').textContent=(durable?'原題與紀錄保存在此瀏覽器，可在「我的卦紀錄」刪除。':'瀏覽器未開放儲存，紀錄只能保留到關閉或重整頁面。')+(statsEnabled?' 匿名統計已開啟；點選評價會一併記錄。':' 匿名統計已關閉。')
 }
 function persist(){
  if(durable)try{localStorage.setItem(storageKey,JSON.stringify(records))}catch{durable=false}
  badge()
 }
-// Explicit local-first feedback: no network requests on draw or rating.
-const FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
-let uploading=false
+// Default minimal statistics; free-text material requires separate consent.
+const CURRENT_ENGINE='V18.1',FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
+const OPT_OUT_KEY='sosotarot.stats.optout',VISITOR_KEY='sosotarot.stats.browser'
+let statsEnabled=true
+const syncQueues=new Map()
+function randomHex(n){
+ const a=new Uint8Array(n)
+ if(globalThis.crypto?.getRandomValues)globalThis.crypto.getRandomValues(a)
+ else for(let i=0;i<n;i++)a[i]=Math.floor(Math.random()*256)
+ return [...a].map(x=>x.toString(16).padStart(2,'0')).join('')
+}
+let sessionVisitor=''
+function visitor(){
+ if(!sessionVisitor)try{const v=localStorage.getItem(VISITOR_KEY);sessionVisitor=/^[a-f0-9]{16}$/.test(v||'')?v:randomHex(8);localStorage.setItem(VISITOR_KEY,sessionVisitor)}catch{sessionVisitor=randomHex(8)}
+ return sessionVisitor
+}
+function loadStatsPreference(){
+ try{statsEnabled=localStorage.getItem(OPT_OUT_KEY)!=='1'}catch{}
+ $('statsOptIn').checked=statsEnabled;badge()
+ $('statsOptIn').onchange=()=>{
+  statsEnabled=$('statsOptIn').checked
+  try{localStorage.setItem(OPT_OUT_KEY,statsEnabled?'0':'1');if(!statsEnabled)localStorage.removeItem(VISITOR_KEY)}catch{}
+  if(!statsEnabled)sessionVisitor=''
+  badge();if(current)statusText()
+ }
+}
+function newRecordId(allowed){
+ // Legacy API only guarantees an id field. Prefix enables distinct-browser
+ // aggregates without a DB migration; visitor_id is also sent for newer Workers.
+ return allowed?'v181_'+visitor()+'_'+randomHex(8):'local_'+randomHex(12)
+}
 function readingSnapshot(q,s,o){
  const f=facets(q,s,o)
  return [o.head,s.ms.map(i=>themes[i]).join(' → '),o.scene||meanings[s.ms.at(-1)],...s.cards.map(i=>naturalName(i)+'：'+o.detail(i)),windowNote(q,s,o),...f.cells.map(([k,v])=>k+'：'+v),'宜：'+f.yes,'忌：'+f.no].join('\n')
 }
-async function sendFeedback(){
- const record=current
- if(uploading||!record||record.vote==null||!$('consent').checked)return
- const raw=$('shareRaw').checked, q=record.q, s=record.s
- const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000)
- uploading=true;statusText()
- const send=async(path,body)=>{
-  const response=await fetch(FEEDBACK_ENDPOINT+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctrl.signal})
-  if(!response.ok)throw Error('upload failed')
- }
- try{
-  await send('/reading',{id:record.id,category:cats[q.cat],subcategory:q.sub||'',question_type:intents[q.intent],question:raw?q.text:'',consent:true,question_consent:raw,observe_days:q.days,major:themes[s.ms.at(-1)],minors:s.cards.map(short),reading:record.reading||record.summary,engine_version:q.engine||'V17',major_sequence:s.ms})
-  await send('/feedback',{id:record.id,rating:answers[record.vote],actual:record.note||'',consent:true})
-  record.sent=true;record.sentRaw=raw;persist()
-  if(current===record){$('consent').checked=false;$('shareRaw').checked=false;$('uploadStatus').textContent='已送出匿名回饋。'}
- }catch{if(current===record)$('uploadStatus').textContent='未確認送達，紀錄仍存在本機，可稍後重試。'}
- finally{clearTimeout(timer);uploading=false;if(current)statusText()}
+function readingBody(o,raw=false,detail=false){
+ const q=o.q,s=o.s
+ const id=o.id,match=/^v181_([a-f0-9]{16})_/.exec(id)
+ return {id,visitor_id:match?match[1]:undefined,category:cats[q.cat],subcategory:q.sub||'',question_type:intents[q.intent],question:raw?q.text:'',consent:raw||detail,question_consent:raw,observe_days:q.days,major:themes[s.ms.at(-1)],minors:s.cards.map(short),reading:detail?(o.reading||o.summary):'（僅統計，未分享文字）',engine_version:q.engine||'V17',major_sequence:[...s.ms]}
 }
-function remember(){
- current={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),q:last,s:{...state},day:twDay(),end:twDay()+last.days-1,note:'',vote:null,summary:$('headline').textContent,reading:readingSnapshot(last,state,interpret(state,last))}
+function ratingBody(o,vote,actual=''){
+ if(vote==null)return null
+ return {id:o.id,rating:answers[vote],actual,consent:!!actual}
+}
+async function postStats(path,body){
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000)
+ try{
+  const r=await fetch(FEEDBACK_ENDPOINT+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',keepalive:true,signal:ctrl.signal})
+  if(!r.ok)throw Error('HTTP '+r.status)
+  const type=r.headers?.get?.('content-type')||''
+  if(type.includes('application/json')){
+   const data=await r.json()
+   if(data?.ok===false||data?.success===false||data?.error)throw Error('Worker rejected request')
+  }
+ }finally{clearTimeout(timer)}
+}
+// Each draw's operations are serialized. An earlier rating cannot overwrite
+// a later rating; a failed reading is retried with its original id.
+function syncRecord(o,options={}){
+ if(!o||o.imported||(!options.explicit&&(!statsEnabled||!o.statsAllowed)))return Promise.resolve(false)
+ const prior=syncQueues.get(o.id)||Promise.resolve()
+ const vote=options.vote===undefined?o.vote:options.vote
+ const raw=options.raw===true,detail=options.detail===true,actual=options.actual===true?String(o.note||'').trim():null
+ const job=prior.catch(()=>{}).then(async()=>{
+  if(!options.explicit&&!statsEnabled)return false
+  try{
+   if(!o.statsSent||raw||detail){
+    await postStats('/reading',readingBody(o,raw||!!o.sharedRaw,detail||!!o.sharedReading))
+    o.statsSent=true;o.sharedRaw=raw||!!o.sharedRaw;o.sharedReading=detail||!!o.sharedReading
+   }
+   const result=ratingBody(o,vote,actual===null?(o.sharedActual||''):actual)
+   if(result&&(o.syncedVote!==vote||actual!==null||options.forceRating)){
+    await postStats('/feedback',result)
+    o.syncedVote=vote;if(actual!==null)o.sharedActual=actual
+   }
+   o.syncError=false;persist()
+   if(current===o)$('uploadStatus').textContent=options.explicit?'已送出選取的分享內容。':'匿名統計已送達'+(vote!=null?'，評價已送達。':'。')
+   return true
+  }catch{
+   o.syncError=true;persist()
+   if(current===o)$('uploadStatus').textContent='未確認送達。本機紀錄已保留，可按重試。'
+   return false
+  }
+ })
+ syncQueues.set(o.id,job)
+ if(current===o)statusText()
+ return job.finally(()=>{if(syncQueues.get(o.id)===job)syncQueues.delete(o.id);if(current===o)statusText()})
+}
+async function sendFeedback(){
+ const o=current
+ if(!o||o.imported||syncQueues.has(o.id))return
+ const raw=$('shareRaw').checked,detail=$('shareReading').checked,actual=$('shareActual').checked
+ if(!raw&&!detail&&!actual)return
+ if(actual&&o.vote==null){$('uploadStatus').textContent='請先選擇評價，再分享實際結果。';return}
+ const ok=await syncRecord(o,{explicit:true,raw,detail,actual})
+ if(ok&&current===o){$('shareRaw').checked=$('shareReading').checked=$('shareActual').checked=false;statusText()}
+}
+// PORTABLE START
+// Portable, versioned single-reading envelope. No browser/user/server ID,
+// feedback or share state is exported, and import is strictly local.
+const PORTABLE_SCHEMA='sosotarot.reading',PORTABLE_VERSION=1
+const medicalQuery=/醫療|健康|生病|癌症|用藥|診斷|病情|手術|懷孕|治療/
+function portableReading(o){
+ const q=o.q,s=o.s
+ return {schema:PORTABLE_SCHEMA,version:PORTABLE_VERSION,engine:q.engine||'V17',originalEngine:o.sourceEngine||q.engine||'V17',drawnDay:o.day,
+  question:{domain:cats[q.cat],topic:q.sub,intent:intents[q.intent],text:q.text,days:q.days,phase:q.phase||0,goal:q.goal||0},
+  spread:{major:[...s.ms],minor:[...s.cards],seed:s.seed},
+  previousSummary:String(o.summary||'').slice(0,800)}
+}
+function validInt(n,min,max){return Number.isInteger(n)&&n>=min&&n<=max}
+function parsePortable(input){
+ const fail=()=>{throw Error('不是可讀取的一卦一景卦檔，或牌組／問題資料不完整。')}
+ if(typeof input!=='string'||input.length>32768)fail()
+ let p;try{p=JSON.parse(input)}catch{fail()}
+ if(!p||p.schema!==PORTABLE_SCHEMA||p.version!==PORTABLE_VERSION||typeof p.engine!=='string'||!/^[A-Za-z0-9.-]{1,20}$/.test(p.engine))fail()
+ const q=p.question,s=p.spread
+ if(!q||!s||!validInt(p.drawnDay,10957,twDay()+1))fail()
+ const cat=cats.indexOf(q.domain),intent=intents.indexOf(q.intent)
+ if(cat<0||intent<0||!(QTREE[cats[cat]].includes(q.topic)||(cat!==8&&q.topic==='其他'))||
+  typeof q.text!=='string'||!q.text.trim()||q.text.length>160||q.text.includes('\0')||
+  ![7,14,30,60,90].includes(q.days)||!validInt(q.phase,0,4)||!validInt(q.goal,0,3))fail()
+ if(medicalQuery.test(q.text))throw Error('本系統不提供健康或醫療占卜，原卦仍可保留。')
+ const ms=s.major,minor=s.minor
+ const validArray=(a,max)=>Array.isArray(a)&&a.every(n=>validInt(n,0,max))&&new Set(a).size===a.length
+ if(!validArray(ms,21)||ms.length<1||ms.length>3||!ms.slice(0,-1).every(amp)||amp(ms.at(-1))||
+  !validArray(minor,55)||minor.length!==3||minor.filter(n=>n>=40).length>1||!validInt(s.seed,0,4294967295))fail()
+ const hire=cat===1&&q.topic==='招募補人'
+ return {q:{engine:CURRENT_ENGINE,cat,sub:q.topic,intent,text:q.text.trim(),days:q.days,phase:hire?q.phase:0,goal:hire?q.goal:0,hire,date:period(q.days,new Date(p.drawnDay*86400000))},
+  s:{m:ms[0],ms:[...ms],cards:[...minor],seed:s.seed},
+  day:p.drawnDay,sourceEngine:typeof p.originalEngine==='string'&&/^[A-Za-z0-9.-]{1,20}$/.test(p.originalEngine)?p.originalEngine:p.engine,
+  previousEngine:p.engine,previousSummary:typeof p.previousSummary==='string'?p.previousSummary.slice(0,800):''}
+}
+function exportReading(o){
+ if(!o)return
+ const a=document.createElement('a'),url=URL.createObjectURL(new Blob([JSON.stringify(portableReading(o),null,2)],{type:'application/json;charset=utf-8'}))
+ a.href=url;a.download='sosotarot-'+labelDay(o.day).replaceAll('/','-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
+}
+function importReading(contents){
+ const p=parsePortable(contents)
+ last=p.q;state=p.s;focus=-1;hide=false;paint();display()
+ current={id:newRecordId(false),q:last,s:{...state},day:p.day,end:p.day+last.days-1,note:'',vote:null,
+ summary:$('headline').textContent,reading:readingSnapshot(last,state,interpret(state,last)),imported:true,statsAllowed:false,
+ sourceEngine:p.sourceEngine,previousEngine:p.previousEngine,previousSummary:p.previousSummary}
  records.unshift(current);persist();drawVote()
+ $('form').hidden=$('history').hidden=true;$('out').hidden=false;$('resume').hidden=false
+ $('forecast').textContent='原觀察期 '+labelDay(p.day)+' – '+labelDay(current.end)+'　｜　'+CURRENT_ENGINE+' 重新解讀（未重抽）'
+ $('replayInfo').hidden=false;$('replayInfo').textContent='原解讀 '+p.previousEngine+' → '+CURRENT_ENGINE+(p.previousSummary?'　｜　原結論：'+p.previousSummary:'')
+ window.scrollTo(0,0)
+ return current
+}
+function setupPortable(){
+ $('importReading').onclick=$('importHistory').onclick=()=>{$('importStatus').textContent='';$('importFile').click()}
+ $('exportReading').onclick=()=>exportReading(current)
+ $('importFile').onchange=async()=>{
+  const file=$('importFile').files?.[0];$('importFile').value=''
+  if(!file)return
+  try{if(file.size>32768)throw Error('卦檔超過 32 KB。');importReading(await file.text());$('importStatus').textContent=''}
+  catch(e){$('importStatus').textContent=e.message||'卦檔無法讀取。'}
+ }
+}
+// PORTABLE END
+function remember(){
+ current={id:newRecordId(statsEnabled),q:last,s:{...state},day:twDay(),end:twDay()+last.days-1,note:'',vote:null,summary:$('headline').textContent,reading:readingSnapshot(last,state,interpret(state,last)),statsAllowed:statsEnabled}
+ records.unshift(current);persist();drawVote();syncRecord(current)
 }
 function statusText(){
- let o=current
- $('sendFeedback').disabled=uploading||o.vote==null||!$('consent').checked
+ const o=current;if(!o)return
+ const busy=syncQueues.has(o.id),allow=statsEnabled&&o.statsAllowed&&!o.imported
+ $('sendFeedback').disabled=busy||o.imported||!($('shareRaw').checked||$('shareReading').checked||$('shareActual').checked)
+ $('retryStats').hidden=!allow||!o.syncError;$('retryStats').disabled=busy
  $('until').textContent=(twDay()>o.end?'觀察期已結束':'觀察至 '+labelDay(o.end))+' · '+(pending(o)?'等結果明朗再評也可以。':'可以隨時修改。')
- $('saved').textContent=!durable?'目前只暫存在本頁，重整後會遺失。':o.vote===3?'已記下，期滿後再到「我的卦紀錄」回顧。':o.vote==null?'只存在本機，不會傳給站方。':'已記錄「'+answers[o.vote]+'」，感謝回饋。'
+ $('saved').textContent=o.imported?'重新解讀僅存本機，不計入新抽牌。':!durable?'瀏覽器未開放儲存，重整後會遺失。':allow?(busy?'統計傳送中…':o.statsSent?(o.vote==null?'匿名統計已送達；原文仍只存本機。':o.syncedVote===o.vote?'評價已記錄。':'評價已保存在本機，尚未確認送達。'):'本機已保留；匿名統計尚未確認送達。'):'這卦不會自動上傳；可自願分享選取內容。'
+}
+function renderReplay(o){
+ $('replayInfo').hidden=!o.imported;$('replayInfo').textContent=o.imported?'原解讀 '+o.previousEngine+' → '+CURRENT_ENGINE+(o.previousSummary?'　｜　原結論：'+o.previousSummary:''):''
+ if(o.imported)$('forecast').textContent='原觀察期 '+labelDay(o.day)+' – '+labelDay(o.end)+'　｜　'+CURRENT_ENGINE+' 重新解讀（未重抽）'
 }
 function drawVote(){
  $('votes').replaceChildren()
  answers.forEach((label,i)=>{
  let b=document.createElement('button');b.textContent=['✓ ','◐ ','× ','◷ '][i]+label;b.setAttribute('aria-pressed',current.vote===i)
- b.onclick=()=>{current.vote=i;current.dayVoted=twDay();current.updated=Date.now();persist();
- Array.from($('votes').children).forEach((x,j)=>x.setAttribute('aria-pressed',i===j));statusText()}
+ b.onclick=()=>{const o=current;o.vote=i;o.dayVoted=twDay();o.updated=Date.now();persist();
+ Array.from($('votes').children).forEach((x,j)=>x.setAttribute('aria-pressed',i===j));statusText();syncRecord(o,{vote:i})}
  $('votes').appendChild(b)
  })
- $('consent').checked=$('shareRaw').checked=false;$('uploadStatus').textContent=current.sent?'曾上傳這卦回饋；再次送出會更新原紀錄。':'';
- $('note').value=current.note;$('comment').open=!!current.note;statusText()
+ $('shareRaw').checked=$('shareReading').checked=$('shareActual').checked=false
+ $('shareDetails').hidden=!!current.imported
+ $('uploadStatus').textContent=current.syncError?'先前傳送未確認，可重試。':current.statsSent?'曾送出匿名統計。':''
+ $('note').value=current.note||'';$('comment').open=!!current.note;renderReplay(current);statusText()
 }
 function listPast(){
  let host=$('past');host.replaceChildren()
@@ -1436,13 +1581,13 @@ function listPast(){
  $('stats').textContent=records.length?'已評 '+done.length+' 卦　·　'+answers.slice(0,3).map((s,i)=>s+' '+done.filter(o=>o.vote===i).length).join('　')+'　·　還不知道 '+later:'還沒有卦紀錄。抽一卦後，就能在這裡回顧。'
  $('export').disabled=!records.some(o=>o.vote!=null)
  for(const o of [...records].sort((a,b)=>Number(due(b))-Number(due(a)))){
- let box=document.createElement('article'),meta=document.createElement('small'),q=document.createElement('strong'),head=document.createElement('p'),bar=document.createElement('div'),review=document.createElement('button'),del=document.createElement('button')
+ let box=document.createElement('article'),meta=document.createElement('small'),q=document.createElement('strong'),head=document.createElement('p'),bar=document.createElement('div'),review=document.createElement('button'),del=document.createElement('button'),saveFile=document.createElement('button')
  meta.textContent=labelDay(o.day)+' – '+labelDay(o.end).slice(5)+'　·　'+cats[o.q.cat]+'　·　'+(due(o)?'到期待回顧':answers[o.vote]||'尚未回饋')
  q.textContent=o.q.text;head.textContent=o.summary;bar.className='row'
  review.textContent=pending(o)?'看原卦並回饋':'看原卦或修改';review.className='solid'
  review.onclick=()=>{current=o;last={...o.q,engine:o.q.engine||'V17'};state={...o.s};focus=-1;hide=false;paint();display();drawVote();$('history').hidden=true;$('out').hidden=false;$('feedback').scrollIntoView({block:'center'})}
  del.textContent='刪除';del.onclick=()=>{if(!confirm('確定刪除這一卦和回饋？'))return;records=records.filter(x=>x!==o);if(o===current){previous=false;current=null;$('resume').hidden=true;$('q').value='';$('note').value=''}persist();listPast()}
- bar.appendChild(review);bar.appendChild(del);for(let el of [meta,q,head,bar])box.appendChild(el);host.appendChild(box)
+ saveFile.textContent='匯出卦檔';saveFile.title='包含原始問題，請妥善保管';saveFile.onclick=()=>exportReading(o);bar.appendChild(review);bar.appendChild(del);bar.appendChild(saveFile);for(let el of [meta,q,head,bar])box.appendChild(el);host.appendChild(box)
  }
 }
 
@@ -1453,7 +1598,7 @@ function reviewSet(hand,d,i,n){
  for(const sub of QTREE[catName].concat(k===8?[]:['其他'])){
  intents.forEach((intent,j)=>{
  if(i>=0&&i!==j)return
- const q={engine:'V18',cat:k,sub,intent:j,text:question(sub,j),hire:sub==='招募補人',phase:0,goal:0,days:n}
+ const q={engine:CURRENT_ENGINE,cat:k,sub,intent:j,text:question(sub,j),hire:sub==='招募補人',phase:0,goal:0,days:n}
  const o=interpret(hand,q)
  results.push({q,o,tip:windowNote(q,hand,o)})
  })
@@ -1493,7 +1638,7 @@ function qaSetup(){
 }
 function setup(){
  initJournal()
- $('consent').onchange=()=>statusText();$('sendFeedback').onclick=sendFeedback
+ loadStatsPreference();setupPortable();for(const id of ['shareRaw','shareReading','shareActual'])$(id).onchange=()=>statusText();$('sendFeedback').onclick=sendFeedback;$('retryStats').onclick=()=>syncRecord(current,{forceRating:true})
  cats.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>choose(i);$('areas').appendChild(b)})
  ;[7,14,30,60,90].forEach(n=>{let b=document.createElement('button');b.textContent=n+' 天';b.onclick=()=>span(n);$('days').appendChild(b)})
  $('intent').innerHTML=opt(intents);$('intent').onchange=suggested;$('sub').onchange=()=>{$('stage').selectedIndex=0;$('goal').value='0';$('q').value='';resetGoals()};$('stage').onchange=resetGoals;$('goal').onchange=suggested;choose(1);span(30)
