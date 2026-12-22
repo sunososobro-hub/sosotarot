@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>一卦一景 sosotarot</title>
-<meta name="sosotarot-engine" content="V18.1">
+<meta name="sosotarot-engine" content="V18.2">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#24473d;background:#f6f3eb;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif}
 main{width:min(95%,880px);margin:0 auto 40px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:16px 3px}h1,h2,h3{font-family:serif;letter-spacing:.07em;margin:0}h1{font-size:23px}h1:before{content:'景';background:#993f2c;color:#fff6de;margin-right:11px;font-size:16px;padding:5px 7px;border-radius:4px}small,.muted{font-size:13px;color:#63776c}button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid #cbd7cc;background:#fffefa;padding:9px 13px}button{cursor:pointer}button:hover{border-color:#48735c;background:#edf4e9}.solid,button[aria-pressed=true]{background:#30624f;color:white;border-color:#30624f}.solid:hover{background:#204b3d}button:disabled{opacity:.5}input,select{width:100%;min-width:0}button:focus-visible,input:focus,select:focus{outline:2px solid #bd8e42}
@@ -90,6 +90,7 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 @media(max-width:600px){#insight .d-cell,#insight .d-yiji div{padding:8px}#insight .d-val{font-size:14px}#insight .d-yiji b{display:block}}
 #feedback input[type=checkbox]{width:auto;margin-right:5px}#feedback #sendFeedback{font-size:14px}#uploadStatus{display:block;margin-top:4px}
 #statsOptIn{width:auto;vertical-align:middle}#form .statOpt{font-size:13px;font-weight:500;margin:6px 0}#form .statOpt small{display:block}#importStatus:empty,#replayInfo:empty,#uploadStatus:empty{display:none}#importStatus{display:block;color:#9a4a3c}#replayInfo{font-size:13px;color:#63776c;margin:4px 0}#feedback #shareDetails{margin-top:8px}#feedback #shareDetails label{font-weight:500;margin:6px 0}#feedback #sendFeedback,#feedback #retryStats{font-size:14px}#form .fileActions{margin-top:12px}#form .fileActions small{font-size:12px}#importFile[hidden]{display:none!important}
+.rws-tag{display:block;font-size:.72rem;font-weight:500;color:#4b615b;line-height:1.35;margin-top:3px;white-space:normal;overflow-wrap:anywhere}.rws-tag[data-suit="0"]{color:#8e3d38}.rws-tag[data-suit="1"]{color:#365e77}.rws-tag[data-suit="2"]{color:#48664b}.rws-tag[data-suit="3"]{color:#856426}
 </style><main><header><h1>一卦一景</h1><span id="headpath">選問題　›　看畫　›　解景</span><button id="journal">我的卦紀錄</button></header><input id="importFile" type="file" accept=".json,application/json" hidden><small id="importStatus" role="status"></small>
 <section id="qa" hidden><div class="row"><h2>解讀試閱</h2><button id="exitQA">返回</button></div><p>同一組牌比較不同問題，試閱不會存入卦紀錄。</p><div class="row"><select aria-label="領域" id="qc"></select><select id="qi" aria-label="問法"></select><select id="qd" aria-label="期間"></select><select id="qm" aria-label="主景"></select><button id="reroll">換三張小牌</button></div><p id="sample"></p><div id="examples"></div></section><section id="history"  hidden><div class="row"><h2>我的卦紀錄</h2><button id="return">返回</button></div><div id="stats"></div><small>自評分布不代表預測準確率。到期但未評的卦會排在最前面。紀錄只保存在這個瀏覽器，請用同一個檔案開啟。</small><div id="past"></div><button id="export">匯出回饋 JSON</button><button id="importHistory" type="button">匯入卦檔</button><br><small>匯出領域、問法類型、觀察天數、經過天數、牌組與評價，不含原問題或補充文字。由你決定是否分享。</small></section>
 <section id="form"><div class="row"><h2>想問哪件事？</h2><button id="resume" hidden>回到上一卦</button></div>
@@ -99,7 +100,7 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 <div id="goalBox"><label for="goal">想等到哪一步？</label><select id="goal"></select></div></div></details>
 <label for="q">你的問題</label><input id="q" maxlength="160" autocomplete="off" placeholder="誰、哪件事、怎樣算有結果？">
 <label>想看多久的趨勢？</label><div id="days"></div><small id="range"></small>
-<label class="statOpt"><input id="statsOptIn" type="checkbox" checked> 同意預設匿名使用統計（可取消）<small>記錄隨機瀏覽器碼、分類、牌組、版本；原始問題、解讀文字與補充結果不會自動上傳。</small></label><button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small><div class="row fileActions"><button id="importReading" type="button">匯入卦檔 · 重新解讀</button><small>V18.1</small></div></section>
+<label class="statOpt"><input id="statsOptIn" type="checkbox" checked> 同意預設匿名使用統計（可取消）<small>記錄隨機瀏覽器碼、分類、牌組、版本；原始問題、解讀文字與補充結果不會自動上傳。</small></label><button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small><div class="row fileActions"><button id="importReading" type="button">匯入卦檔 · 重新解讀</button><small>V18.2</small></div></section>
 <dialog id="unfold" aria-label="山水成畫"><canvas id="scrollArt" width="960" height="640"></canvas><div class="row"><span id="brushStage"></span><button id="fastForward">直接看結果</button></div></dialog>
 <section id="out" hidden><div id="top" role="region" aria-labelledby="headline"><small id="path"></small><div id="query"></div><h2 id="headline"></h2><div id="forecast"></div><div id="replayInfo" hidden></div></div>
 <div class="spread"><figure id="frame"><button id="resetZoom" hidden>回到全景</button><canvas id="painting" width="1536" height="1024"></canvas></figure>
@@ -651,9 +652,10 @@ const QTREE={
 生活:['搬家','居住','買房','旅遊','出國','移民','租屋','寵物']};
 QTREE.事業.unshift('招募補人')
 QTREE.其他=['其他問題']
-const cats=Object.keys(QTREE),intents=['時機','結果','進度','阻礙','行動','關鍵人物','準備條件','選擇比較']
-const askText=['部門新人什麼時候到職？','部門這次補人會順利嗎？','招募進度有望往前嗎？','補人的阻礙在哪裡？','我現在能怎麼推動招募？','誰能決定新人何時到職？','新人報到前還缺什麼條件？','等新人到職或先調度人力，該看什麼？']
-const templates=['何時會有進展？','結果會順利嗎？','接下來會怎麼發展？','需要留意哪些阻礙？','現在適合採取什麼行動？','誰的態度最關鍵？','還要先準備什麼？','兩個選項該怎麼比較？']
+QTREE.玄學=['空間氣場','居家風水','夢境意象','異常感受','冥想修行','祭祀祈福','直覺徵兆']
+const cats=Object.keys(QTREE),intents=['時機','結果','進度','阻礙','行動','關鍵人物','準備條件','選擇比較','原因']
+const askText=['部門新人什麼時候到職？','部門這次補人會順利嗎？','招募進度有望往前嗎？','補人的阻礙在哪裡？','我現在能怎麼推動招募？','誰能決定新人何時到職？','新人報到前還缺什麼條件？','等新人到職或先調度人力，該看什麼？','招募為什麼會有目前的狀況？']
+const templates=['何時會有進展？','結果會順利嗎？','接下來會怎麼發展？','需要留意哪些阻礙？','現在適合採取什麼行動？','誰的態度最關鍵？','還要先準備什麼？','兩個選項該怎麼比較？','可能有哪些原因或線索？']
 let cat=1,days=30,last=null
 const opt=a=>a.map(x=>'<option>'+x+'</option>').join('')
 const goals=['新人報到','員額核准','人選敲定','接受錄取']
@@ -662,7 +664,7 @@ const goalWhen=['部門新人什麼時候到職？','部門員額何時能核准
 let previousSuggestion=''
 function question(sub,i,g=0){
  const k=goals[g]
- return sub==='招募補人'?(!g?askText[i]:[goalWhen[g],k+'能順利嗎？',k+'的進度如何？',k+'卡在哪裡？','我能怎麼推動「'+k+'」？',k+'的關鍵人物是誰？',k+'還缺什麼條件？','等到'+k+'或先安排替代人力，怎麼選？'][i]):'關於'+sub+'，'+templates[i]
+ return sub==='招募補人'?(!g?askText[i]:[goalWhen[g],k+'能順利嗎？',k+'的進度如何？',k+'卡在哪裡？','我能怎麼推動「'+k+'」？',k+'的關鍵人物是誰？',k+'還缺什麼條件？','等到'+k+'或先安排替代人力，怎麼選？',k+'目前狀況可能有哪些原因？'][i]):'關於'+sub+'，'+templates[i]
 }
 function suggested(){
  const hiring=$('sub').value==='招募補人',i=$('intent').selectedIndex
@@ -908,6 +910,8 @@ const MINOR_ROWS=[
 ]
 function cardRows(rows){return rows.map(([name,core,strength,challenge,good,bad,value,speed],id)=>Object.freeze({id,name,core,strength,challenge,good,bad,value,speed}))}
 const MAJORS=cardRows(MAJOR_ROWS),MINORS=cardRows(MINOR_ROWS)
+
+function rwsName(card){return card.name.replace(/^(權杖|聖杯|寶劍|錢幣)王$/,'$1國王').replace(/^(權杖|聖杯|寶劍|錢幣)后$/,'$1皇后')}
 // Domain-specific observable goals and concrete actions; each topic can receive
 // any of the eight question intents and any combination of cards.
 const TOPIC_ROWS={
@@ -985,9 +989,16 @@ const TOPIC_ROWS={
 移民:['移居申請進展','整理申請資格與尚缺文件','是否收到正式審查回覆','官方資格、文件與生活資源','未有正式許可就解除原有安排','申請者與官方窗口'],
 租屋:['租住安排落實','看屋並核對租約、費用與入住條件','是否確認書面租約和入住日期','預算、房屋資訊與租約','看不到正式條件就交大額款項','承租方與出租方'],
 寵物:['照顧安排可行','盤點每日照顧時間、居住規範及支出','照顧分工是否能持續','各方意願、空間與必要照顧資源','用牌面取代獸醫或照顧責任','照顧者'],
+空間氣場:['空間感受明朗','在不同時段記下感受的位置與變化，先整理光線、通風與聲音','感受是否在特定時段或環境條件出現','光線、通風、聲音及自己的感受','將不明感受直接認定為靈體','居住者'],
+居家風水:['居家環境調整','先整理動線、採光與使用頻率，試一項可逆的小調整','調整後生活是否更舒適','實際空間、動線與居住需求','因牌面恐懼而花大錢或拆改','居住者'],
+夢境意象:['夢境主題更清楚','記錄夢中的意象、醒來感受與近期生活事件','相似夢境是否與生活事件或睡眠變化同時出現','夢中情緒與近期經驗','把夢當作必然預言','自己'],
+異常感受:['感受來源更明朗','記錄發生時段與環境，必要時請可信任的人一起觀察','是否能找到可重複核實的線索','實際環境變化、休息與可信任的支持','將未知原因認定為靈體或他人加害','自己與可信任的支持者'],
+冥想修行:['修行節奏穩定','選擇短時間、舒適的練習，記下練習前後感受','能否平穩持續而不影響日常','休息、舒適度與生活節奏','強迫追求特殊感受或忽略不適','自己'],
+祭祀祈福:['心願與行動更清楚','依自己信仰選擇簡單安全的祈福方式，再安排一項實際行動','是否更能安定地面對心願與日常','個人信仰、可負擔的時間和資源','把儀式當成結果保證或做高額支出','自己'],
+直覺徵兆:['直覺與事實更清楚','把直覺、實際觀察與其他解釋分開記錄','是否出現獨立且可核實的訊息','具體觀察、其他解釋與實際條件','把巧合或牌面當成必然因果','自己'],
 其他問題:['事情明朗','先列出一個可驗證的目標與自己能做的一步','是否發生可核實的進展','實際條件及自己能掌控的範圍','把猜測當成已發生的事','相關當事人']
 }
-const DOMAIN_FALLBACK=['戀愛','工作','理財','進修','朋友','親人','個人成長','居住','其他問題']
+const DOMAIN_FALLBACK=['戀愛','工作','理財','進修','朋友','親人','個人成長','居住','其他問題','空間氣場']
 // Semantic lenses turn card signals into domain-specific implications.
 // They are deliberately distinct from numerology and don't alter card meaning.
 const DOMAIN_LENSES=[
@@ -999,7 +1010,8 @@ const DOMAIN_LENSES=[
  ['家庭需求與分工','照顧責任與生活界線','家人可承擔的時間'],
  ['個人目標與選擇','期待、壓力或自我限制','可掌控的行動'],
  ['生活安排與條件','時間、預算或環境限制','必要安排與資源'],
- ['實際目標與條件','資訊或掌控範圍不足','可驗證的進度']
+ ['實際目標與條件','資訊或掌控範圍不足','可驗證的進度'],
+ ['內在感受與環境觀察','未知資訊與主觀解讀','可重複核實的線索']
 ]
 // No network, no random interpretation, no raw question echoed into result HTML.
 const V18=(()=>{
@@ -1045,12 +1057,12 @@ const CARD_ROLES=['有決策或資源權限的人','能協調、照顧或提供�
 const stageRx=[/投(?:遞|了|完|過)?履歷|頭履歷|送出履歷|履歷已送|履歷投出|履歷送了|提交履歷|投了職缺|已推薦|已引薦/,/正在面試|面試中|面試完|面試結束|面試了|已面試|已經面試|面試過|通過初試|進入面試/,/已收到(?:正式)?錄取|收到(?:正式)?錄取通知|已獲錄取|拿到offer|收到offer|拿到錄取/i,/已接受錄取|接受了錄取|已答應入職|等報到|已接受offer/i]
 function context(q){
  const t=(q.text||'').trim().slice(0,1200)
- const d=clip(Number(q.cat)||0,0,8),sub=q.sub||'其他問題'
+ const d=clip(Number(q.cat)||0,0,DOMAIN_FALLBACK.length-1),sub=q.sub||'其他問題'
  const subject=t.replaceAll('其他','')
  let topic=TOPIC_ROWS[sub]?sub:DOMAIN_FALLBACK[d]
  // When the label is relational or unspecified, use explicit event words
  // to identify the task while preserving the user's chosen category.
- const relational=[4,5,8].includes(d)||sub==='其他'
+ const relational=d!==9&&([4,5,8].includes(d)||sub==='其他')
  const eventTopics=[
   [/借錢|借款|借貸|還款/,'借貸',2],[/股票|基金|投資|買幣|加碼/,'投資',2],
   [/面試|履歷|應徵|失業|求職|工作機會/,'求職',1],
@@ -1074,7 +1086,10 @@ function context(q){
  const delayed=known(t,/一直沒回|還沒回覆|沒有回覆|沒有消息|等了很久|延遲|延期|延後/)
  const contrast=/或是|還是|跟.*比|兩個|二選一|比較|選哪|要不要|是否該|繼續.*放棄/.test(t)
  const facts=[]
- if(q.hire||topic==='招募補人'){
+ if(d===9){
+  // Spiritual topics are symbolic and reflective, not factual detection.
+  kind='spiritual';role='self';now='先區分自己的感受與可確認的現象';when='先記錄一次，再觀察是否重複出現'
+ }else if(q.hire||topic==='招募補人'){
   relation=1;kind='hiring';stage=clip(Number(q.phase)||0,0,4)
   ;[now,action,watch,when,avoid]=hireStages[stage]
   const gs=['新人報到','員額核准','人選敲定','接受錄取']
@@ -1125,7 +1140,16 @@ function context(q){
  if(resource&&!facts.some(x=>x.includes('資源')))facts.push('現有資源可能有壓力')
  if(replied&&kind.startsWith('job')&&support)facts.push('對方已有聯絡或回覆')
  if(delayed&&kind.startsWith('job'))facts.push('目前仍在等待回覆')
- return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed}
+ const cause=Number(q.intent)===8||(q.engine==='V18.2'&&Number(q.intent)===3&&/為什麼|為啥|怎麼會|啥原因|什麼原因|何故|原因是|因為啥/.test(t))
+ const petCause=topic==='寵物'&&cause
+ if(petCause){
+  goal='了解寵物行為';now='行為原因尚待確認'
+  action='記錄叫聲出現的時段、位置與前後事件，查看飲水、食物、貓砂及環境變化；若持續異常，請獸醫評估'
+  watch='行為是否與照顧需求或環境變化同時出現'
+  gate='實際行為、基本照顧需求與環境變化'
+  actor='照顧者';avoid='僅靠牌面判定寵物的身體狀況、情緒或靈異原因';when='現在即可開始記錄；持續異常時請專業評估'
+ }
+ return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed,cause,petCause}
 }
 function name(i){return i>=40?['猛虎','赤狐','赤馬','赤腹松鼠','揚子鱷','天鵝','鮭魚','小水獺','熊鷹','台灣藍鵲','遊隼','寬尾鳳蝶','台灣黑熊','梅花鹿','水牛','台灣野兔'][i-40]:['山櫻','蓮花','桂竹','稻穗'][Math.floor(i/10)]+(i%10+1)}
 // The main scene sets the reading; change/amplifier cards preserve the
@@ -1146,7 +1170,7 @@ function interpret(s,q){
  const neutral=cards.filter(x=>values(x)===0)
  const risk=clip(Math.round(2.5-score*.65+negative.length*.35+(c.resource?.4:0)+(c.delayed?.2:0)+(c.refusal?.3:0)),1,5)
  const court=s.cards.find(i=>i>=40)
- const person=court===undefined?(c.role==='helper'?c.actor+'（非牌面指認）':'未指向特定人物；'+c.actor):CARD_ROLES[court%4]+'；可留意'+c.actor+'（不指認身份）'
+ let person=court===undefined?(c.role==='helper'?c.actor+'（非牌面指認）':'未指向特定人物；'+c.actor):CARD_ROLES[court%4]+'；可留意'+c.actor+'（不指認身份）'
  const lens=DOMAIN_LENSES[c.relation]
  let action=c.action,avoid=c.avoid,when=c.when
  const obstruction=negative.slice().sort((a,b)=>values(a)-values(b))[0]||cards.find(x=>['boundary','control','overload','delay','uncertain','anxiety','scarcity'].includes(x.bad))||major
@@ -1211,7 +1235,12 @@ function interpret(s,q){
  function implication(card){
   const positive=values(card)>0,neg=values(card)<0,tag=positive?card.good:neg?card.bad:card.good
   let link
-  if(c.kind==='job-help'){
+  if(c.petCause){
+   const table={care:'留意基本照顧需求與日常互動',resource:'觀察基本用品及活動空間',order:'注意每天的安排是否改變',isolation:'觀察牠獨處或有人陪伴時的差異',uncertain:'記錄叫聲出現的情境，不猜測原因',anxiety:'觀察是否有新刺激或環境變化',steady:'比較不同時段的日常行為',new:'留意近期是否出現新事物'}
+   link=table[tag]||'從近期行為及環境變化找可核實線索'
+  }else if(c.kind==='spiritual'){
+   link='把此意象作為觀察提示：'+familyTags[tag]+'；不代表外在靈體'
+  }else if(c.kind==='job-help'){
    const table={care:'善意與引薦可以幫忙，但不等於必須包辦',resource:'實質推薦或資源協助有作用，仍需保留自己的界線',anxiety:'求職困境可能引發擔心；牌面無法判定是誰的心情',delay:'引薦和招募回覆需要時間',boundary:'協助不等於承擔他人的求職結果',isolation:'讓求職者保有獨立選擇，不必替他解決全部問題',success:'有利於形成實際機會，仍要看正式通知'}
    link=table[tag]
   }else if(c.kind==='hiring'){
@@ -1223,10 +1252,11 @@ function interpret(s,q){
  }
  const detail=i=>{
   const x=MINORS[i],v=values(x)
+  if(i>=40&&(c.petCause||c.kind==='spiritual'))return x.core+'。'+implication(x)+'。'
   if(i>=40)return x.core+'；'+x.strength+'。'+x.challenge+'；可留意'+c.actor+'的實際作為。'
   return x.core+'。'+(v<0?x.challenge:v>0?x.strength:x.strength+'；'+x.challenge)+'；'+implication(x)+'。'
  }
- const scene=(amplified?'先有'+original.core+'，再轉向':'')+major.core+'。'+(major.value<0?major.challenge:major.strength)+'；'+(c.kind.startsWith('job')||c.kind==='hiring'?implication(major):'就'+c.goal+'而言，'+(slow?'適合先觀察與準備':fast?'宜先採取可調整的行動':'仍需配合實際條件'))+'。'
+ let scene=(amplified?'先有'+original.core+'，再轉向':'')+major.core+'。'+(major.value<0?major.challenge:major.strength)+'；'+(c.kind.startsWith('job')||c.kind==='hiring'?implication(major):'就'+c.goal+'而言，'+(slow?'適合先觀察與準備':fast?'宜先採取可調整的行動':'仍需配合實際條件'))+'。'
  const pro=strong.map(x=>name(x.id)+' · '+x.strength)
  if(major.value>0)pro.unshift('主景 · '+major.strength)
  if(court!==undefined)pro.push(name(court)+' · '+MINORS[court].strength)
@@ -1235,17 +1265,44 @@ function interpret(s,q){
  if(major.value<0)con.unshift('主景 · '+major.challenge)
  if(c.resource)con.push('情境 · 現有資源壓力')
  if(!con.length)con.push((slow?'節奏 · ':'仍需留意 · ')+obstruction.challenge)
- const future=['投資','偏財','買房','借貸'].includes(c.topic)?'不以牌面推斷收益或決定交易；觀察實際條件':outcome+'；'+trend
- const now=(c.now==='尚未提供具體進度'?c.goal+' · '+major.core:c.now)+(c.facts.length?'；'+c.facts.join('、'):'')
+ let future=['投資','偏財','買房','借貸'].includes(c.topic)?'不以牌面推斷收益或決定交易；觀察實際條件':outcome+'；'+trend
+ let now=(c.now==='尚未提供具體進度'?c.goal+' · '+major.core:c.now)+(c.facts.length?'；'+c.facts.join('、'):'')
  if(['投資','偏財','買房','借貸'].includes(c.topic)){head=Number(q.intent)===4?action:'先以'+c.gate+'評估；牌面不能預測獲利或替代現實決策'}
- const cells=[['當前處境',now],['未來走勢',future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],['風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
+ // A cause reading separates symbolic leads from actual evidence. This is
+ // deliberately not a diagnosis or assertion about someone else's intentions.
+ const causeLeads={new:'近期新變化',skill:'經驗或執行方式',clarity:'尚未核對的資訊',care:'照顧與需求',order:'規則與日常安排',mutual:'互動與需求落差',action:'近期採取的行動',steady:'長期習慣與節奏',change:'前後條件的變化',choice:'不同選項與期待',hope:'期待與實際條件',success:'現有成果與條件',resource:'可用資源',uncertain:'不完整的資訊',overload:'負擔過重',boundary:'責任或空間界線',control:'限制與決定權',conflict:'不同需求或安排',isolation:'聯繫或支持較少',delay:'等待與時間安排',loss:'原有安排的變動',anxiety:'擔心與壓力',scarcity:'資源不足'}
+ if(c.cause||c.kind==='spiritual'){
+  const lead=causeLeads[restriction]||'尚未釐清的條件'
+  const extra=unique(cards.map(x=>causeLeads[values(x)<0?x.bad:x.good])).filter(x=>x!==lead).slice(0,2).join('、')
+  if(c.cause){
+   head='牌面提示先看'+lead+'，再核對'+c.gate+'；原因仍待確認'
+   future='先觀察'+c.watch.replace(/^是否/,'')
+   now=(c.now==='尚未提供具體進度'?'原因尚待確認':c.now)+(c.facts.length?'；'+c.facts.join('、'):'')
+   action=c.action;avoid=c.avoid;when=c.when==='先從可驗證的小步驟開始'?'現在先記錄或核對，等有新線索再判斷':c.when
+   if(c.petCause){head='先從日常照顧需求與環境變化找線索；牌面不能確定叫聲原因';person='照顧者可觀察；牌面不指認特定人物'}
+   if(['投資','偏財','買房','借貸'].includes(c.topic))head='先核對'+c.gate+'；牌面不能確定原因或交易結果'
+  }
+  if(c.kind==='spiritual'){
+   action=c.action;avoid=c.avoid;when=c.when;person='不指認靈體或他人；'+c.actor
+   const spiritualHeads=['先觀察感受的變化，無法判定確切日期','意象指向'+c.goal+'，仍須看實際感受','先看'+c.watch.replace(/^是否/,'')+'的變化','意象提示留意'+lead,'可以先'+c.action,'留意'+c.actor+'的可核實觀察','先確認'+c.gate,'以'+c.gate+'比較可逆的做法','意象提示留意'+lead+'，原因仍待確認']
+   head=(c.cause?spiritualHeads[8]:spiritualHeads[Number(q.intent)]||spiritualHeads[1])+'；牌面無法確認超自然原因'
+   future='觀察'+c.watch.replace(/^是否/,'')+'；不代表超自然現象或預言'
+   now=c.now
+   scene=major.core+'。'+(major.value<0?major.challenge:major.strength)+'；作為象徵性的自我觀照，不代表外在靈體或事件。'
+  }
+  if(c.cause){con.unshift('可能線索 · '+lead+(extra?'、'+extra:''));}
+ }
+ if(c.petCause||c.kind==='spiritual') {
+  const label=c.petCause?'寵物行為':'主觀感受';pro.unshift('可核實線索 · '+c.gate);con.unshift('尚未確認 · '+label+'的實際原因')
+ }
+ const cells=[['當前處境',now],[c.cause?'觀察線索':'未來走勢',future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],['風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
  const timeframe=slow&&q.days<=14?'較適合觀察下一步消息，不宜預設會在期限內完成':fast?'可留意近期出現的消息或安排':'先觀察條件是否逐步到位'
- const window=q.days+' 天內｜'+c.watch+'；'+timeframe+'。'
+ const window=q.days+' 天內｜'+c.watch+'；'+(c.cause||c.kind==='spiritual'?'這是觀察期間，不是原因判定或預言':timeframe)+'。'
  return {head,idx,risk,trend,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
 }
 function facets(q,s,o){return {cells:o.cells,yes:o.yes,no:o.no}}
 function windowNote(q,s,o){return o.check}
-return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS}
+return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,rwsName}
 })()
 // V18 ENGINE END
 function interpret(s,q){return q.engine==='V17'?interpret17(s,q):V18.interpret(s,q)}
@@ -1274,14 +1331,14 @@ function display(){
  thumb.getContext('2d').drawImage(cv,430,0,676,676,0,0,88,88)
  const icon=m===17?stars:'<img alt="" src="'+thumb.toDataURL()+'">'
  const note=o.scene||(m===17&&q.hire&&o.idx>2?'補人有希望，但進展偏慢。':meanings[m]+'。')
- sky.innerHTML='<span class="skyIcon">'+icon+'</span><b>'+sceneLabel+'</b><span>'+note+(!o.scene&&q.hire&&q.phase<3&&earth>=2?'挑對人比趕時間更重要。':'')+'</span>'
+ sky.innerHTML='<span class="skyIcon">'+icon+'</span><b>'+sceneLabel+'<small class="rws-tag">'+s.ms.map(i=>V18.rwsName(V18.MAJORS[i])).join(' → ')+'</small></b><span>'+note+(!o.scene&&q.hire&&q.phase<3&&earth>=2?'挑對人比趕時間更重要。':'')+'</span>'
  sky.onclick=()=>{focus=-1;paint();Array.from(details.children).slice(1).forEach(x=>x.setAttribute('aria-pressed',false));$('frame').scrollIntoView({behavior:'smooth',block:'center'})}
  details.appendChild(sky)
  s.cards.forEach((i,j)=>{
  const label=i>=40?animals[i-40]:flowers[i/10|0]+' × '+(i%10+1)
  let key=i>=40?'a'+(i-40):['p8','p0','p14','p12'][i/10|0]
  let row=document.createElement('button')
- row.innerHTML='<img alt="" src="'+images[key].src+'"><b>'+label+'</b><span>'+o.detail(i)+'</span>'
+ row.innerHTML='<img alt="" src="'+images[key].src+'"><b>'+label+'<small class="rws-tag" data-suit="'+(i>=40?(i-40)>>2:i/10|0)+'">'+V18.rwsName(V18.MINORS[i])+'</small></b><span>'+o.detail(i)+'</span>'
  row.title='放大查看'+label;row.setAttribute('aria-pressed',focus===j)
  row.onclick=()=>{focus=focus===j?-1:j;paint();Array.from(details.children).slice(1).forEach((x,k)=>x.setAttribute('aria-pressed',focus===k));$('frame').scrollIntoView({behavior:'smooth',block:'center'})}
  details.appendChild(row)
@@ -1386,7 +1443,7 @@ function persist(){
  badge()
 }
 // Default minimal statistics; free-text material requires separate consent.
-const CURRENT_ENGINE='V18.1',FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
+const CURRENT_ENGINE='V18.2',FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
 const OPT_OUT_KEY='sosotarot.stats.optout',VISITOR_KEY='sosotarot.stats.browser'
 let statsEnabled=true
 const syncQueues=new Map()
