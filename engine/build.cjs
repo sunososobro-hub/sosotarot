@@ -11,5 +11,10 @@ const feedback=fs.readFileSync(path.join(__dirname,'feedback.js'),'utf8')
 const a=html.indexOf('// Default minimal statistics;'),b=html.indexOf('function remember(){',a)
 if(a<0||b<0)throw Error('feedback markers absent')
 html=html.slice(0,a)+feedback+'// PORTABLE START\n'+fs.readFileSync(path.join(__dirname,'portable.js'),'utf8')+'// PORTABLE END\n'+html.slice(b)
+const art=fs.readFileSync(path.join(__dirname,'art.js'),'utf8').trimEnd()+'\n'
+const artStart='// ART ENGINE START\n',artEnd='// ART ENGINE END'
+const ai=html.indexOf(artStart),aj=html.indexOf(artEnd,ai+artStart.length)
+if(ai<0||aj<0)throw Error('art markers absent')
+html=html.slice(0,ai+artStart.length)+art+html.slice(aj)
 fs.writeFileSync(target,html)
-console.log('V18.5 HTML rebuilt')
+console.log('V18.6 art / V18.5 reading HTML rebuilt')
