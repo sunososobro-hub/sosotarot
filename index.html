@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>一卦一景 sosotarot</title>
-<meta name="sosotarot-engine" content="V18.3">
+<meta name="sosotarot-engine" content="V18.4">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#24473d;background:#f6f3eb;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif}
 main{width:min(95%,880px);margin:0 auto 40px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:16px 3px}h1,h2,h3{font-family:serif;letter-spacing:.07em;margin:0}h1{font-size:23px}h1:before{content:'景';background:#993f2c;color:#fff6de;margin-right:11px;font-size:16px;padding:5px 7px;border-radius:4px}small,.muted{font-size:13px;color:#63776c}button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid #cbd7cc;background:#fffefa;padding:9px 13px}button{cursor:pointer}button:hover{border-color:#48735c;background:#edf4e9}.solid,button[aria-pressed=true]{background:#30624f;color:white;border-color:#30624f}.solid:hover{background:#204b3d}button:disabled{opacity:.5}input,select{width:100%;min-width:0}button:focus-visible,input:focus,select:focus{outline:2px solid #bd8e42}
@@ -92,6 +92,7 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 #statsOptIn{width:auto;vertical-align:middle}#form .statOpt{font-size:13px;font-weight:500;margin:6px 0}#form .statOpt small{display:block}#importStatus:empty,#replayInfo:empty,#uploadStatus:empty{display:none}#importStatus{display:block;color:#9a4a3c}#replayInfo{font-size:13px;color:#63776c;margin:4px 0}#feedback #shareDetails{margin-top:8px}#feedback #shareDetails label{font-weight:500;margin:6px 0}#feedback #sendFeedback,#feedback #retryStats{font-size:14px}#form .fileActions{margin-top:12px}#form .fileActions small{font-size:12px}#importFile[hidden]{display:none!important}
 .rws-tag{display:block;font-size:.72rem;font-weight:500;color:#4b615b;line-height:1.35;margin-top:3px;white-space:normal;overflow-wrap:anywhere}.rws-tag[data-suit="0"]{color:#8e3d38}.rws-tag[data-suit="1"]{color:#365e77}.rws-tag[data-suit="2"]{color:#48664b}.rws-tag[data-suit="3"]{color:#856426}
 #timeBlock[hidden],#timeOptional[hidden],#timeLabel[hidden],#timeChoices[hidden]{display:none!important}#timeOptional{display:flex;align-items:center;gap:6px}#timeOptional input{width:auto}
+#situationBlock{margin:12px 0;padding:12px;border:1px solid #d5d9cc;border-radius:12px;background:#f3f5ef}.context-heading{display:flex;justify-content:space-between;align-items:center}.context-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.context-fields label{display:block;margin-top:8px}.context-fields select{width:100%;min-width:0}.context-heading small,#spaceBlock small{color:#617267}#spaceChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:5px 0}#spaceChoices button{font-size:.82rem;padding:8px 4px}#spaceChoices button[aria-pressed=true]{background:#315c49;color:#fff}#spaceBlock[hidden],#knownSituation[hidden],#ctxStageField[hidden]{display:none!important}#knownSituation{font-size:.8rem;color:#50685d;margin-top:5px}.synthesis{background:#eaf0e8;border:1px solid #c2cfc2;border-radius:12px;padding:12px 14px;margin-bottom:10px}.synthesis b{color:#275c47;font-size:.88rem}.synthesis p{margin:6px 0 0;line-height:1.65}@media(max-width:450px){#spaceChoices{grid-template-columns:repeat(2,minmax(0,1fr))}.context-fields{gap:6px}}
 </style><main><header><h1>一卦一景</h1><span id="headpath">選問題　›　看畫　›　解景</span><button id="journal">我的卦紀錄</button></header><input id="importFile" type="file" accept=".json,application/json" hidden><small id="importStatus" role="status"></small>
 <section id="qa" hidden><div class="row"><h2>解讀試閱</h2><button id="exitQA">返回</button></div><p>同一組牌比較不同問題，試閱不會存入卦紀錄。</p><div class="row"><select aria-label="領域" id="qc"></select><select id="qi" aria-label="問法"></select><select id="qd" aria-label="期間"></select><select id="qm" aria-label="主景"></select><button id="reroll">換三張小牌</button></div><p id="sample"></p><div id="examples"></div></section><section id="history"  hidden><div class="row"><h2>我的卦紀錄</h2><button id="return">返回</button></div><div id="stats"></div><small>自評分布不代表預測準確率。到期但未評的卦會排在最前面。紀錄只保存在這個瀏覽器，請用同一個檔案開啟。</small><div id="past"></div><button id="export">匯出回饋 JSON</button><button id="importHistory" type="button">匯入卦檔</button><br><small>匯出領域、問法類型、觀察天數、經過天數、牌組與評價，不含原問題或補充文字。由你決定是否分享。</small></section>
 <section id="form"><div class="row"><h2>想問哪件事？</h2><button id="resume" hidden>回到上一卦</button></div>
@@ -100,10 +101,15 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 <details id="phase"><summary>補充招募進度與目標（選填）</summary><div class="two"><div><label for="stage">目前已知的招募進度</label><select id="stage"><option>不清楚</option><option>員額待核准</option><option>面試中</option><option>已發錄取通知</option><option>已接受，等報到日</option></select></div>
 <div id="goalBox"><label for="goal">想等到哪一步？</label><select id="goal"></select></div></div></details>
 <label for="q">你的問題</label><input id="q" maxlength="160" autocomplete="off" placeholder="誰、哪件事、怎樣算有結果？">
+<section id="situationBlock" aria-label="補充情境">
+<div class="context-heading"><b>補充情境</b><small>選填</small></div>
+<div class="context-fields"><div><label for="ctxWho">當事人</label><select id="ctxWho"></select></div><div id="ctxStageField"><label for="ctxStage">目前狀態</label><select id="ctxStage"></select></div><div><label for="ctxFocus" id="focusLabel">關注重點</label><select id="ctxFocus"></select></div><div><label for="ctxLimit">主要限制</label><select id="ctxLimit"></select></div></div>
+<div id="spaceBlock" hidden><label>家中有的功能區（複選）</label><div id="spaceChoices"></div><small>僅從勾選區域提供檢視方向；未選則不指定位置。</small></div>
+</section>
 <div id="timeBlock" style="margin-top:12px"><label id="timeLabel">想看多久的趨勢？</label><label id="timeOptional" hidden><input type="checkbox" id="limitTime"> 指定觀察期間（選填）</label><div id="timeChoices"><div id="days"></div><small id="range"></small></div></div>
-<label class="statOpt"><input id="statsOptIn" type="checkbox" checked> 同意預設匿名使用統計（可取消）<small>記錄隨機瀏覽器碼、分類、牌組、版本；原始問題、解讀文字與補充結果不會自動上傳。</small></label><button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small><div class="row fileActions"><button id="importReading" type="button">匯入卦檔 · 重新解讀</button><small>V18.3</small></div></section>
+<label class="statOpt"><input id="statsOptIn" type="checkbox" checked> 同意預設匿名使用統計（可取消）<small>記錄隨機瀏覽器碼、分類、牌組、版本；原始問題、解讀文字與補充結果不會自動上傳。</small></label><button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small><div class="row fileActions"><button id="importReading" type="button">匯入卦檔 · 重新解讀</button><small>V18.4</small></div></section>
 <dialog id="unfold" aria-label="山水成畫"><canvas id="scrollArt" width="960" height="640"></canvas><div class="row"><span id="brushStage"></span><button id="fastForward">直接看結果</button></div></dialog>
-<section id="out" hidden><div id="top" role="region" aria-labelledby="headline"><small id="path"></small><div id="query"></div><h2 id="headline"></h2><div id="forecast"></div><div id="replayInfo" hidden></div></div>
+<section id="out" hidden><div id="top" role="region" aria-labelledby="headline"><small id="path"></small><div id="query"></div><h2 id="headline"></h2><div id="forecast"></div><div id="knownSituation" hidden></div><div id="replayInfo" hidden></div></div>
 <div class="spread"><figure id="frame"><button id="resetZoom" hidden>回到全景</button><canvas id="painting" width="1536" height="1024"></canvas></figure>
 <div id="dash"><div class="sceneTitle"><div class="d-name" id="name"></div><div id="luck"></div><div id="toolbar" class="row"><button id="save">存畫</button><button id="exportReading" title="下載含原始問題與牌組的 JSON；請妥善保管">匯出卦檔</button></div></div>
 <div id="details"></div><div id="tips"></div></div></div><section id="insight" aria-label="情境分析"></section><div class="foot">
@@ -672,7 +678,8 @@ function suggested(){
  $('phase').hidden=$('goalBox').hidden=!hiring
  const g=+$('goal').value||0,k=goals[g]
  const v=question($('sub').value,i,g)
- if(!$('q').value||$('q').value===previousSuggestion)$('q').value=v
+ if($('q').value===previousSuggestion)$('q').value=''
+ $('q').placeholder=v
  previousSuggestion=v
  updateTime();$('q').setCustomValidity('')
 }
@@ -685,7 +692,21 @@ function resetGoals(){
 function choose(d){
  cat=d;Array.from($('areas').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===d))
  $('sub').innerHTML=opt(QTREE[cats[d]].concat(d===8?[]:['其他']))
- $('stage').selectedIndex=0;$('goal').value='0';$('q').value='';resetGoals()
+ $('stage').selectedIndex=0;$('goal').value='0';$('q').value='';$('limitTime').checked=false;renderSituation(true);resetGoals()
+}
+function renderSituation(reset=false){
+ const sub=$('sub').value,schema=V18.situationSchema(cat,sub)
+ const pairs=[['who','ctxWho'],['stage','ctxStage'],['focus','ctxFocus'],['limit','ctxLimit']]
+ for(const [key,id] of pairs){const old=reset?'':$(id).value;$(id).innerHTML='<option value="">未指定</option>'+opt(schema[key]);$(id).value=schema[key].includes(old)?old:''}
+ $('ctxStageField').hidden=!schema.stage.length
+ $('focusLabel').textContent=sub==='夢境意象'?'醒來後的感受':'關注重點'
+ $('spaceBlock').hidden=!schema.spaces.length
+ const host=$('spaceChoices');host.replaceChildren()
+ for(const name of schema.spaces){const b=document.createElement('button');b.type='button';b.textContent=name;b.setAttribute('aria-pressed','false');b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')};host.appendChild(b)}
+}
+function getSituation(){
+ const spaces=Array.from($('spaceChoices').children).filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.textContent)
+ return V18.cleanSituation({who:$('ctxWho').value,stage:$('ctxStage').value,focus:$('ctxFocus').value,limit:$('ctxLimit').value,spaces},cat,$('sub').value)
 }
 function timeMode(i){return i===0||i===2?'required':i===1||i===4?'optional':'none'}
 function selectedDays(i,optional,n){return timeMode(i)==='required'||timeMode(i)==='optional'&&optional?n:0}
@@ -1022,6 +1043,46 @@ const DOMAIN_LENSES=[
  ['實際目標與條件','資訊或掌控範圍不足','可驗證的進度'],
  ['內在感受與環境觀察','未知資訊與主觀解讀','可重複核實的線索']
 ]
+
+// Shared, optional, offline context. Fixed enums: no free-form personal data.
+const SITUATION_WHO=['自己','我與對方','我在協助他人','我在觀察他人的事情']
+const SITUATION_STAGE=['尚未採取行動','正在進行','已行動，等待回覆','已遇到阻礙','已告一段落']
+const SITUATION_LIMITS=['時間有限','預算有限','資訊不足','他人意願未定','自己的精力有限']
+const FOCUS_ROWS=[
+ {'雙方意願':'是否有雙向實際投入','溝通互動':'一次具體且不施壓的對話','信任與界線':'雙方能接受的聯絡與承諾界線','長期安排':'彼此願意承擔的長期責任'},
+ {'進度與交付':'下一個可驗收的里程碑','機會與資格':'正式需求與自己的能力是否相符','人力與分工':'實際責任分配及可用人力','工作條件':'工作內容、工時與書面條件'},
+ {'收入與收支':'已入帳收入與必要支出','資源與負擔':'可承擔的成本與實際資金','風險與不確定性':'可核實的條件及承擔範圍','長期安排':'可持續的資源紀錄與安排'},
+ {'準備程度':'目前練習成果與不足之處','學習方式':'實際練習與取得回饋的方式','時間安排':'可投入時段與期限','申請與資格':'正式資格、文件及審查進度'},
+ {'互動意願':'雙方實際聯絡與回應','互信界線':'彼此願意承擔的責任與界線','合作分工':'已商定的責任及交付','人情與支援':'自己可提供的具體協助範圍'},
+ {'溝通與相處':'各方能表達的實際需求','照顧分工':'可持續的照顧時間與責任','共同支出':'可負擔的生活安排','生活界線':'個人空間及彼此同意的生活規則'},
+ {'方向與價值':'自己重視的目標與實際選擇','行動與習慣':'日常可維持的一個小步驟','感受與壓力':'近期感受與可調整的生活負擔','能力與資源':'已擁有的技能、時間及支持'},
+ {'空間與環境':'實際使用需求與環境條件','費用與資源':'可負擔的生活成本及資源','行程與時間':'真實行程、期限和可改動性','照顧與安排':'實際照顧需求與可行分工'},
+ {'目前的資訊':'已有可核實的資訊','行動與進度':'已完成的一步及具體回饋','資源與條件':'真實可用的時間與資源','互動與選擇':'各方意願及可比較的方案'},
+ {'感受與環境':'發生時段、實際現象與環境條件','象徵與記憶':'近期經驗與反覆出現的感受','生活與修行':'可維持的生活節奏與安全練習','心願與選擇':'自己的心願與可掌握的行動'}
+]
+const DREAM_FOCUS={'平靜':'夢中安定感與近期生活經驗','失落或想念':'夢中人物、記憶與醒來後的感受','害怕或不安':'夢中引起不安的情境與近期壓力','困惑':'反覆出現的意象與其他可能解釋','開心或期待':'夢中令人愉快的意象與自己的期待'}
+const SPACE_FOCUS={'整體舒適度':'日常使用舒適度','動線與收納':'實際走動及收納習慣','採光通風':'光線與空氣流通','休息與安定':'實際休息品質與環境感受','工作與學習':'工作時的光線、動線及干擾','家庭相處':'共享空間及各自使用需求','財務與生活安排':'空間使用與可負擔的生活安排'}
+const SPACE_ROWS={
+ '出入口':{suits:[2,0],check:'進出動線是否順暢、物品是否阻擋'},
+ '休息區':{suits:[1,3],check:'休息區光線、聲音及物品是否影響舒適'},
+ '活動區':{suits:[0,1],check:'活動空間是否方便使用、光線是否合適'},
+ '工作區':{suits:[2,0,3],check:'工作位置照明、桌面及活動動線'},
+ '飲食區':{suits:[3,0,1],check:'飲食區的清潔、收納及日常使用'},
+ '清潔區':{suits:[1,3],check:'清潔區是否容易保持乾爽、通風'},
+ '採光通風區':{suits:[2,0],check:'現有採光、空氣流通及遮蔽物'},
+ '收納區':{suits:[3,2],check:'物品取放、收納及是否占用動線'}
+}
+const spaceTopic=sub=>sub==='居家風水'||sub==='空間氣場'
+function focusRows(d,sub){return spaceTopic(sub)?SPACE_FOCUS:sub==='夢境意象'?DREAM_FOCUS:FOCUS_ROWS[d]||FOCUS_ROWS[8]}
+function situationSchema(d,sub){return {who:SITUATION_WHO,stage:sub==='招募補人'?[]:SITUATION_STAGE,limit:SITUATION_LIMITS,focus:Object.keys(focusRows(d,sub)),spaces:spaceTopic(sub)?Object.keys(SPACE_ROWS):[]}}
+function cleanSituation(raw,d,sub){
+ const schema=situationSchema(d,sub),o={}
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return o
+ for(const k of ['who','stage','limit','focus'])if(schema[k].includes(raw[k]))o[k]=raw[k]
+ if(Array.isArray(raw.spaces)){const selected=schema.spaces.filter(x=>raw.spaces.includes(x));if(selected.length)o.spaces=selected}
+ return o
+}
+function situationText(s){return [s.who,s.stage,s.focus,s.limit,s.spaces?.length?'空間：'+s.spaces.join('、'):''].filter(Boolean).join(' · ')}
 // No network, no random interpretation, no raw question echoed into result HTML.
 const V18=(()=>{
 const clip=(x,a,b)=>Math.max(a,Math.min(b,x))
@@ -1067,6 +1128,7 @@ const stageRx=[/投(?:遞|了|完|過)?履歷|頭履歷|送出履歷|履歷已�
 function context(q){
  const t=(q.text||'').trim().slice(0,1200)
  const d=clip(Number(q.cat)||0,0,DOMAIN_FALLBACK.length-1),sub=q.sub||'其他問題'
+ const situation=q.engine==='V18.4'?cleanSituation(q.situation,d,sub):{}
  const subject=t.replaceAll('其他','')
  let topic=TOPIC_ROWS[sub]?sub:DOMAIN_FALLBACK[d]
  // When the label is relational or unspecified, use explicit event words
@@ -1085,6 +1147,7 @@ function context(q){
  let [goal,action,watch,gate,avoid,actor]=TOPIC_ROWS[topic]
  let now='尚未提供具體進度',when='先從可驗證的小步驟開始',kind=topic,relation=event?event[2]:d,stage=-1
  let role=roleRx.test(subject)&&(/幫|替|協助|代為|問我|找我|請我|介紹/.test(subject))?'helper':roleRx.test(subject)&&/他|她|它|朋友|同事|孩子/.test(subject)&&!/我們|我和|我跟|我與/.test(t)?'observer':'self'
+ if(situation.who)role=({'自己':'self','我與對方':'mutual','我在協助他人':'helper','我在觀察他人的事情':'observer'})[situation.who]||role
  const job=jobRx.test(t),money=moneyRx.test(t)
  const support=role==='helper'||role==='observer'&&/幫|協助|求助|問我|找我|想借/.test(t)
  const sent=stageRx.findLastIndex(rx=>known(t,rx))
@@ -1149,7 +1212,7 @@ function context(q){
  if(resource&&!facts.some(x=>x.includes('資源')))facts.push('現有資源可能有壓力')
  if(replied&&kind.startsWith('job')&&support)facts.push('對方已有聯絡或回覆')
  if(delayed&&kind.startsWith('job'))facts.push('目前仍在等待回覆')
- const cause=Number(q.intent)===8||(['V18.2','V18.3'].includes(q.engine)&&Number(q.intent)===3&&/為什麼|為啥|怎麼會|啥原因|什麼原因|何故|原因是|因為啥/.test(t))
+ const cause=Number(q.intent)===8||(['V18.2','V18.3','V18.4'].includes(q.engine)&&Number(q.intent)===3&&/為什麼|為啥|怎麼會|啥原因|什麼原因|何故|原因是|因為啥/.test(t))
  const petCause=topic==='寵物'&&cause
  if(petCause){
   goal='了解寵物行為';now='行為原因尚待確認'
@@ -1158,13 +1221,13 @@ function context(q){
   gate='實際行為、基本照顧需求與環境變化'
   actor='照顧者';avoid='僅靠牌面判定寵物的身體狀況、情緒或靈異原因';when='現在即可開始記錄；持續異常時請專業評估'
  }
- return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed,cause,petCause}
+ return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed,cause,petCause,situation}
 }
 function name(i){return i>=40?['猛虎','赤狐','赤馬','赤腹松鼠','揚子鱷','天鵝','鮭魚','小水獺','熊鷹','台灣藍鵲','遊隼','寬尾鳳蝶','台灣黑熊','梅花鹿','水牛','台灣野兔'][i-40]:['山櫻','蓮花','桂竹','稻穗'][Math.floor(i/10)]+(i%10+1)}
 // The main scene sets the reading; change/amplifier cards preserve the
 // transition rather than silently replacing the first main card.
 function interpret(s,q){
- const modern=q.engine==='V18.3',binary=Number(q.intent)===9,noWindow=!q.days
+ const layered=q.engine==='V18.4',modern=layered||q.engine==='V18.3',binary=Number(q.intent)===9,noWindow=!q.days
  const c=context(q), m=s.ms.at(-1), major=MAJORS[m], cards=s.cards.map(i=>MINORS[i])
  const original=MAJORS[s.ms[0]],amplified=s.ms.length>1
  const changing=/分手|離職|放下|疏遠/.test(c.topic)||c.refusal
@@ -1370,14 +1433,103 @@ function interpret(s,q){
  if((!modern||c.petCause)&& (c.petCause||c.kind==='spiritual')) {
   const label=c.petCause?'寵物行為':'主觀感受';pro.unshift('可核實線索 · '+c.gate);con.unshift('尚未確認 · '+label+'的實際原因')
  }
- const cells=[['當前處境',now],[binary?'判斷依據':c.cause||noWindow?'觀察線索':'未來走勢',noWindow&&!binary&&!c.cause&&c.kind!=='spiritual'?'留意'+c.watch.replace(/^是否/,''):future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],[binary||modern&&c.kind==='spiritual'?'判讀不確定性':'風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
+ // V18.4: one major anchors the situation; every minor contributes as
+ // support, tension or a condition. No sequential prediction from unordered cards.
+ let synthesis='',spatialSelection=[]
+ if(layered){
+  const sit=c.situation,focusCheck=focusRows(c.d,q.sub)[sit.focus]||'',subject=sit.who||''
+  if(noWindow&&!binary&&!c.cause&&c.kind!=='spiritual')future='留意'+c.watch.replace(/^是否/,'')
+  // Explicit optional context is treated as supplied information, not as
+  // something the cards "detected". Facts in the original question or a
+  // detailed recruitment/job phase take precedence over broad stages.
+  const status=sit.stage||'',stageApplies=status&&!q.hire&&!c.kind.startsWith('job')&&c.kind!=='money-help'&&!c.tried&&!c.refusal&&!c.replied&&!c.delayed
+  if(stageApplies){
+   const nextSteps={
+    '尚未採取行動':['先做一項低成本、可逆的嘗試：'+action,'完成第一步後核對實際回饋'],
+    '正在進行':['回看已完成的部分，優先確認'+(focusCheck||c.gate),'下一步條件明確後再投入'],
+    '已行動，等待回覆':['保留已完成的紀錄，等具體回覆；必要時再確認'+(focusCheck||c.gate),'收到回覆或到了原定確認時間再行動'],
+    '已遇到阻礙':['先把已遇到的阻礙和可調整條件分開，確認'+(focusCheck||c.gate),'找到可逆的調整方案再推進'],
+    '已告一段落':['整理已知結果及可改進之處，不急著重啟原安排','有新的明確需求或條件時再行動']
+   }
+   if(!c.petCause){[action,when]=nextSteps[status]}
+  }
+  if(focusCheck){
+   if(!c.petCause&&!c.kind.startsWith('job')&&c.kind!=='hiring'&&c.kind!=='money-help'&&!stageApplies)action+='；優先核對'+focusCheck
+   if(!binary)future='優先核對'+focusCheck+'；'+future
+  }
+  const limitAction={
+   '時間有限':'限定可投入時段，只先做一件最重要的事',
+   '預算有限':'先用現有資源，不增加未確認或不可承擔的支出',
+   '資訊不足':'先核對一項可重複確認的資訊，不提早下結論',
+   '他人意願未定':'保留對方選擇，等待明確回應，不代替對方決定',
+   '自己的精力有限':'縮小投入範圍，保留休息及可承擔的界線'
+  }
+  if(sit.limit)action+='；'+limitAction[sit.limit]
+  if(subject==='我在觀察他人的事情'&&!q.hire&&!c.kind.startsWith('job')&&!c.petCause){
+   action='留意當事人對'+(focusCheck||c.gate)+'的實際安排；不代替對方作決定'+(sit.limit?'；'+limitAction[sit.limit]:'')
+  }else if(subject==='我在協助他人'&&!c.kind.startsWith('job')&&c.kind!=='money-help'&&!c.petCause){
+   action='確認對方需要何種協助；自己可做的是：'+action
+  }
+  if(stageApplies)now='使用者提供的狀態：'+status+'；'+(c.kind==='spiritual'?'感受來源仍需觀察':c.now==='尚未提供具體進度'?c.goal:c.now)
+  const suitOf=i=>i>=40?(i-40)>>2:Math.floor(i/10)
+  const counts=[0,0,0,0];s.cards.forEach(i=>counts[suitOf(i)]++)
+  const suitNames=['行動','感受與關係','思考與資訊','資源與落實']
+  const interaction=[
+   ['同方向的行動須有可持續節奏','行動需配合感受與彼此意願','先把資訊釐清再採取行動','把想法轉成可負擔的安排'],
+   ['行動需配合感受與彼此意願','感受需要和實際回應互相核對','把感受與已確認的資訊分開','以實際照顧及可用資源承接感受'],
+   ['先把資訊釐清再採取行動','把感受與已確認的資訊分開','資訊須交叉核對，避免反覆猜測','把資訊核對轉成具體可行的安排'],
+   ['把想法轉成可負擔的安排','以實際照顧及可用資源承接感受','把資訊核對轉成具體可行的安排','先看資源是否足以支撐長期安排']
+  ]
+  const dominant=counts.indexOf(Math.max(...counts)),present=counts.map((n,i)=>n?i:-1).filter(i=>i>=0)
+  const counterpart=present.find(i=>i!==dominant)??dominant
+  const third=present.find(i=>i!==dominant&&i!==counterpart)
+  const balance=interaction[dominant][counterpart]+(third===undefined?'':'，同時'+interaction[counterpart][third])
+  const parts=s.cards.map((i,j)=>{
+   const card=cards[j],value=values(card),meaning=c.kind==='spiritual'?spiritualCue(card):value<0?card.challenge:value>0?card.strength:i>=40?card.core:card.core
+   return {name:rwsName(card),value,meaning,suit:suitOf(i)}
+  })
+  const support=parts.filter(x=>x.value>0),tension=parts.filter(x=>x.value<0),conditional=parts.filter(x=>x.value===0)
+  const describe=a=>a.map(x=>x.name+'（'+x.meaning+'）').join('、')
+  const combined=[support.length?'助力來自'+describe(support):'',tension.length?'但須處理'+describe(tension):'',conditional.length?'另外要看'+describe(conditional)+'如何落實':''].filter(Boolean).join('；')
+  let relationText
+  if(support.length&&tension.length)relationText='助力和阻力同時存在，不能只憑主景吉凶下定論'
+  else if(values(major)<0&&support.length)relationText='主景偏受限，小牌仍指出可掌握的條件'
+  else if(values(major)>0&&tension.length)relationText='主景偏有利，但具體條件仍可能牽制'
+  else if(support.length&&!tension.length)relationText='小牌的助力相互支持，但仍需落實條件'
+  else if(tension.length&&!support.length)relationText='小牌提醒先處理限制，不宜只加大投入'
+  else relationText='小牌以條件和角色為主，需要實際回應才能釐清'
+  // Select from existing user-confirmed functional zones only. Element tags
+  // are an illustrative prioritization, not detection of faults or entities.
+  if(spaceTopic(q.sub)){
+   const spaceWeights=counts.map((n,e)=>n+parts.filter(x=>x.suit===e&&x.value<0).length*0.7)
+   const emphasis={'採光通風':[0,2],'動線與收納':[2,3],'休息與安定':[1,3],'工作與學習':[0,2],'家庭相處':[0,1],'財務與生活安排':[3]}
+   for(const e of emphasis[sit.focus]||[])spaceWeights[e]+=.75
+   spatialSelection=(sit.spaces||[]).map((zone,index)=>({zone,index,score:SPACE_ROWS[zone].suits.reduce((sum,e)=>sum+spaceWeights[e],0)/SPACE_ROWS[zone].suits.length})).sort((a,b)=>b.score-a.score||a.index-b.index).slice(0,2).map(x=>x.zone)
+   if(spatialSelection.length){
+    const checks=spatialSelection.map(z=>z+'：'+SPACE_ROWS[z].check).join('；')
+    action='依你勾選的區域，優先檢視'+checks+'。若需要調整，先試不花錢且可還原的小改動'+(sit.limit?'；'+limitAction[sit.limit]:'')
+    if(Number(q.intent)===4||Number(q.intent)===6)head='優先檢視'+spatialSelection.join('、')+'；再依實際使用感受調整'
+    future='優先觀察'+checks+'；不是判定這些區域存在問題'
+    when='不必等特定日期，可先按日常使用狀況檢視'
+   }else{
+    action='尚未指定現有功能區；先依自己實際使用的空間觀察'+(focusCheck||'光線、通風與動線')+'，不指定房間'
+    if(Number(q.intent)===4)head='先檢視實際使用的空間；未指定功能區，不指認位置'
+   }
+  }
+  const direction=focusCheck?'；回到你關注的'+focusCheck:'；回到'+c.gate
+  synthesis='主景'+rwsName(major)+'（'+major.core+'）定調；'+combined+'。'+relationText+'，'+balance+direction+'。'+(status?'目前先依「'+status+'」調整下一步。':'')
+  if(spatialSelection.length)synthesis+='對應你勾選的功能區，優先觀察'+spatialSelection.join('、')+'。'
+  if(Number(q.intent)===4&&!spaceTopic(q.sub)&&!verifyOnly)head=action
+  if(binary&&verifyOnly)head='無法判定有或沒有；牌面不能確認客觀事實'
+ }
+ const cells=[['當前處境',now],[binary?'判斷依據':c.cause||noWindow?'觀察線索':'未來走勢',noWindow&&!binary&&!c.cause&&c.kind!=='spiritual'&&!layered?'留意'+c.watch.replace(/^是否/,''):future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],[binary||modern&&c.kind==='spiritual'?'判讀不確定性':'風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
  const timeframe=slow&&q.days<=14?'較適合觀察下一步消息，不宜預設會在期限內完成':fast?'可留意近期出現的消息或安排':'先觀察條件是否逐步到位'
  const window=noWindow?'觀察線索｜'+c.watch+'。':q.days+' 天內｜'+c.watch+'；'+(c.cause||c.kind==='spiritual'?'這是觀察期間，不是原因判定或預言':timeframe)+'。'
- return {head,idx,risk,trend,verdict,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
+ return {head,idx,risk,trend,verdict,synthesis,spatialSelection,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
 }
 function facets(q,s,o){return {cells:o.cells,yes:o.yes,no:o.no}}
 function windowNote(q,s,o){return o.check}
-return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,rwsName}
+return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,rwsName,situationSchema,cleanSituation,situationText}
 })()
 // V18 ENGINE END
 function interpret(s,q){return q.engine==='V17'?interpret17(s,q):V18.interpret(s,q)}
@@ -1386,13 +1538,14 @@ function windowNote(q,s,o){return q.engine==='V17'?windowNote17(q,s,o):V18.windo
 function panel(q,s,o){
  const {cells,yes,no}=facets(q,s,o)
  const bars='<span class="risk" aria-hidden="true">'+seq(5).map(i=>'<i class="'+(i<o.risk?'solidbar':'')+'"></i>').join('')+'</span>'
- return '<div class="d-grid">'+cells.map(([name,value,kind],i)=>'<div class="d-cell '+(kind||'')+'"><div class="d-lab">'+name+'</div><div class="d-val">'+(i===4?bars:'')+value+'</div></div>').join('')+'</div><div class="d-yiji"><div class="yi"><b>✓ 宜</b>'+yes+'</div><div class="ji"><b>× 忌</b>'+no+'</div></div>'
+ return (o.synthesis?'<div class="synthesis"><b>一景三牌 · 合讀</b><p>'+o.synthesis+'</p></div>':'')+'<div class="d-grid">'+cells.map(([name,value,kind],i)=>'<div class="d-cell '+(kind||'')+'"><div class="d-lab">'+name+'</div><div class="d-val">'+(i===4?bars:'')+value+'</div></div>').join('')+'</div><div class="d-yiji"><div class="yi"><b>✓ 宜</b>'+yes+'</div><div class="ji"><b>× 忌</b>'+no+'</div></div>'
 }
 function display(){
  const q=last,s=state,o=interpret(s,q),m=s.ms.at(-1)
  const text=(id,v)=>$(id).textContent=v
  text('path',cats[q.cat]+' › '+q.sub+(q.goal?' › '+goals[q.goal]:'')+' › '+intents[q.intent])
  text('query',q.text);text('headline',o.head+'。')
+ const given=V18.situationText(V18.cleanSituation(q.situation,q.cat,q.sub));$('knownSituation').hidden=!given;text('knownSituation',given?'已知情境：'+given:'')
  text('forecast',q.days?'未來 '+q.days+' 天　·　'+q.date.range+'　｜　'+(q.hire?'觀察招募進度':'觀察趨勢'):'不限定期間 · 依目前牌面解讀')
  text('name','《'+s.ms.map(i=>themes[i]).join(' → ')+'》')
  text('luck',o.verdict||['大凶','偏凶','中平','偏吉','大吉'][o.idx])
@@ -1478,7 +1631,7 @@ function openDraw(){
  if(medicalQuery.test(text)){$('q').setCustomValidity('不提供健康或醫療占卜，請改問其他生活議題。');$('q').reportValidity();return}
  let hire=cat===1&&sub==='招募補人'
  const duration=selectedDays($('intent').selectedIndex,$('limitTime').checked,days)
- last={engine:CURRENT_ENGINE,goal:$('phase').hidden?0:+$('goal').value||0,days:duration,date:period(duration),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||sub+' · '+$('intent').value,hire,phase:$('phase').hidden?0:$('stage').selectedIndex}
+ last={engine:CURRENT_ENGINE,goal:$('phase').hidden?0:+$('goal').value||0,days:duration,date:period(duration),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||question(sub,$('intent').selectedIndex,+$('goal').value||0),situation:getSituation(),hire,phase:$('phase').hidden?0:$('stage').selectedIndex}
  state=randomDeal(false)
  const animate=typeof requestAnimationFrame==='function'&&typeof $('unfold').showModal==='function'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  const base=animate?sketchCanvas():null
@@ -1519,7 +1672,7 @@ function persist(){
  badge()
 }
 // Default minimal statistics; free-text material requires separate consent.
-const CURRENT_ENGINE='V18.3',FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
+const CURRENT_ENGINE='V18.4',FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
 const OPT_OUT_KEY='sosotarot.stats.optout',VISITOR_KEY='sosotarot.stats.browser'
 let statsEnabled=true
 const syncQueues=new Map()
@@ -1551,7 +1704,7 @@ function newRecordId(allowed){
 }
 function readingSnapshot(q,s,o){
  const f=facets(q,s,o)
- return [o.head,s.ms.map(i=>themes[i]).join(' → '),o.scene||meanings[s.ms.at(-1)],...s.cards.map(i=>naturalName(i)+'：'+o.detail(i)),windowNote(q,s,o),...f.cells.map(([k,v])=>k+'：'+v),'宜：'+f.yes,'忌：'+f.no].join('\n')
+ return [o.head,...(o.synthesis?[o.synthesis]:[]),s.ms.map(i=>themes[i]).join(' → '),o.scene||meanings[s.ms.at(-1)],...s.cards.map(i=>naturalName(i)+'：'+o.detail(i)),windowNote(q,s,o),...f.cells.map(([k,v])=>k+'：'+v),'宜：'+f.yes,'忌：'+f.no].join('\n')
 }
 function readingBody(o,raw=false,detail=false){
  const q=o.q,s=o.s
@@ -1623,7 +1776,7 @@ const medicalQuery=/醫療|健康|生病|癌症|用藥|診斷|病情|手術|懷�
 function portableReading(o){
  const q=o.q,s=o.s
  return {schema:PORTABLE_SCHEMA,version:PORTABLE_VERSION,engine:q.engine||'V17',originalEngine:o.sourceEngine||q.engine||'V17',drawnDay:o.day,
-  question:{domain:cats[q.cat],topic:q.sub,intent:intents[q.intent],text:q.text,days:q.days,phase:q.phase||0,goal:q.goal||0},
+  question:{domain:cats[q.cat],topic:q.sub,intent:intents[q.intent],text:q.text,days:q.days,phase:q.phase||0,goal:q.goal||0,...(q.situation?{situation:V18.cleanSituation(q.situation,q.cat,q.sub)}:{})},
   spread:{major:[...s.ms],minor:[...s.cards],seed:s.seed},
   previousSummary:String(o.summary||'').slice(0,800),...(o.originalDays!=null?{originalDays:o.originalDays}:{})}
 }
@@ -1645,7 +1798,7 @@ function parsePortable(input){
  if(!validArray(ms,21)||ms.length<1||ms.length>3||!ms.slice(0,-1).every(amp)||amp(ms.at(-1))||
   !validArray(minor,55)||minor.length!==3||minor.filter(n=>n>=40).length>1||!validInt(s.seed,0,4294967295))fail()
  const hire=cat===1&&q.topic==='招募補人',duration=timeMode(intent)==='none'?0:q.days
- return {q:{engine:CURRENT_ENGINE,cat,sub:q.topic,intent,text:q.text.trim(),days:duration,phase:hire?q.phase:0,goal:hire?q.goal:0,hire,date:period(duration,new Date(p.drawnDay*86400000))},
+ return {q:{engine:CURRENT_ENGINE,cat,sub:q.topic,intent,text:q.text.trim(),days:duration,situation:V18.cleanSituation(q.situation,cat,q.topic),phase:hire?q.phase:0,goal:hire?q.goal:0,hire,date:period(duration,new Date(p.drawnDay*86400000))},
   s:{m:ms[0],ms:[...ms],cards:[...minor],seed:s.seed},
   day:p.drawnDay,originalDays:validInt(p.originalDays,0,90)?p.originalDays:q.days,sourceEngine:typeof p.originalEngine==='string'&&/^[A-Za-z0-9.-]{1,20}$/.test(p.originalEngine)?p.originalEngine:p.engine,
   previousEngine:p.engine,previousSummary:typeof p.previousSummary==='string'?p.previousSummary.slice(0,800):''}
@@ -1777,7 +1930,7 @@ function setup(){
  loadStatsPreference();setupPortable();for(const id of ['shareRaw','shareReading','shareActual'])$(id).onchange=()=>statusText();$('sendFeedback').onclick=sendFeedback;$('retryStats').onclick=()=>syncRecord(current,{forceRating:true})
  cats.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>choose(i);$('areas').appendChild(b)})
  ;[7,14,30,60,90].forEach(n=>{let b=document.createElement('button');b.textContent=n+' 天';b.onclick=()=>span(n);$('days').appendChild(b)})
- $('intent').innerHTML=opt(intents);$('limitTime').checked=false;$('limitTime').onchange=updateTime;$('intent').onchange=suggested;$('sub').onchange=()=>{$('stage').selectedIndex=0;$('goal').value='0';$('q').value='';resetGoals()};$('stage').onchange=resetGoals;$('goal').onchange=suggested;choose(1);span(30)
+ $('intent').innerHTML=opt(intents);$('limitTime').checked=false;$('limitTime').onchange=updateTime;$('intent').onchange=suggested;$('sub').onchange=()=>{$('stage').selectedIndex=0;$('goal').value='0';$('q').value='';$('limitTime').checked=false;renderSituation(true);resetGoals()};$('stage').onchange=resetGoals;$('goal').onchange=suggested;choose(1);span(30)
  $('q').oninput=()=>$('q').setCustomValidity('');$('ask').disabled=false
  $('ask').onclick=()=>openDraw()
  $('save').onclick=()=>{let before=focus;focus=-1;paint();let a=document.createElement('a');a.download=themes[main]+'.png';a.href=cv.toDataURL();a.click();focus=before;paint()}
