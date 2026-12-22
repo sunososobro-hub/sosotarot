@@ -77,7 +77,7 @@ for(const {cat,sub} of allTopics)for(let intent=0;intent<10;intent++)for(const d
  const question=q(cat,sub,'關於'+sub+'，想知道'+intents[intent],intent,days,{engine:'V18.6',hire:sub==='招募補人',phase:0,goal:0})
  const o=read(s,question),panel=E.facets(question,s,o)
  const text=[o.head,o.scene,o.check,...s.cards.map(o.detail),...panel.cells.flat(),panel.yes,panel.no].join(' ')
- assert(o.synthesis&&s.cards.every(i=>o.synthesis.includes(E.rwsName(E.MINORS[i]))))
+ assert(o.synthesis&&s.cards.every(i=>o.synthesis.includes(E.labelFor(question)(E.MINORS[i]))))
  assert(o.head.length>3&&panel.cells.length===8&&o.idx>=0&&o.idx<=4&&o.risk>=1&&o.risk<=5)
  assert(!/undefined|NaN|\[object Object\]/.test(text),question.text+' '+text)
  assert(o.check.startsWith(days?days+' 天內｜':'觀察線索｜'))

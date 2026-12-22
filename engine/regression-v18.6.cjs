@@ -44,7 +44,7 @@ const results=all.map(({f,check},i)=>{
  assert(o.head&&o.yes&&o.no&&o.synthesis&&o.cells.length===8&&o.inference,i+1)
  assert(!/undefined|NaN|\[object Object\]/.test(displayed),i+1)
  assert(!/一定會|必定|保證會|百分之百/.test(displayed),i+1)
- assert(s.cards.every(j=>o.synthesis.includes(E.rwsName(E.MINORS[j]))),i+1)
+ assert(s.cards.every(j=>o.synthesis.includes(E.labelFor(q)(E.MINORS[j]))),i+1)
  assert.equal(new Set(s.cards).size,3);assert(s.cards.filter(j=>j>=40).length<=1)
  if(check)assert.match(displayed,check,'case '+(i+1))
  if(q.intent===0)assert.match(o.head,/日期|報到日|無法判定|無法確認/,i+1)
