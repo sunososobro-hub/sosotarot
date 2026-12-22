@@ -5,7 +5,7 @@ const medicalQuery=/醫療|健康|生病|癌症|用藥|診斷|病情|手術|懷�
 function portableReading(o){
  const q=o.q,s=o.s
  return {schema:PORTABLE_SCHEMA,version:PORTABLE_VERSION,engine:q.engine||'V17',originalEngine:o.sourceEngine||q.engine||'V17',drawnDay:o.day,
-  question:{domain:cats[q.cat],topic:q.sub,intent:intents[q.intent],text:q.text,days:q.days,phase:q.phase||0,goal:q.goal||0},
+  question:{domain:cats[q.cat],topic:q.sub,intent:intents[q.intent],text:q.text,days:q.days,phase:q.phase||0,goal:q.goal||0,...(q.situation?{situation:V18.cleanSituation(q.situation,q.cat,q.sub)}:{})},
   spread:{major:[...s.ms],minor:[...s.cards],seed:s.seed},
   previousSummary:String(o.summary||'').slice(0,800),...(o.originalDays!=null?{originalDays:o.originalDays}:{})}
 }
@@ -27,7 +27,7 @@ function parsePortable(input){
  if(!validArray(ms,21)||ms.length<1||ms.length>3||!ms.slice(0,-1).every(amp)||amp(ms.at(-1))||
   !validArray(minor,55)||minor.length!==3||minor.filter(n=>n>=40).length>1||!validInt(s.seed,0,4294967295))fail()
  const hire=cat===1&&q.topic==='招募補人',duration=timeMode(intent)==='none'?0:q.days
- return {q:{engine:CURRENT_ENGINE,cat,sub:q.topic,intent,text:q.text.trim(),days:duration,phase:hire?q.phase:0,goal:hire?q.goal:0,hire,date:period(duration,new Date(p.drawnDay*86400000))},
+ return {q:{engine:CURRENT_ENGINE,cat,sub:q.topic,intent,text:q.text.trim(),days:duration,situation:V18.cleanSituation(q.situation,cat,q.topic),phase:hire?q.phase:0,goal:hire?q.goal:0,hire,date:period(duration,new Date(p.drawnDay*86400000))},
   s:{m:ms[0],ms:[...ms],cards:[...minor],seed:s.seed},
   day:p.drawnDay,originalDays:validInt(p.originalDays,0,90)?p.originalDays:q.days,sourceEngine:typeof p.originalEngine==='string'&&/^[A-Za-z0-9.-]{1,20}$/.test(p.originalEngine)?p.originalEngine:p.engine,
   previousEngine:p.engine,previousSummary:typeof p.previousSummary==='string'?p.previousSummary.slice(0,800):''}
