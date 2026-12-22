@@ -125,7 +125,7 @@ const spirit=q(9,'空間氣場','總覺得家中某處有好兄弟，是不是�
 const sr=read({ms:[21],cards:[16,41,15]},spirit)
 assert.equal(sr.verdict,'無法判定');assert.match(sr.head,/無法判定有或沒有/)
 assert.match(sr.detail(16),/多種|各種可能解釋/);assert.match(sr.detail(41),/主導權/);assert.match(sr.detail(15),/過往記憶/)
-assert(!sr.detail(15).includes('不代表外在靈體'));assert(!sr.check.includes('天內'))
+assert(!sr.detail(15).includes('不代表外在靈體'));assert(!sr.detail(15).includes('人脈'));assert(!sr.check.includes('天內'))
 assert.equal(read({ms:[19],cards:[3,5,39]},{...yesno,text:'是不是有鬼？'}).verdict,'無法判定')
 assert.equal(read({ms:[19],cards:[3,5,39]},{...yesno,cat:2,sub:'投資'}).verdict,'無法判定')
 assert.match(read({ms:[21],cards:[16,41,15]},{...spirit,intent:8}).head,/主景意象偏安定.*原因仍未確定/)
