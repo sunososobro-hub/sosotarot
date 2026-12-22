@@ -1,6 +1,7 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>一卦一景 sosotarot</title>
-<meta name="sosotarot-engine" content="V18.5">
+<meta name="sosotarot-engine" content="V18.6">
+<meta name="sosotarot-art" content="V18.6">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#24473d;background:#f6f3eb;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif}
 main{width:min(95%,880px);margin:0 auto 40px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:16px 3px}h1,h2,h3{font-family:serif;letter-spacing:.07em;margin:0}h1{font-size:23px}h1:before{content:'景';background:#993f2c;color:#fff6de;margin-right:11px;font-size:16px;padding:5px 7px;border-radius:4px}small,.muted{font-size:13px;color:#63776c}button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid #cbd7cc;background:#fffefa;padding:9px 13px}button{cursor:pointer}button:hover{border-color:#48735c;background:#edf4e9}.solid,button[aria-pressed=true]{background:#30624f;color:white;border-color:#30624f}.solid:hover{background:#204b3d}button:disabled{opacity:.5}input,select{width:100%;min-width:0}button:focus-visible,input:focus,select:focus{outline:2px solid #bd8e42}
@@ -45,7 +46,7 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 #luck[data-level="3"],#luck[data-level="4"]{background:#dfeddf;color:#28563e}
 
 #tips{text-align:center;font-size:15px}#clues{border-top:1px solid #d7dfd3;padding-top:12px}summary{cursor:pointer}
-#days{gap:5px}#days button{font-size:14px}#range{display:block}#phase[hidden]{display:none}
+#shareAsk{width:auto;margin:0 6px 0 0;vertical-align:middle}#quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#quick button{font-size:13px;padding:5px 10px}#days{gap:5px}#days button{font-size:14px}#range{display:block}#phase[hidden]{display:none}
 #form{margin:0 auto;padding:16px 20px}#form h2{font-size:20px}
 #form label{margin:9px 0 4px}#areas{grid-template-columns:repeat(9,1fr);gap:4px}#areas button{padding:6px 0}
 #form select,#form input{padding:6px 9px}#phase{font-size:14px;margin-top:10px;color:#577363}#ask{margin:10px 0 5px;padding:7px}
@@ -101,13 +102,15 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 <details id="phase"><summary>補充招募進度與目標（選填）</summary><div class="two"><div><label for="stage">目前已知的招募進度</label><select id="stage"><option>不清楚</option><option>員額待核准</option><option>面試中</option><option>已發錄取通知</option><option>已接受，等報到日</option></select></div>
 <div id="goalBox"><label for="goal">想等到哪一步？</label><select id="goal"></select></div></div></details>
 <label for="q">你的問題</label><input id="q" maxlength="160" autocomplete="off" placeholder="誰、哪件事、怎樣算有結果？">
+<div id="quick" aria-label="常見問法，點一下帶入"></div>
+<label class="statOpt"><input id="shareAsk" type="checkbox"> 匿名分享我打的這句問題，幫忙改進解讀<small>不勾就只留在這台裝置。請別寫姓名、電話等個資。</small></label>
 <section id="situationBlock" aria-label="補充情境">
 <div class="context-heading"><b>補充情境</b><small>選填</small></div>
 <div class="context-fields"><div><label for="ctxWho">當事人</label><select id="ctxWho"></select></div><div id="ctxStageField"><label for="ctxStage">目前狀態</label><select id="ctxStage"></select></div><div><label for="ctxFocus" id="focusLabel">關注重點</label><select id="ctxFocus"></select></div><div><label for="ctxLimit">主要限制</label><select id="ctxLimit"></select></div></div>
 <div id="spaceBlock" hidden><label>家中有的功能區（複選）</label><div id="spaceChoices"></div><small>僅從勾選區域提供檢視方向；未選則不指定位置。</small></div>
 </section>
 <div id="timeBlock" style="margin-top:12px"><label id="timeLabel">想看多久的趨勢？</label><label id="timeOptional" hidden><input type="checkbox" id="limitTime"> 指定觀察期間（選填）</label><div id="timeChoices"><div id="days"></div><small id="range"></small></div></div>
-<label class="statOpt"><input id="statsOptIn" type="checkbox" checked> 同意預設匿名使用統計（可取消）<small>記錄隨機瀏覽器碼、分類、牌組、版本；原始問題、解讀文字與補充結果不會自動上傳。</small></label><button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small><div class="row fileActions"><button id="importReading" type="button">匯入卦檔 · 重新解讀</button><small>V18.5</small></div></section>
+<label class="statOpt"><input id="statsOptIn" type="checkbox" checked> 同意預設匿名使用統計（可取消）<small>記錄隨機瀏覽器碼、分類、牌組、版本，以及您點選的常見問法；自己打的問題要另外勾選才上傳，解讀文字與補充結果不會自動上傳。</small></label><button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small><div class="row fileActions"><button id="importReading" type="button">匯入卦檔 · 重新解讀</button><small>山水 V18.6 · 解牌 V18.6</small></div></section>
 <dialog id="unfold" aria-label="山水成畫"><canvas id="scrollArt" width="960" height="640"></canvas><div class="row"><span id="brushStage"></span><button id="fastForward">直接看結果</button></div></dialog>
 <section id="out" hidden><div id="top" role="region" aria-labelledby="headline"><small id="path"></small><div id="query"></div><h2 id="headline"></h2><div id="forecast"></div><div id="knownSituation" hidden></div><div id="replayInfo" hidden></div></div>
 <div class="spread"><figure id="frame"><button id="resetZoom" hidden>回到全景</button><canvas id="painting" width="1536" height="1024"></canvas></figure>
@@ -136,23 +139,13 @@ return fill({m:pick(seq(22)),cards})
 const examples=[
 ['月下聞蓮',18,47,14,2,80],['田邊野兔',5,55,24,34,80],['蝶落蓮心',3,51,13,5,32],['櫻枝藍鵲',6,49,4,22,12],['獺探荷塘',3,47,15,6,80],['月下十九蓮',18,19,18,7,88],['赤狐回望',18,41,13,8,68],['鹿過秋山',7,53,24,36,7],['鮭躍清波',6,46,12,22,24],['鷹立山巔',9,48,25,4,97],['風過竹梢',0,49,23,11,45],['滿塘試排',19,19,18,17,15]]
 let state,historyList=[],focus=-1,hide=false,marks=[],night=false,seed,main,animal,shade,majorPlate
+// ART ENGINE START
 function layer(){let l=document.createElement('canvas');l.width=W;l.height=H;return l.getContext('2d')}
 let c=ctx;const ink=layer(),fauna=layer(),reflect=layer()
 function line(x,y,X,Y,color,w=1){c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.lineWidth=w;c.strokeStyle=color;c.stroke()}
 function oval(x,y,w,h,col){c.beginPath();c.ellipse(x,y,w,h,0,0,2*PI);c.fillStyle=col;c.fill()}
-function glow(x,y,w,h,col){c.save();c.translate(x,y);c.scale(w,h);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()}
-function stamp(key,x,y,w,h=0,ang=0,flip=false,ax=.5,ay=.5){
-let im=images[key];if(!h)h=w*im.height/im.width
-c.save();c.translate(x,y);c.rotate(ang);
-if(key==='p12'||key==='p13'){
- c.filter='contrast(1.32) saturate(1.45) brightness(1.06)'
- c.shadowColor='#432607';c.shadowBlur=3;c.shadowOffsetY=2
- c.drawImage(im,-w*ax,-h*ay,w,h)
- c.shadowColor='transparent'
-}
-if(flip)c.scale(-1,1);c.drawImage(im,-w*ax,-h*ay,w,h);c.restore()
-}
-function tag(id,x,y,r){marks.push({id,x,y,r})}
+function glow(x,y,w,h,col){c.save();c.translate(x,y);c.scale(w,h);let g=c.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,col);g.addColorStop(1,'#0000');c.fillStyle=g;c.fillRect(-1,-1,2,2);c.restore()}
+
 function wash(col,op=1,mode='source-over'){c.save();c.globalAlpha=op;c.globalCompositeOperation=mode;c.fillStyle=col;c.fillRect(0,0,W,H);c.restore()}
 function scene(target=ctx){
 const plates=['d835','d835','ba56','4c26','8f6c','d835','4c26','8f6c','8f6c','92fe','','d835','bf09','92fe','4c26','bf09','bf09','d835','ba56','d835','','4c26']
@@ -161,7 +154,7 @@ const r=rng(main*837+34)
 c=target;c.drawImage(images[majorPlate],0,0,W,H)
 if(main===2){wash('#3d777f',.25,'screen');c.save();c.globalAlpha=.66;c.filter='blur(5px)';c.drawImage(target.canvas,0,498,825,526,0,498,825,526);c.restore()}
 if(main===17){
-wash('#162952',.82,'multiply')
+wash('#243c65',.68,'multiply')
 for(let i=0;i<155;i++){let x=r()*1536,y=12+r()*200,t=.3+r()*1.6;oval(x,y,t,t,'#fffde5c0');if(t>1.5)glow(x,y,10,10,'#ffeeab88')}
 }
 if([0,12,14,5,13,6].includes(main)){
@@ -176,435 +169,578 @@ let x=806,y=0;for(let i=0;i<28;i++){let X=x-9+r()*48,Y=y+r()*23+4;c.save();c.sha
 }
 if([1,19,21].includes(main)||state.ms.includes(20)){
 let x=main===19?702:767,y=main===19?180:45
-if(main===19){wash('#ffca61',.27,'soft-light');glow(x,y,238,229,'#ffec95');oval(x,y,63,63,'#fffce5');glow(x,669,109,270,'#fff3a967')}
+if(main===19){wash('#ffca61',.27,'soft-light');glow(x,y,238,229,'#ffec95');glow(x,y,78,78,'#fffbe8e0');oval(x,y,47,47,'#fff8d8d9');glow(x,669,109,270,'#fff3a953')}
 if(main===21){glow(729,205,668,298,'#fff8c080');wash('#efcc91',.25,'soft-light')}
-for(let i=0;i<(main===1?12:29);i++){let dx=(r()-.5)*1480;let g=c.createLinearGradient(x,y,x+dx,740);g.addColorStop(0,'#fffacb42');g.addColorStop(1,'#fffde200');c.fillStyle=g;c.beginPath();c.moveTo(x+(r()-.5)*120,y-140);c.lineTo(x+dx,740);c.lineTo(x+dx+r()*130,740);c.fill()}
+for(let i=0;i<(main===1?10:17);i++){let dx=(r()-.5)*1480;let g=c.createLinearGradient(x,y,x+dx,740);g.addColorStop(0,'#fffacb22');g.addColorStop(1,'#fffde200');c.fillStyle=g;c.beginPath();c.moveTo(x+(r()-.5)*120,y-140);c.lineTo(x+dx,740);c.lineTo(x+dx+r()*130,740);c.fill()}
 }
 if(state.ms.includes(10)){c.save();c.translate(735,178);c.rotate(-.18);for(let i=0;i<64;i++){let t=6.28*r();glow(Math.cos(t)*440,Math.sin(t)*126,90+r()*120,15+r()*35,'#fff0bb26')}c.restore()}
 }
-function watershadow(src,base,x0,x1,d,fade){
-let r=rng(Math.floor(base*1234));c.save();for(let i=0;i<d;i+=2){let k=(1-i/d);c.globalAlpha=fade*k*(.4+r()*.6);c.drawImage(src.canvas,x0,base-i*1.6-3,x1-x0,3,x0+(r()-.5)*(3+i*.18),base+i,x1-x0,2.25)}c.restore()
-}
-function ripples(x,y,w,t=14){
-const r=rng(x*718|0);c.save()
-for(let i=0;i<t;i++){c.beginPath();let a=r()*6.28,q=w*(.35+r()*.55);c.ellipse(x,y+r()*4,q,q*.139,0,a,a+.4+r()*2.5);c.lineWidth=.5+r()*1.7;c.strokeStyle=i%3===0?'#223c4f80':'#fff4d98a';c.stroke()}c.restore()
-}
-function inkbranch(x,y,X,Y,size,r,col='#3e3028'){
-let points=[],n=14,offset=(r()-.5)*Math.min(67,size*10)
-for(let i=0;i<=n;i++){let t=i/n;points.push([x+(X-x)*t,y+(Y-y)*t+Math.sin(t*PI)*offset+((i>0&&i<n)?(r()-.5)*size*.41:0)])}
-c.lineCap='round'
-for(let i=1;i<=n;i++){let [u,v]=points[i-1],[s,t]=points[i],h=size*(1-i/22)
-line(u,v,s,t,col,h);line(u,v-h*.26,s,t-h*.26,'#a58b6966',h*.25)
-if(h>5)for(let j=0;j<h;j++){let a=r();oval(u+(s-u)*a,v+(t-v)*a+(r()-.5)*h*.7,r()*2.1,.3+r(),'#1b181873')}}
-}
-function cherry(list){
-let r=rng(seed+33),n=list.length,flip=list.length&&state.cards.some(i=>i>=20&&i<30)&&![3,8,9].includes(animal),dx=flip?-1:1,ox=flip?W:0
-if(active&&loc?.kind==='branch'){
- let root=loc.x-96
- inkbranch(root,loc.y-20,root-106,loc.y-63,8,r)
- for(let i=0;i<n;i++){
-  let x=root-32-(i%6)*74+r()*23,y=loc.y-77-(i%3)*35-98*(i/6|0)
-  inkbranch(root-106,loc.y-63,x,y,3,r);stamp('p'+(8+i%4),x,y,34,0,r());tag(list[i],x,y,28)
+// V18.6 art only. All geometry is in the unmirrored plate coordinate system.
+// The original landscape plate remains the distant/middle ground. A seed-defined
+// foreground shoreline is used by both the terrain painter and the placement solver.
+function tag(id,x,y,r){marks.push({id,x,y,r})}
+const ART_VERSION='V18.6'
+const ART_REVISION='pigment-fusion-2'
+const artClamp=(v,a,b)=>Math.max(a,Math.min(b,v))
+const ART_LAYOUTS=[
+ {name:'斜岸疏林',width:710,top:635,slope:390,spread:.84},
+ {name:'近岸回灣',width:840,top:745,slope:300,spread:.94},
+ {name:'曲水雙岸',width:620,top:660,slope:365,other:360,spread:.85},
+ {name:'遠浦留白',width:605,top:690,slope:355,spread:.68},
+ {name:'洲渚深庭',width:815,top:625,slope:410,spread:.92},
+ {name:'湖畔長卷',width:1070,top:800,slope:250,spread:1}
+]
+let mirror=false,artPlan=null
+const artDepth=y=>artClamp((y-480)/(H-480),0,1)
+const artScale=y=>.53+artDepth(y)*.65
+const artDistance=(a,b)=>Math.hypot(a.x-b.x,(a.y-b.y)*1.55)
+const artCounts=cards=>seq(4).map(e=>cards.filter(id=>id<40&&Math.floor(id/10)===e).sort((a,b)=>b-a).flatMap(id=>Array(id%10+1).fill(id)))
+function makeArtPlan(s){
+ const r=rng((Math.imul(s.seed,1597334677)^Math.imul(s.ms.at(-1)+1,9817))>>>0)
+ const [fire,water,wind,dirt]=artCounts(s.cards),k=(s.cards.find(id=>id>=40)??39)-40
+ const kind=k<0?'none':k>=4&&k<=7?'water':[3,8,9].includes(k)?'perch':[10,11].includes(k)?'air':'land'
+ const layout=ART_LAYOUTS[(s.view??Math.floor(r()*ART_LAYOUTS.length))%ART_LAYOUTS.length]
+ const sideRoll=r(),native=layout.name==='遠浦留白'&&wind.length+dirt.length<=9&&fire.length<=12&&![2,14].includes(k)
+ const side=native?-1:sideRoll<.77?1:-1, toX=u=>side===1?u:W-u
+ const needsLand=!!(fire.length+wind.length+dirt.length||kind==='land'||kind==='perch')
+ const width=layout.width+(r()-.5)*96,top=layout.top+(r()-.5)*50,phase=r()*6.28
+ const banks=needsLand&&!native?[{side,width,top,slope:layout.slope}]:[]
+ if(needsLand&&layout.other)banks.push({side:-side,width:layout.other,top:790+30*r(),slope:270})
+ // Bank edge grows from the bottom of the frame. Irregularities are small and continuous.
+ const shore=(x,b)=>{
+  const u=(b.side===1?x:W-x)/b.width
+  return b.top+b.slope*Math.pow(Math.max(0,u),1.55)+28*Math.sin(u*5+phase)*Math.sin(Math.min(1,u)*PI)+7*Math.sin(x*.035)+3*Math.sin(x*.13)
  }
- return}
-let L=Math.min(670,368+n*16),base=186+r()*78,pts=[[-20,base+65],[L*.27,base+4],[L*.45,base-25],[L*.69,base-36],[L,base-91]]
-c.save();c.translate(ox,0);c.scale(dx,1)
-inkbranch(-16,base+198,pts[1][0],pts[1][1],33,r)
-for(let k=0;k<4;k++)inkbranch(...pts[k],...pts[k+1],[48,29,16,9][k],r)
-for(let i=0;i<17;i++){
- let [u,v]=pts[1+i%4],ex=u-48+100*r(),ey=v-93+r()*172
- inkbranch(u,v,ex,ey,2+r()*3,r)
- for(let j=0;j<3;j++){let a=r()*6.28;c.save();c.translate(ex,ey);c.rotate(a);c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(17,-10,34,-3);c.quadraticCurveTo(13,8,0,0);c.fillStyle=['#81803f','#985736','#526642'][j];c.fill();c.restore()}
-}
-let anchor=[]
-for(let k=0;k<4;k++){let [x,y]=pts[k+1],s=k%2===0?-1:1,X=x+(k===3?-28:58),Y=Math.max(40,y+s*(78+r()*44));inkbranch(x,y,X,Y,5,r)
-anchor.push([x,y],[X,Y]); for(let j=0;j<3;j++){let dx=(r()-.45)*78,dy=(r()-.46)*66;inkbranch(X,Y,X+dx,Y+dy,1.7,r);c.save();c.translate(X+dx,Y+dy);c.rotate(Math.atan2(dy,dx)+r());c.fillStyle=['#526338','#697136','#77773f'][j];c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(14,-14,36,-6);c.quadraticCurveTo(14,5,0,0);c.fill();line(0,0,30,-6,'#cead7288');c.restore()}}
-const order=[3,4,1,6,2,7,0,5],spots=[]
-for(let j=0;j<n;j++){
-let [ax,ay]=anchor[order[j%8]],x,y,size=(j<9?32:26)*(.84+r()*.50)
-for(let i=0;i<90;i++){let a=r()*6.28,l=13+r()*(44+i);x=ax+Math.cos(a)*l;y=ay+Math.sin(a)*l
-if(x>35&&x<L+52&&y>35&&y<380&&!spots.some(([u,v])=>Math.hypot(u-x,v-y)<size*.8))break}
-spots.push([x,y]);inkbranch(ax,ay,x,y,2.5,r)
-stamp('p'+(8+Math.floor(r()*4)),x,y,size,0,(r()-.5)*2,r()>.5);tag(list[j],ox+dx*x,y,size*.56)
-}c.restore()
-}
-function bamboo(list){
-let r=rng(seed+239),n=list.length
-for(let i=0;i<n;i++){
-let x=14+(i+.28+r()*.43)*(Math.min(n*60,367)-20)/n,top=60+r()*395,width=Math.min(18,226/n)*(.62+r()*.52),lean=17+(r()-.18)*Math.min(117,300/n+15)
-let y=1050,tx=x;while(y>top){
-let Y=y-85-r()*54,X=x+lean*(1050-Y)/950
-line(tx,y,X,Y,'#294834',width);line(tx+width*.21,y,X+width*.21,Y,'#688654',width*.51);line(tx+width*.36,y,X+width*.36,Y,'#9aaf76',width*.09)
-line(X-width*.56,Y,X+width*.56,Y,'#b4b179',3);line(X-width*.56,Y+3,X+width*.56,Y+3,'#2c4930',1.7)
-if(Y<top+250||r()<.14){let flip=r()<.34;for(let u=0;u<(Y<=top?4:2);u++)stamp('p14',X,Y,64+r()*114,0,-r()*1.85+.3,u%2?flip:!flip,.04,.17)}
-tx=X;y=Y
-}tag(list[i],x+lean*.33,735+(i%3)*24,12)
-}}
-function rice(list){
-let r=rng(seed+451),n=list.length
-for(let j=0;j<n*2+3;j++){let x=1490-r()*(155+n*11);stamp('p15',x,1090,110+r()*145,240+r()*74,(r()-.5)*.75,r()<.5,.5,1)}
-for(let i=0;i<n;i++){
-let x=1455-i*(Math.min(469,72*n)/n)+r()*12,h=145+(i%3)*37+r()*30,sgn=i%3===0?1:-1,w=Math.min(128,80+435/n)*(1+r()*.2),ax=x-sgn*w*.41,ay=1060-h
-line(ax,1060,ax,ay+5,'#697236',4);line(ax+1,1055,ax+1,ay+4,'#cfb362',1.6);stamp('p15',ax,1037,99,h*.93,(r()-.5)*.17,sgn===1,.5,1)
-stamp(sgn===1?'p13':'p12',ax,ay+34,w,139,0,false,sgn===1?.03:.96,1);tag(list[i],x,ay-68,w*.33)
-}
-for(let j=0;j<5;j++)stamp('p15',1350+r()*190,1110,155,228,r()-.5,r()<.5,.5,1)
-}
-function lotus(list,hasB,hasR){
-let r=rng(seed+408),n=list.length,left=hasB?Math.min(434,hasB*59+63):77,right=hasR?1120:1440,points=[]
-let isWater=loc?.kind==='water',ax=isWater?loc.x:0
-let center=isWater?Math.max(left+90,Math.min(887,ax+(ax<580?270:-230))):620+130*r()
-for(let i=0;i<n;i++){
-if(i===0&&meeting)continue
-let best,score=-1
-for(let a=0;a<450;a++){
-let t=(r()+r())*.5;let x=left+(right-left)*t,y=621+Math.sin(t*3.32)*104+r()*184
-if(n<=10){x=center+(r()-.5)*(n*44+283);y=750+(r()-.45)*258+Math.sin(x/157)*60;if(a>44){x=left+r()*(right-left);y=581+r()*319}}
-if(sniff&&n>=3&&i===1&&!hasRice&&!hasWind){x=loc.flip?227:1201;y=813+r()*63}
-if(active&&nearLand&&Math.abs(x-loc.x)<loc.w*.55+145&&y>loc.y-loc.h-100)continue
-if(active&&((hasWind||hasRice)&&y+100>shoreY(x)||meeting&&Math.hypot(x-meeting.x,y-meeting.y)<meeting.w*.94))continue
-if(x<left||x>right||y>904||y<565||x<195&&y<695||x>720&&y<768||isWater&&((x-ax)/(loc.w*.62+68))**2+((y-loc.y+loc.h*.4)/(loc.h*.56+87))**2<1)continue
-let w=(52+(y-550)*.21)*(.82+r()*.3)*(n>21?.78:n>=15?.9:1.05)*(hasB&&isWater?.84:1)
-let dist=points.reduce((v,p)=>Math.min(v,Math.hypot((p.x-x)*.95,(p.y-y)*1.35)/((p.w+w)*.5)),10)
-if(dist>score){best={x,y,w,id:list[i]};score=dist}
-if(score>1.28)break
-}if(!best) best={x:left+(i%3)*64,y:698+Math.floor(i/3)*35,w:47,id:list[i]};points.push(best)
-}
-if(meeting)points.push({...meeting,id:list[0],join:true})
-let ids=[...new Set(list)];points.sort((a,b)=>a.y-b.y)
-for(let {x,y,w,join} of points){
-if(join&&sniff){
- let s=loc.flip?-1:1
- stamp('p5',x+s*36,loc.y+34,w*1.6,w*.53,.06,loc.flip)
- stamp('p7',loc.x+s*loc.w*.36,loc.y+30,w*1.3,w*.44,-s*.12,loc.flip)
- line(x,loc.y+13,x,y,'#878850',5)
- continue}
-let by=y+w*.57
-glow(x,by+7,w*1.5,w*.32,'#0d2e36bb')
-for(let k=0;k<3;k++){
-let xx=x+(r()-.55)*w*1.75,yy=by+r()*w*.38-9,ww=w*(.7+r()*.98);let key='p'+(4+Math.floor(r()*4))
-c.save();c.globalAlpha=.23;stamp(key,xx,yy+ww*.18,ww,ww*.33,0,true);c.restore()
-stamp(key,xx,yy,ww,ww*(.25+r()*.15),(r()-.5)*.16,r()<.5)
-}
-c.save();c.globalAlpha=.2;stamp('p0',x,by+w*.62,w*.88,w*.35);c.restore();ripples(x,by+w*.39,w,4)
-}
-for(let {x,y,w,id,join} of points){
-line(x,y,x+5,y+w*.68,'#44522d',3.2);line(x+1,y,x+6,y+w*.68,'#c3b764',1)
-if(join&&sniff){stamp('p0',x,y,w,0,loc.flip?.17:-.17,loc.flip);tag(id,x,y,w*.54);continue}
-let k=ids.indexOf(id);stamp('p'+(k===2?1:k*2+Math.floor(r()*2)),x,y,w,0,(r()-.5)*.23,r()>.5);tag(id,x,y,w*.52)
-}}
-// Geometry in original 1536 × 1024 plate coordinates, before final camera reversal.
-let loc,shot,mirror
-function locate(k,wind,rice){
- let rnd=rng(Math.imul(seed,8837)+981),t=shot>>1,j=rnd(),z=rnd(),x,y,w,flip,kind
- if(k<0)return null
- if(k>=4&&k<=7){
-  kind='water'
-  const pts=[[888,839],[440,673],[1165,878],[578,901],[641,598],[323,849],[958,794],[723,756]]
-  ;[x,y]=pts[shot%8]
-  if(wind)x=Math.max(x,Math.min(610,wind*65+240))
-  if(rice&&x>890){x=728;y=889}
-  x+=(j-.5)*91;y+=(z-.5)*42
-  w=[279,230,180,154][k-4]*(.54+(y-555)/605)
-  flip=(x>758)!==(k===5)
- }else if([3,8,9].includes(k)){
-  kind='branch';x=[1120,1290,986,1160,1044,1330,1100,1230][shot%8]+(j-.5)*100
-  y=[305,450,382,545,278,397,462,350][shot%8]+z*24
-  w=(k===3?144:k===8?160:170)*(.68+(y-250)/495)
-  flip=k===8
- }else if(k===10||k===11){
-  kind='air';x=[1040,1255,688,890,1140,1000,1310,1090][shot%8]+(j-.5)*83
-  y=k===10?157+z*254:412+z*142
-  if(k===10&&x<930)y=380
-  w=k===10?94+z*81:48+z*38
-  flip=x<768
- }else{
-  kind='land'
-  const pts=[[1060,641],[1290,604],[1346,657],[1002,635],[1173,615],[1215,650],[1345,593],[1116,632]]
-  ;[x,y]=pts[shot%8];x+=44*(j-.5);y+=9*(z-.5)
-  w=[204,142,226,0,0,0,0,0,0,0,0,0,198,169,224,89][k]*(.61+(y-580)/142)*(.94+.1*j)
-  flip=k!==15
- }
- const key='a'+k,h=w*images[key].height/images[key].width
- return {kind,k,key,x,y,w,h,flip}
-}
-function colorAt(x,y,radius){
- const img=ctx.getImageData(Math.max(0,Math.floor(x-radius)),Math.max(0,Math.floor(y-radius)),2*radius,2*radius).data
- let rgb=[0,0,0]
- for(let i=0;i<img.length;i+=4)for(let j=0;j<3;j++)rgb[j]+=img[i+j]
- return rgb.map(v=>Math.round(v*4/img.length))
-}
-// Match the animal to the painted surface. Work only on its bounded pixel rectangle.
-function litSubject(p,base,angle=0){
- let {key,x,y,w,h,flip,kind}=p
- let plate=colorAt(x,y,20),sky=colorAt(737,268,44)
- const rad=Math.ceil(Math.max(w,h)*1.35),left=Math.max(0,Math.floor(x-rad)),top=Math.max(0,Math.floor(y-rad))
- reflect.clearRect(0,0,W,H);c=reflect
- stamp(key,x,y,w,h,angle,flip,.5,base)
- let block=c.getImageData(left,top,Math.min(W-left,rad*2),Math.min(H-top,rad*2)),a=block.data
- let ambient=(plate[0]+plate[1]*2+plate[2])/4
- let light=night?.57:Math.min(1.07,.67+ambient*.00225)
- let fog=kind==='land'?.065+Math.max(0,654-y)*.002:kind==='air'?.15:kind==='water'?.075:.055
- let tex=ctx.getImageData(left,top,block.width,block.height).data
- for(let i=0;i<a.length;i+=4){
-  if(!a[i+3])continue
-  let u=((i/4)%block.width+left-x)/w,v=(Math.floor(i/4/block.width)+top-y)/h+base
-  let lum=(a[i]*.28+a[i+1]*.58+a[i+2]*.14)
-  let angleLight=(x>760?-u:u)*.16+(1-v)*.15-.075
-  let gl=light+angleLight,gr=(tex[i+1]-plate[1])*.055
-  for(let j=0;j<3;j++){
-   let paint=(a[i+j]*.89+lum*.11)*gl*(night?[.95,1.02,1.16][j]:1)
-   let cast=plate[j]*.56+sky[j]*.44
-   a[i+j]=paint*(1-fog)+fog*cast+gr+Math.max(0,.28-v)*sky[j]*.19
+ const ground=(x,y,margin=0)=>banks.some(b=>y>=shore(x,b)+margin)||(native&&x>1015+margin&&x<W-margin&&y>578+margin&&y<674-margin)
+ // All six source plates have the same framing, but their original islands differ
+ // slightly. Use a conservative open-water envelope rather than painting over them.
+ const openWater=(x,y,margin=0)=> x>145+margin&&x<W-35-margin&&y>525+margin&&y<H-15-margin
+   &&(x<765-margin||y>744+margin)&&!banks.some(b=>y+margin>=shore(x,b))
+ const objects=[],feet=[]
+ const choose=(make,valid,used=[],distance=artDistance)=>{
+  let best=null,bestScore=-Infinity
+  for(let i=0;i<180;i++){
+   const p=make(i);if(!valid(p))continue
+   const score=used.length?Math.min(...used.map(q=>distance(p,q)/(p.clear+q.clear))):2
+   if(score>bestScore){best=p;bestScore=score}
+   if(score>1.05)break
   }
-  if(kind==='water'&&p.k!==6){
-   let px=i/4%block.width,dy=Math.floor(i/4/block.width)+top-y+Math.sin(px/9)*1.5+Math.sin(px/3)
-   a[i+3]*=Math.min(1,Math.max(0,(2-dy)/6))
+  return best
+ }
+ // Land anchor candidates use a shallow strip behind the new shore, not the water.
+ const landCandidate=(u0,u1,deep=0)=>{
+  if(native)return {x:artClamp(toX(u0+(u1-u0)*r()),1080,1485),y:618+r()*14}
+  const b=banks[0],u=u0+(u1-u0)*r(),x=toX(u),edge=shore(x,b)
+  return {x,y:Math.min(985,edge+45+deep+r()*Math.max(15,985-edge-45-deep))}
+ }
+ let subject=null
+ if(kind==='land'){
+  const p=landCandidate(165,Math.min(width*.7,565),15)
+  const sizes={0:235,1:164,2:285,12:222,13:214,14:258,15:111}
+  const w=sizes[k]*artScale(p.y)
+  subject={...p,w,clear:w*.68,id:40+k,k,kind,flip:side===1?k!==15:k===15,depth:p.y}
+  feet.push(subject)
+ }
+ if(kind==='water'){
+  const sizes=[300,276,215,259],w0=sizes[k-4]
+  const p=choose(()=>{const x=320+r()*890,y=730+r()*180,w=w0*artScale(y);return{x,y,w,clear:w*.60}},p=>openWater(p.x,p.y,p.w*.31),[])
+  // The water envelope always contains a broad central channel, even with two banks.
+  if(!p)throw Error('No water habitat')
+  subject={...p,id:40+k,k,kind,flip:p.x>W*.52,depth:p.y}
+ }
+ // Rooted cherry trees are also the perch support. One or two trees for dense blossoms,
+ // no ornamental extra cherry flowers. An unnumbered bare trunk supports perch-only cards.
+ const treeCount=fire.length>16?2:fire.length||kind==='perch'?1:0
+ const trees=[]
+ for(let t=0;t<treeCount;t++){
+  const b=banks[0],u=t?Math.min(width*.60,390):75+r()*110
+  let x=toX(u),y=native?624:Math.min(980,shore(x,b)+60+r()*65)
+  const h=(native?445+r()*95:535+r()*140)*artScale(y),dir=side===1?1:-1
+  const apex={x:x+dir*(115+r()*110),y:y-h}
+  const perch={x:artClamp(x+dir*(230+r()*110),200,W-200),y:y-h*.57}
+  const tree={kind:'tree',x,y,h,dir,apex,perch,depth:y-2,clear:92,flowers:[]}
+  trees.push(tree);objects.push(tree);feet.push(tree)
+ }
+ if(kind==='perch'){
+  const tree=trees[0],p=tree.perch,w=({3:116,8:158,9:143})[k]*artScale(tree.y)
+  subject={...p,w,k,id:40+k,kind,flip:tree.dir<0,depth:tree.depth+.02,clear:w*.5}
+  tree.subject=subject
+ }
+ // Pick non-overlapping canopy blossoms, distributed on branches, leaving the perch clear.
+ for(let i=0;i<fire.length;i++){
+  const tree=trees[i%trees.length],crowd=fire.length>16?.87:1
+  const p=choose(()=>{const w=(36+r()*12)*artScale(tree.y)*crowd
+   return {x:tree.apex.x+(r()-.5)*410,y:tree.apex.y+(r()-.36)*195,w,clear:w*.49}
+  },p=>p.x>35&&p.x<W-35&&p.y>35&&p.y<tree.y-105&&(!subject||kind!=='perch'||Math.hypot(p.x-subject.x,p.y-subject.y+subject.w*.55)>subject.w*.68),trees.flatMap(t=>t.flowers), (a,b)=>Math.hypot(a.x-b.x,a.y-b.y))
+  if(!p)throw Error('No cherry canopy')
+  tree.flowers.push({...p,id:fire[i]})
+ }
+ // Separate bamboo culms and rice panicles; each numeric card produces exactly N.
+ // The variable order/offset makes clusters, not equal rows.
+ for(const [type,ids] of [['bamboo',wind],['rice',dirt]]){
+  const max=type==='bamboo'?Math.min(width*.76,540):Math.min(width*.91,740)
+  const start=type==='bamboo'?45:Math.min(width*.25,170)
+  for(let i=0;i<ids.length;i++){
+   const candidate=()=>{const q=landCandidate(start,max);return {...q,clear:type==='bamboo'?16:25}}
+   const clearView=q=>!(type==='bamboo'&&subject&&['land','perch'].includes(subject.kind)&&q.y>=subject.depth-4&&Math.abs(q.x-subject.x)<subject.w*.56+15)
+   let p=choose(candidate,q=>ground(q.x,q.y,32)&&clearView(q),feet)
+   if(!p)p=choose(candidate,q=>ground(q.x,q.y,32),feet)
+   if(!p)throw Error('No plant habitat')
+   const scale=artScale(p.y),h=type==='bamboo'?(325+r()*220)*scale:(135+r()*65)*scale
+   p={...p,kind:type,id:ids[i],depth:p.y,h,w:type==='bamboo'?(8+r()*9)*scale:(51+r()*19)*scale,lean:(r()-.5)*(type==='bamboo'?95:46)}
+   objects.push(p);feet.push(p)
   }
  }
- c.putImageData(block,left,top);c=fauna
+ // Lotus roots and leaves stay in water, including the far side of the original island.
+ // One blossom per numbered unit; never erase or clip blossoms to satisfy the bank.
+ const lilies=[],wet=subject&&kind==='water'?subject:null
+ const waterCenter=wet?wet.x:side===1?910:520
+ for(let i=0;i<water.length;i++){
+  const dense=water.length>18?.62:water.length>10?.78:water.length>5?.94:1.16
+  const p=choose(j=>{
+   const x=i===0&&wet&&j<50?wet.x+(wet.flip?-1:1)*(wet.w*.65+45)+(r()-.5)*90:waterCenter+(r()-.5)*(water.length>10?1450:990)
+   const y=i===0&&wet&&j<50?wet.y+25+(r()-.5)*68:680+r()*285
+   const w=(76+r()*23)*artScale(y)*dense
+   return {x,y,w,clear:w*.58}
+  },p=>openWater(p.x,p.y,p.w*.74)&&(!wet||Math.hypot((p.x-wet.x)*.95,(p.y-wet.y)*1.6)>wet.w*.58+p.w*.7),lilies)
+  if(!p)throw Error('No lotus habitat')
+  lilies.push({...p,kind:'lotus',id:water[i],depth:p.y})
+ }
+ objects.push(...lilies)
+ if(kind==='air'){
+  let p
+  if(k===11&&lilies.length){const f=lilies[0];p={x:f.x+f.w*.42,y:f.y-f.w*.96,w:46*artScale(f.y),depth:f.depth+.01}}
+  else if(k===11&&trees.some(t=>t.flowers.length)){const f=trees[0].flowers[0];p={x:f.x+f.w*.82,y:f.y-f.w*.55,w:43*artScale(trees[0].y),depth:trees[0].depth+.01}}
+  else p={x:artClamp(toX(520+r()*500),300,1236),y:k===10?150+r()*225:350+r()*215,w:k===10?100+r()*52:36+r()*14,depth:430}
+  subject={...p,k,id:40+k,kind,flip:r()<.5}
+ }
+ if(subject&&kind!=='perch')objects.push(subject)
+ objects.sort((a,b)=>a.depth-b.depth)
+ return {layout:layout.name,mirror:r()<.5,native,banks,ground,openWater,shore,objects,subject,trees,lilies,kind}
 }
-function waterlife(p,r){
- let {k,x,y,w,h,flip}=p
- const fish=k===6,px=fish?x+(flip?1:-1)*w*.39:x
- litSubject(p,[.63,.91,.94,.73][k-4],fish?(flip?.08:-.08):0)
- glow(px,y,w*.76,w*.092,'#122934c0')
- let tint=colorAt(px,y,15),tone=tint.map(t=>Math.min(255,t+65))
- const size=fish?.34:k===7?.51:.62
- for(let j=0;j<8;j++){
-  let radius=w*(size+j*.075);c.beginPath()
-  let a=r()*PI*2;c.ellipse(px,y+j*1.1,radius,radius*(.1+(y-580)*.00015),0,a,a+1.2+r()*2.2)
-  c.strokeStyle='rgba('+tone+','+(.7-j*.08)+')';c.lineWidth=.7+r()*1.6;c.stroke()
- }
- watershadow(reflect,y,x-w,x+w,Math.min(h*.86,H-y),.68)
- c.drawImage(reflect.canvas,0,0)
- for(let i=0;i<42;i++){
-  let xx=px+(r()-.5)*size*w*2,yy=y+r()*8-3+Math.sin(xx/9)
-  line(xx,yy,xx+r()*w*.13,yy+(r()-.5),'rgba('+(i%3?tone:tint)+',.59)',.65+r()*1.9)
- }
- if(fish)for(let j=0;j<147;j++){let t=r(),a=PI*r(),u=px+Math.cos(a)*w*.42*t,v=y-Math.sin(a)*t*t*w*.38;oval(u,v,r()*2.6,r()*3.5,'#eff8f4aa')}
- if(state.cards.some(i=>i>=10&&i<20)&&!fish){
-  c.save();c.globalAlpha=night?.69:.95
-  let edge=x+(flip?1:-1)*w*.52
-  stamp('p5',edge,y+8,w*.59,w*.18,.06,flip)
-  c.restore()
- }
- tag(40+k,x,y-h*.36,w*.58)
+const artObject=layer(),artFinished=layer(),artSpriteCache=new Map(),artPigmentCache=new Map()
+const ART_PIGMENT_BUDGET=6*1024*1024
+let artPigmentBytes=0,artLastKey='',artLastMarks=[]
+let artPalette,artPaper
+function artSample(x,y){
+ const data=ctx.getImageData(artClamp(Math.round(x)-6,0,W-12),artClamp(Math.round(y)-6,0,H-12),12,12).data
+ let a=[0,0,0];for(let i=0;i<data.length;i+=4)for(let j=0;j<3;j++)a[j]+=data[i+j]
+ return a.map(v=>v/144)
 }
-function groundlife(p,r){
- let {x,y,w,h,k}=p
- litSubject(p,.99)
- const grass=colorAt(x,y,11),snow=majorPlate==='92fe'
- let edge=653+(x-830)*.058
- if(y>619&&!nearLand&&!field){
-  c.save();c.beginPath();c.rect(x-w,edge+9,w*2,240);c.clip()
-  watershadow(reflect,edge+(edge-y)*.5,x-w,x+w,h+55,.30);c.restore()
- }
- // Flatten the true silhouette along the direction of the moon or sun.
- const sh=layer();sh.drawImage(reflect.canvas,0,0);sh.globalCompositeOperation='source-in';sh.fillStyle='#211c18';sh.fillRect(0,0,W,H)
- c.save();c.translate(x,y);c.transform(1,0,-.5,-.10,0,0);c.globalAlpha=night?.32:.23;c.filter='blur(3px)';c.drawImage(sh.canvas,-x,-y);c.restore()
- glow(x+w*.06,y,w*.72,15,'#25190e88')
- // Detect paw contact from the silhouette, avoiding shadows in the gaps.
- let x0=Math.round(x-w*.5),y0=Math.floor(y-15),steps=Math.ceil(w)
- const pixels=reflect.getImageData(x0,y0,steps,18).data
- for(let u=0;u<steps;u+=3)for(let v=17;v>1;v--)if(pixels[(v*steps+u)*4+3]>90){glow(x0+u,y0+v,10,3,'#1a160f85');break}
- c.drawImage(reflect.canvas,0,0)
- // Bring original bank texture in front of the feet.
- for(let u=0;u<steps;u++){
-   let height=2+Math.floor(r()*5+2*Math.sin(u/12))
-   c.drawImage(cv,x0+u,y-height,1,height+3,x0+u,y-height,1,height+3)
- }
- if(!snow)for(let i=0;i<w*1.1;i++){
-  let a=x+(r()-.5)*w*1.48,b=y+2+r()*7,d=(r()-.53)*12,l=(.2+r()**2)*Math.min(22,w*.092)
-  let shift=r()*84-51;c.beginPath();c.moveTo(a,b);c.quadraticCurveTo(a+d*.18,b-l*.7,a+d,b-l);c.strokeStyle='rgba('+grass.map(i=>Math.max(0,Math.min(255,i+shift)))+',.84)';c.lineWidth=r()*1.45+.4;c.stroke()
- }
- tag(40+k,x,y-h*.5,Math.max(w,h)*.58)
+const artRGB=(rgb,a=1)=>'rgba('+rgb.map(x=>Math.round(artClamp(x,0,255))).join(',')+','+a+')'
+function artTone(rgb,y){
+ const d=artDepth(y),light=night?.64:shade<1?.88:.98,fog=.18*(1-d)+.055
+ return rgb.map((v,j)=>v*light*(1-fog)+artPalette.sky[j]*fog*(night?.67:1))
 }
-function creature(k){
- let r=rng(seed+3981),{x,y,w,h,kind}=loc
- if(sniff)return visit();if(kind==='water')return waterlife(loc,r)
- if(kind==='land')return groundlife(loc,r)
- if(kind==='branch'){
-  inkbranch(W+5,y+76,x,y,42,r);inkbranch(x,y,x-119,y-25,19,r)
-  for(let j=0;j<5;j++)stamp('p14',W-r()*138,y+46,113+r()*80,0,-.5+r(),true,.04,.12)
-  glow(x,y,w*.34,10,'#141813ce');litSubject(loc,k===3?.965:k===9?.48:.75)
-  c.drawImage(reflect.canvas,0,0)
-  inkbranch(x+86,y+12,x+42,y-24,6,r);stamp('p14',x+49,y-25,64,0,.15,false,.04,.13)
-  tag(40+k,x,y-h*.27,w*.65)
- }else{
-  litSubject(loc,.5,(r()-.5)*.8)
-  c.drawImage(reflect.canvas,0,0);tag(40+k,x,y,w*.65)
+function artGroundPath(plan){
+ c.beginPath();if(plan.native)c.rect(1015,578,W-1015,96)
+ for(const b of plan.banks){
+  c.moveTo(0,H+4);for(let x=0;x<=W;x+=4)c.lineTo(x,Math.min(H+4,plan.shore(x,b)))
+  c.lineTo(W,H+4);c.closePath()
  }
 }
-function blend(layer,animalLayer=false){
-c=layer
-if(shade<1&&!animalLayer){
-c.save();c.globalCompositeOperation='source-atop';c.fillStyle=night?'rgba(11,38,82,.31)':'rgba(43,48,54,.22)';c.fillRect(0,0,W,H);c.restore()}
-ctx.save();ctx.globalAlpha=animalLayer?.97:.965;ctx.drawImage(c.canvas,0,0);ctx.restore()
-}
-let active=true,field=false,hasWind=false,hasRice=false,hasLily=false,hasCherry=false,nearLand=false,sniff=false,meeting
-function shoreY(x){
- const l=hasWind?659+377*(x/594)**1.72:1200
- const r=hasRice?673+364*((W-x)/719)**1.94:1200
- return Math.min(l,r,field?(hasRice?675:hasWind?737:769)+34*Math.sin(x*.005):1200)+5*Math.sin(x*.03)+3*Math.sin(x*.081)+1.6*Math.sin(x*.27)
-}
-function land(){
- const r=rng(seed+330),buf=ctx.getImageData(0,0,W,H),a=buf.data,orig=a.slice(),haze=night?.64:1
- const patch=layer(),p=patch
- // Scatter feathered texture patches sampled from the actual illuminated shore.
- const tile=document.createElement('canvas');tile.width=188;tile.height=82
- let g=tile.getContext('2d'),mask=g.createRadialGradient(94,41,12,94,41,41)
- mask.addColorStop(0,'#000');mask.addColorStop(1,'#0000')
- for(let v=617;v<1100;v+=21)for(let u=-60;u<W+95;u+=58){
-  const x=u+r()*37,y=v+r()*17
-  let src=1110+r()*235,sy=592+(1330-src)*.12+r()*21
-  g.globalCompositeOperation='source-over';g.drawImage(cv,src,sy,143,46,0,0,188,82)
-  g.globalCompositeOperation='destination-in';g.save();g.translate(94,0);g.scale(2.28,1);g.translate(-94,0);g.fillStyle=mask;g.fillRect(-10,0,218,82);g.restore()
-  p.drawImage(tile,x-94,y-41)
+function artClipWater(plan){
+ c.beginPath();c.rect(0,0,W,H);c.rect(765,525,W-765,219);c.clip('evenodd')
+ for(const b of plan.banks){
+  c.beginPath();c.rect(0,0,W,H)
+  c.moveTo(0,H);for(let x=0;x<=W;x+=4)c.lineTo(x,Math.min(H,plan.shore(x,b)))
+  c.lineTo(W,H);c.closePath();c.clip('evenodd')
  }
- let patchData=p.getImageData(0,0,W,H).data
+}
+function artBank(plan){
+ if(!plan.banks.length)return
+ c=ctx
+ const buf=ctx.getImageData(0,0,W,H),data=buf.data,original=data.slice(),r=rng(seed^32419)
+ const edges=Array.from({length:W},(_,x)=>Math.min(...plan.banks.map(b=>plan.shore(x,b))))
+ const fold=(n,w)=>{let m=((n%(2*w))+2*w)%(2*w);return m>w?2*w-m:m}
+ const tile=84,cols=Math.ceil(W/tile)+2,rows=Math.ceil(H/tile)+2,offset=Array.from({length:cols*rows},()=>[r()*265,r()*58])
+ const sample=(x,y,ox,oy)=> (Math.floor(587+fold(y*.92+oy,58))*W+Math.floor(1210+fold(x*1.19+ox,265)))*4
+ // Resample the original painted bank, preserving its actual paper/grain, colour and
+ // weather. The foreground is a curving shore, not a rectangle or independent sprite.
  for(let x=0;x<W;x++){
-  let top=shoreY(x)|0
-  for(let y=top;y<H;y++){
-   let d=y-top,dy=d+(r()-.5)*6
-   let X=1080+Math.abs(((x+132)%838)-419),Y=665+(X-1089)*.076+7-dy*1.58+3*Math.sin(x*.042)
-   let i=(y*W+x)*4,j=(Math.floor(Y)*W+X)*4,t=haze*(.96-.20*d/400+.042*Math.sin(x*.025)+.065*r()),q=Math.max(0,Math.min(1,(13-dy)/10))
-   for(let k=0;k<3;k++)a[i+k]=((q?orig[j+k]*q:0)+patchData[i+k]*(1-q))*t+(night?k*9:0)
+  const edge=edges[x]
+  for(let y=Math.max(0,Math.floor(edge)-11);y<H;y++){
+   let d=y-edge,i=(y*W+x)*4
+   if(d<-3){let a=.10*Math.exp(d/5);for(let j=0;j<3;j++)data[i+j]*=1-a;continue}
+   const gx=Math.floor(x/tile),gy=Math.floor(y/tile),j0=gy*cols+gx,fx=x/tile-gx,fy=y/tile-gy
+   const sx=fx*fx*(3-2*fx),sy=fy*fy*(3-2*fy)
+   const o0=offset[j0],o1=offset[j0+1],o2=offset[j0+cols],o3=offset[j0+cols+1]
+   const j=sample(x,y,...o0),k=sample(x,y,...o1),l=sample(x,y,...o2),m=sample(x,y,...o3)
+   const opacity=artClamp((d+3)/7,0,1),noise=(r()-.5)*10
+   const light=(night?.67:.97)-.12*artDepth(y)+.04*Math.sin(x*.009+d*.019)-.20*Math.exp(-Math.max(0,d)/14)
+   for(let ch=0;ch<3;ch++){
+    const paint=(original[j+ch]*(1-sx)+original[k+ch]*sx)*(1-sy)+(original[l+ch]*(1-sx)+original[m+ch]*sx)*sy
+    data[i+ch]=original[i+ch]*(1-opacity)+(paint*light+noise+(night?ch*7:0))*opacity
+   }
   }
  }
  ctx.putImageData(buf,0,0)
- c=ctx
- for(let i=0;i<2200;i++){
-  let x=r()*W,y=shoreY(x)+r()**3*(H-shoreY(x));if(y>=H||shoreY(x)>H)continue
-  let h=2+r()**3*24,dx=(r()-.35)*11
-  c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+dx*.4,y-h,x+dx,y-h*.79);c.strokeStyle=i%2?'#403f2444':'#efe8a64a';c.lineWidth=r()*1.8;c.stroke()
+ // Fine broken stones and grasses link the rendered bank to the original plate shoreline.
+ for(let x=5;x<W;x+=30+r()*35){
+  const edge=edges[Math.floor(x)]
+  if(edge>H-8)continue
+  const cluster=1+Math.floor(r()*3)
+  for(let m=0;m<cluster;m++){
+   const X=x+(r()-.5)*26,y=edge+3+r()*7,w=(12+r()*28)*artScale(y),h=w*(.26+r()*.23),rgb=artSample(X,y+22)
+   const tint=rgb.map((v,i)=>v*.81+(i===2?10:0))
+   glow(X,y+2,w*.76,h*.74,'#273d3550')
+   const pts=[[X-w*.60,y],[X-w*.42,y-h*.72],[X-w*.07,y-h*(.84+r()*.31)],[X+w*.31,y-h*.80],[X+w*.59,y-h*.27],[X+w*.43,y+1]]
+   c.beginPath();pts.forEach(([u,v],j)=>j?c.lineTo(u,v):c.moveTo(u,v));c.closePath()
+   c.fillStyle=artRGB(tint);c.fill()
+   c.beginPath();c.moveTo(...pts[1]);c.lineTo(...pts[2]);c.lineTo(...pts[3]);c.lineTo(X+w*.12,y-h*.46);c.lineTo(X-w*.37,y-h*.36);c.closePath()
+   c.fillStyle=artRGB(tint.map(v=>v*1.21),.85);c.fill()
+   line(X-w*.39,y-h*.34,X+w*.12,y-h*.43,artRGB(tint.map(v=>v*.65),.60),.9)
+   for(let j=0;j<8;j++){let u=X+(r()-.5)*w*.84,v=y-h*(.1+r()*.50);line(u,v,u+1+r()*4,v-.8,artRGB(tint.map(v=>v*(j%2?.78:1.14)),.45),.6)}
+  }
+  // Native grass-like brush strokes soften the shore between rocks.
+  for(let m=0;m<8;m++){
+   const X=x+(r()-.5)*34,y=edge+12+r()*12,h=4+r()*13,tilt=(r()-.5)*18
+   c.beginPath();c.moveTo(X,y);c.quadraticCurveTo(X+tilt*.22,y-h*.87,X+tilt,y-h)
+   c.strokeStyle=artRGB(artSample(X,y).map(v=>v*(m%2?.63:1.16)),.65);c.lineWidth=.8+r();c.stroke()
+  }
+ }
+ for(let i=0;i<1000;i++){
+  const x=r()*W,y=edges[Math.floor(x)]+10+r()**1.8*(H-edges[Math.floor(x)])
+  if(y>H||!plan.ground(x,y,5))continue
+  const rgb=artSample(x,y),h=(3+r()**2*14)*artScale(y),tilt=(r()-.5)*10
+  c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+tilt*.3,y-h*.8,x+tilt,y-h);c.strokeStyle=artRGB(rgb.map(v=>v*(i%2?.66:1.2)),.52);c.lineWidth=.5+r()*1.3;c.stroke()
  }
 }
-function grove(list){
- const r=rng(seed+83),n=list.length,span=Math.min(nearLand&&!hasRice?194:368,98+n*52)
- for(let j=0;j<n;j++){
-  let x=37+(j+.2+r()*.56)*span/n,y=Math.min(979,shoreY(x)+65+r()*67),h=309+r()*357,lean=(r()-.28)*159,th=Math.min(17,230/n)*(.51+r()*.54)
-  let tone=['#445c38','#476443','#304b3f','#495f3c'][j%4]
-  glow(x,y,th*2.9,8,'#252912a6')
-  let px=x,py=y
-  for(let z=1;z<=8;z++){
-   let u=z/8,X=x+lean*u*u+u*15,Y=y-h*u,b=th*(1-u*.62)
-   line(px,py,X,Y,tone,b);line(px-b*.16,py,X-b*.16,Y,'#99ae694f',b*.45)
-   line(X-b*.55,Y,X+b*.55,Y,'#233f2e',2.8);line(X-b*.56,Y-2,X+b*.56,Y-2,'#b9b688',1.3)
-   if(z===8||z>2&&r()<.42){
-    for(let k=0;k<(z===8?4:2);k++){
-     let dir=k%2?1:-1,ex=X+dir*(13+r()*64),ey=Y-r()*62
-     line(X,Y,ex,ey,tone,1.5);stamp('p14',ex,ey,62+r()*98,0,dir*(-.15-r()*1.6),dir<0,.04,.18)
-    }
+// Sample the existing plate's paper rather than adding unrelated digital noise.
+// High-pass extraction removes the underlying sky colour and broad illumination.
+function artPaperTexture(){
+ const size=64,p=ctx.getImageData(96,72,size,size).data,l=new Float32Array(size*size),grain=new Float32Array(l.length)
+ for(let i=0;i<l.length;i++)l[i]=p[i*4]*.24+p[i*4+1]*.62+p[i*4+2]*.14
+ for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+  const i=y*size+x,avg=(l[y*size+(x+61)%size]+l[y*size+(x+3)%size]+l[((y+61)%size)*size+x]+l[((y+3)%size)*size+x])*.25
+  grain[i]=artClamp((l[i]-avg)*1.15,-13,13)
+ }
+ return grain
+}
+// Alpha-aware, edge-preserving pigment simplification. Only intrinsic sprite
+// pixels are processed; card silhouettes and distinctive markings are retained.
+// Process once per asset, then reuse it at each perspective depth and scene.
+function artPigment(key){
+ if(artPigmentCache.has(key)){const p=artPigmentCache.get(key);artPigmentCache.delete(key);artPigmentCache.set(key,p);return p}
+ const im=images[key],w=im.width,h=im.height,cv=document.createElement('canvas');cv.width=w;cv.height=h
+ const g=cv.getContext('2d');g.drawImage(im,0,0)
+ const src=g.getImageData(0,0,w,h).data,lum=new Float32Array(w*h),out=new Uint8ClampedArray(src.length)
+ const faunaKey=key[0]==='a'||key==='sniff',radius=faunaKey?5:2
+ for(let i=0;i<lum.length;i++)lum[i]=src[i*4]*.24+src[i*4+1]*.62+src[i*4+2]*.14
+ // For court animals choose the smoothest of four small overlapping brush
+ // regions (Kuwahara-inspired). Alpha-weighted sums prevent colour from
+ // leaking across the subject silhouette. Plants use the lighter 8-tap wash.
+ let sums,stride=w+1
+ if(faunaKey){
+  sums=Array.from({length:6},()=>new Float64Array(stride*(h+1)))
+  for(let y=0;y<h;y++){
+   const row=[0,0,0,0,0,0]
+   for(let x=0;x<w;x++){
+    const i=y*w+x,j=i*4,alpha=src[j+3]/255,at=(y+1)*stride+x+1,L=lum[i]
+    row[0]+=alpha;row[1]+=L*alpha;row[2]+=L*L*alpha
+    row[3]+=src[j]*alpha;row[4]+=src[j+1]*alpha;row[5]+=src[j+2]*alpha
+    for(let k=0;k<6;k++)sums[k][at]=row[k]+sums[k][at-stride]
    }
-   px=X;py=Y
-  }
-  tag(list[j],x+lean*.016+2,y-h*.125,12)
-  stamp('p15',x,y+5,42+r()*24,27+r()*41,-.1,r()>.5,.5,1)
- }
-}
-function harvest(list){
- let n=list.length,r=rng(seed+451),span=Math.min(field?510:326,120+61*n),left=field?964:1166
- let roots=[]
- for(let j=0;j<n;j++){
-  let x=left+(j+.48+(r()-.5)*.39)*span/n,y=Math.min(985,shoreY(x)+44+82*r()),h=146+82*r()+(j%2)*39
-  if(nearLand&&animal!==2&&j===0){x=loc.x+loc.w*.56+(animal===15?56:113);y=loc.y+22;h=loc.h*(animal===15?.56:.52)+8}
-  let end=x-18-r()*38
-  roots.push({x,y,h,end,id:list[j]})
- }
- for(let {x,y,h} of roots){
-  glow(x,y,62,13,'#413a11ad')
-  for(let j=0;j<3;j++)stamp('p15',x+(r()-.5)*37,y,70+r()*70,h*(.64+r()*.4),r()*.55-.41,j===0,.5,1)
- }
- for(let {x,y,h,end,id} of roots){
-  let w=Math.min(111,54+275/n),Y=y-h
-  c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+5,y-h*.65,end+4,Y+14);c.strokeStyle='#55471c';c.lineWidth=4;c.stroke();c.strokeStyle='#ba922e';c.lineWidth=1.8;c.stroke()
-  stamp('p12',end+4,Y+19,w,w*.95,0,false,.96,1)
-  stamp('p15',x,y+3,64,63,.15,true,.5,1)
-  tag(id,end-w*.45,Y-w*.39,w*.42)
- }
-}
-function habitat(){
- nearLand=sniff=false;meeting=null
- if(!active||!loc)return
- let r=rng(seed*27+5),k=animal
- if(k===2){
- let w=hasLily?228:316+r()*36
- Object.assign(loc,{x:hasLily?1196:696+r()*173,y:hasLily?634:901,w,h:w*images[loc.key].height/images[loc.key].width,flip:shot%3!==1})
- nearLand=!hasLily
- }else if(loc.kind==='land'&&hasRice){
-  nearLand=true
-  let w=(k===15?133:loc.w*1.19),x=(field?771:1001)+r()*76
-  Object.assign(loc,{x,y:Math.min(967,shoreY(x)+95),w,h:w*images[loc.key].height/images[loc.key].width,flip:k===15})
- }else if(loc.kind==='land'&&hasWind){
-  nearLand=true
-  let w=Math.min(244,loc.w*1.2),x=field?406:339
-  Object.assign(loc,{x,y:Math.min(958,shoreY(x)+107),w,h:w*images[loc.key].height/images[loc.key].width,flip:k!==15})
- }
- if(loc.kind==='water'){
-  let x=hasWind?659+r()*160:465+r()*384
-  if(hasRice)x=Math.min(x,803)
-  Object.assign(loc,{x,y:763+72*r()})
-  if(hasLily&&k===7){
-   sniff=true
-   let left=shot%4>=2,w=(hasRice||hasWind?291:371)+r()*44
-   x=left?790+r()*132:557+r()*105
-   if(hasRice||hasWind){x=hasWind?790:590;left=!hasWind}
-   let h=w*320/488,y=834+45*r()
-   Object.assign(loc,{key:'sniff',x,y,w,h,flip:left})
-   meeting={x:x+(left?-1:1)*w*.612,y:y-h*.77,w:w*.424}
-  }else if(hasLily){
-   if(k===5)loc.flip=true
-   meeting={x:x+(loc.flip?-1:1)*loc.w*.73,y:loc.y-loc.h*.48,w:96}
   }
  }
- if(k===11&&hasLily){loc.x=571;loc.y=620;meeting={x:558,y:681,w:102}}
- if(loc.kind==='branch'&&hasCherry){loc.y=378;loc.x=1125;loc.w=179;loc.h=loc.w*images[loc.key].height/images[loc.key].width}
-}
-function visit(){
- const {x,y,w,h,flip}=loc,s=flip?-1:1
- litSubject(loc,.943)
- glow(x,y,w*.84,34,'#0e273ed9');ripples(x,y,w*.83,24)
- watershadow(reflect,y,x-w,x+w,Math.min(153,H-y),.79)
- c.drawImage(reflect.canvas,0,0)
- const r=rng(seed+88)
- for(let i=0;i<65;i++){
- let xx=x+(r()-.5)*w,yy=y+(r()-.38)*16
- line(xx,yy,xx+r()*35,yy+.5,i%3?'#ead39b66':'#252e4099',.5+r()*2)
+ const offsets=[[radius,0],[-radius,0],[0,radius],[0,-radius],[radius,radius],[-radius,-radius],[radius,-radius],[-radius,radius]]
+ for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+  const i=y*w+x,j=i*4,a=src[j+3];if(!a)continue
+  let sr=src[j]*1.6,sg=src[j+1]*1.6,sb=src[j+2]*1.6,total=1.6,edge=0
+  for(const [dx,dy] of offsets){
+   const xx=x+dx,yy=y+dy;if(xx<0||xx>=w||yy<0||yy>=h){edge++;continue}
+   const u=yy*w+xx,k=u*4,alpha=src[k+3]/255;edge+=1-alpha
+   const delta=Math.abs(lum[u]-lum[i]),wt=alpha*Math.max(0,1-delta/55)
+   sr+=src[k]*wt;sg+=src[k+1]*wt;sb+=src[k+2]*wt;total+=wt
+  }
+  let values=[sr/total,sg/total,sb/total],strength=faunaKey?.73:.42
+  if(faunaKey&&a>200){
+   let score=Infinity
+   for(let q=0;q<4;q++){
+    const x0=Math.max(0,x-(q&1?radius:0)),y0=Math.max(0,y-(q&2?radius:0)),x1=Math.min(w,x+(q&1?0:radius)+1),y1=Math.min(h,y+(q&2?0:radius)+1)
+    const A=y0*stride+x0,B=y0*stride+x1,C=y1*stride+x0,D=y1*stride+x1
+    const sum=k=>sums[k][D]-sums[k][B]-sums[k][C]+sums[k][A],count=sum(0)
+    if(count<5)continue
+    const mean=sum(1)/count,variance=Math.max(0,sum(2)/count-mean*mean)
+    // Prefer local pigment zones, but penalize a mean far from the current
+    // value: eyes, black stripes and small facial details remain identifiable.
+    const metric=variance+(mean-lum[i])**2*.42+120*(1-count/((x1-x0)*(y1-y0)))
+    if(metric<score){score=metric;values=[sum(3)/count,sum(4)/count,sum(5)/count]}
+   }
+  }
+  const contour=edge/8*(faunaKey?.10:.055)
+  // Fine ink on the dark side of a strong internal colour transition.
+  const east=x<w-1?lum[i+1]:lum[i],west=x>0?lum[i-1]:lum[i],north=y>0?lum[i-w]:lum[i],south=y<h-1?lum[i+w]:lum[i]
+  const gradient=Math.max(east,west,north,south,lum[i])-Math.min(east,west,north,south,lum[i])
+  if(faunaKey)strength*=1-.62*artClamp((gradient-12)/43,0,1)
+  const ink=faunaKey?Math.min(8,Math.max(0,(Math.max(east,west,north,south)-lum[i]-14)*.10)):0
+  for(let ch=0;ch<3;ch++)out[j+ch]=(src[j+ch]*(1-strength)+values[ch]*strength)*(1-contour)-ink
+  out[j+3]=a
  }
- for(let i=0;i<11;i++){
-  let px=x+s*w*.399,py=y-h*.72
-  c.beginPath();c.moveTo(px,py);c.quadraticCurveTo(px+s*28,py+i*2,px+s*(28+r()*26),py+i*5);c.strokeStyle='#f9edd580';c.lineWidth=.8;c.stroke()
+ cv.width=1;cv.height=1;const pigment={w,h,out}
+ // Intrinsic pigment does not depend on scene or seed. Retain a bounded
+ // cross-draw LRU (6 MB); avoid recomputing plant textures for every new reading.
+ while(artPigmentBytes+out.byteLength>ART_PIGMENT_BUDGET&&artPigmentCache.size){
+  const oldest=artPigmentCache.keys().next().value
+  artPigmentBytes-=artPigmentCache.get(oldest).out.byteLength;artPigmentCache.delete(oldest)
  }
- tag(47,x,y-h*.44,w*.52)
+ if(out.byteLength<=ART_PIGMENT_BUDGET){artPigmentCache.set(key,pigment);artPigmentBytes+=out.byteLength}
+ return pigment
 }
-
+function artImage(key,depth){
+ const bucket=Math.round(artDepth(depth)*8),cacheKey=key+':'+bucket
+ if(artSpriteCache.has(cacheKey))return artSpriteCache.get(cacheKey)
+ const {w,h,out}=artPigment(key),tile=document.createElement('canvas');tile.width=w;tile.height=h
+ const g=tile.getContext('2d'),data=g.createImageData(w,h),a=data.data
+ const faunaKey=key[0]==='a'||key==='sniff',waterKey=/^p[0-7]$/.test(key)||/^a[4-7]$/.test(key)||key==='sniff',airKey=/^a1[01]$/.test(key)
+ const local=waterKey?artPalette.water:airKey?artPalette.sky:artPalette.bank,sky=artPalette.sky
+ const fog=.10+(1-bucket/8)*.16,light=night?.79:shade<1?.86:.97
+ const season=majorPlate==='92fe'?.87:1
+ for(let i=0;i<a.length;i+=4){
+  if(!out[i+3])continue
+  const u=i/4,x=u%w,y=Math.floor(u/w),lum=out[i]*.24+out[i+1]*.62+out[i+2]*.14
+  // Natural mineral-pigment contrast: compress bright photographic highlights,
+  // pull chroma gently into the scene, retain darker ink detail.
+  const value=faunaKey?(lum<105?lum*.96+3:105+(lum-105)*.89):(lum<105?lum*.97+3:105+(lum-105)*.94)
+  const chroma=(faunaKey?.87:.95)*season,grain=artPaper[(y%64)*64+(x%64)]*(faunaKey?1.08:.82)
+  for(let ch=0;ch<3;ch++){
+   const cast=sky[ch]*.46+local[ch]*.54
+   const pigment=value+(out[i+ch]-lum)*chroma
+   a[i+ch]=pigment*light*(1-fog)+cast*fog+(1-y/h)*sky[ch]*.035+grain
+  }
+  // Keep the original silhouette but let translucent anti-aliased edges settle
+  // into the wash instead of displaying a hard photographic fringe.
+  a[i+3]=out[i+3]<242?out[i+3]*.96:out[i+3]
+ }
+ g.putImageData(data,0,0);artSpriteCache.set(cacheKey,tile);return tile
+}
+function artStamp(key,x,y,w,h=0,angle=0,flip=false,ax=.5,ay=.5,depth=y){
+ const im=artImage(key,depth);if(!h)h=w*im.height/im.width
+ c.save();c.translate(x,y);c.rotate(angle);if(flip)c.scale(-1,1);c.drawImage(im,-w*ax,-h*ay,w,h);c.restore()
+}
+function artShadow(x,y,w,h){
+ c.save();artGroundPath(artPlan);c.clip()
+ glow(x+w*.16,y+3,w*.78,h,night?'#101e2d45':'#29291a48')
+ glow(x,y,w*.34,h*.64,'#20241a60');c.restore()
+}
+function artBranch(x,y,X,Y,w,r,depth,taper=.73){
+ const dx=X-x,dy=Y-y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,bend=(r()-.5)*Math.min(66,len*.34)
+ const points=[]
+ for(let i=0;i<=20;i++){
+  const t=i/20,k=Math.sin(t*PI)*bend+Math.sin(t*PI*3)*bend*.15
+  points.push({x:x+dx*t+nx*k,y:y+dy*t+ny*k,th:Math.max(.45,w*(1-t*taper)*(.90+r()*.20))})
+ }
+ const dark=artTone([61,53,40],depth),light=artTone([135,113,75],depth)
+ c.beginPath()
+ points.forEach((p,i)=>{const u=p.x+nx*p.th*.5,v=p.y+ny*p.th*.5;i?c.lineTo(u,v):c.moveTo(u,v)})
+ for(let i=points.length-1;i>=0;i--){const p=points[i];c.lineTo(p.x-nx*p.th*.5,p.y-ny*p.th*.5)}c.closePath()
+ const g=c.createLinearGradient(x-nx*w*.5,y-ny*w*.5,x+nx*w*.5,y+ny*w*.5)
+ g.addColorStop(0,artRGB(dark.map(v=>v*.72)));g.addColorStop(.4,artRGB(dark));g.addColorStop(.68,artRGB(light));g.addColorStop(1,artRGB(dark.map(v=>v*.87)))
+ c.fillStyle=g;c.fill()
+ if(w>5){
+  c.save();c.clip()
+  for(let j=0;j<len*w*.055;j++){
+   const i=Math.min(19,Math.floor(r()*20)),p=points[i],a=(r()-.5)*p.th*.91,u=p.x+nx*a,v=p.y+ny*a,l=2+r()*Math.min(15,w*.7)
+   line(u,v,u+dx/len*l+(r()-.5)*2,v+dy/len*l,artRGB(j%3?dark.map(v=>v*.64):light,.35+r()*.27),.45+r()*1.3)
+  }
+  c.restore()
+ }
+}
+function artLeaf(x,y,angle,l,yDepth,r){
+ c.save();c.translate(x,y);c.rotate(angle)
+ const n=r(),green=artTone(majorPlate==='92fe'?[105,117,80]:n>.57?[78,101,55]:[121,126,69],yDepth)
+ c.beginPath();c.moveTo(0,0);c.quadraticCurveTo(l*.37,-l*(.24+n*.10),l,-l*.035)
+ c.quadraticCurveTo(l*.54,l*(.18+n*.06),0,0)
+ const paint=c.createLinearGradient(0,-l*.21,l*.43,l*.16)
+ paint.addColorStop(0,artRGB(green.map(v=>v*.76),.79));paint.addColorStop(.52,artRGB(green,.78));paint.addColorStop(1,artRGB(green.map(v=>v*1.18),.55))
+ c.fillStyle=paint;c.fill()
+ line(l*.07,0,l*.80,-l*.035,artRGB(green.map(v=>v*.72),.50),.65)
+ c.restore()
+}
+function artTree(p,r){
+ const {x,y,h,dir,apex,perch,flowers}=p
+ artShadow(x,y,128,22)
+ for(let j=0;j<5;j++)artBranch(x,y-5,x+(j-2)*17,y+5+r()*9,9,r,y)
+ const fork={x:x+dir*86,y:y-h*.40}
+ artBranch(x,y,fork.x,fork.y,43*artScale(y),r,y,.45)
+ artBranch(fork.x,fork.y,apex.x,apex.y,24*artScale(y),r,y,.78)
+ // A supporting bough joins the trunk, and the animal anchor lies on its end.
+ if(p.subject){artBranch(fork.x,fork.y,perch.x,perch.y,16,r,y);artBranch(perch.x,perch.y,perch.x+dir*69,perch.y-18,8,r,y)}
+ const anchors=Array.from({length:7},(_,i)=>({x:artClamp(apex.x+dir*((i-3)*59),36,W-36),y:apex.y+32+Math.sin(i*1.4)*70}))
+ for(let j=0;j<anchors.length;j++){
+  const a=anchors[j],root=j<2?fork:apex
+  artBranch(root.x,root.y,a.x,a.y,5+r()*7,r,y)
+  // Washes of narrow cherry leaves on twig ends; no uncounted blossoms.
+  for(let m=0;m<6;m++){
+   const ex=artClamp(a.x+(r()-.5)*113,18,W-18),ey=a.y+(r()-.5)*72
+   artBranch(a.x,a.y,ex,ey,1.8+r(),r,y)
+   for(let n=0;n<5;n++){
+    const ang=r()*PI*2,rx=ex+(r()-.5)*22,ry=ey+(r()-.5)*17,l=14+r()*19
+    artLeaf(rx,ry,ang,l,y,r)
+   }
+  }
+ }
+ for(let i=0;i<flowers.length;i++){
+  const f=flowers[i],a=anchors.reduce((best,q)=>Math.hypot(q.x-f.x,q.y-f.y)<Math.hypot(best.x-f.x,best.y-f.y)?q:best)
+  artBranch(a.x,a.y,f.x,f.y,2+r(),r,y)
+  // Sparse foliage, distinct from the numbered blossoms.
+  const angle=Math.atan2(f.y-a.y,f.x-a.x)
+  artLeaf(f.x-7*Math.cos(angle),f.y-7*Math.sin(angle),angle+.55,24,y,r)
+ }
+ for(const f of flowers){
+  artStamp('p'+(8+Math.floor(r()*4)),f.x,f.y,f.w,0,(r()-.5)*1.1,r()<.5,.5,.5,y)
+  tag(f.id,f.x,f.y,f.w*.57)
+ }
+ // Ground cover only (no additional counted flowers).
+ for(let j=0;j<7;j++)artStamp('p15',x+(r()-.5)*78,y+5,24+r()*22,22+r()*19,(r()-.5)*.6,r()<.5,.5,1,y)
+}
+function artBamboo(p,r){
+ const {x,y,h,w,lean,id}=p,green=artTone([61,91,61],y),dark=artRGB(green.map(v=>v*.63)),tone=artRGB(green),edge=artRGB(artTone([144,157,101],y),.62)
+ artShadow(x,y,w*3,10)
+ let px=x,py=y
+ // Organic continuous taper and uneven nodes, avoiding digital cylinder stripes.
+ const sway=(r()-.5)*Math.min(20,w*1.7),coord=t=>({X:x+lean*t*t+Math.sin(t*PI)*sway,Y:y-h*t})
+ for(let i=1;i<=8;i++){
+  const t=i/8,{X,Y}=coord(t),th=w*(1-t*.48),pw=w*(1-(t-.125)*.48)
+  c.beginPath();c.moveTo(px-pw*.50,py);c.quadraticCurveTo((px+X)/2-th*.53,(py+Y)/2,X-th*.50,Y)
+  c.lineTo(X+th*.50,Y);c.quadraticCurveTo((px+X)/2+th*.54,(py+Y)/2,px+pw*.50,py);c.closePath()
+  const g=c.createLinearGradient(X-th*.57,Y,X+th*.57,Y)
+  g.addColorStop(0,artRGB(green.map(z=>z*.79)));g.addColorStop(.37,tone);g.addColorStop(.57,artRGB(green.map(z=>z*1.13)));g.addColorStop(1,artRGB(green.map(z=>z*.84)))
+  c.fillStyle=g;c.fill()
+  // Brush grain within the stem and narrow ink joins.
+  for(let n=0;n<7;n++){
+   const u=r(),ax=px+(X-px)*u+(r()-.5)*th*.58,ay=py+(Y-py)*u
+   line(ax,ay,ax+(X-px)*.12,ay+(Y-py)*(.05+r()*.23),artRGB(green.map(z=>z*(n%2?.72:1.22)),.24+r()*.12),.5+r()*.65)
+  }
+  line(X-th*.58,Y+1,X+th*.58,Y+1,dark,Math.max(1,th*.18));line(X-th*.48,Y-1,X+th*.48,Y-1,edge,.65)
+  if(i===8||i>=3&&r()<.55){
+   for(const direction of (i===8?[-1,1]:[r()<.5?-1:1])){
+    const ex=X+direction*(14+r()*38),ey=Y-10-r()*32
+    const subject=artPlan.subject
+    // At the depth of a court animal, avoid placing a leaf cluster directly
+    // across its most recognizable upper body. Culms may still overlap naturally.
+    const covered=subject&&['land','perch'].includes(subject.kind)&&p.depth>=subject.depth&&Math.abs(ex-subject.x)<subject.w*.56&&Math.abs(ey-(subject.y-subject.w*(subject.kind==='land'?.62:.38)))<subject.w*.42
+    line(X,Y,ex,ey,tone,1.5)
+    if(!covered)artStamp('p14',ex,ey,(48+r()*64)*artScale(y),0,direction*(-.24-r()*.64),direction<0,.03,.12,y)
+   }
+  }
+  px=X;py=Y
+ }
+ tag(id,x+lean*.52+Math.sin(.69*PI)*sway,y-h*.69,Math.max(14,w))
+}
+function artRice(p,r){
+ const {x,y,h,w,lean,id}=p,headX=x+lean,headY=y-h
+ artShadow(x,y,w*.92,9)
+ for(let i=0;i<2;i++)artStamp('p15',x+(r()-.5)*8,y,35+r()*26,h*.70,(r()-.5)*.47,i===1,.5,1,y)
+ c.beginPath();c.moveTo(x,y);c.quadraticCurveTo(x+lean*.17,y-h*.67,headX,headY+9);c.strokeStyle=artRGB(artTone([99,118,48],y));c.lineWidth=2.9;c.stroke()
+ let flip=lean>0,key=flip?'p13':'p12'
+ artStamp(key,headX,headY+10,w*1.18,w*1.04,0,false,flip?.07:.96,1,y)
+ tag(id,headX+(flip?1:-1)*w*.44,headY-w*.40,w*.48)
+}
+function artRipple(x,y,w,r,n=6){
+ const tone=artPalette.water.map(v=>Math.min(255,v+48))
+ for(let i=0;i<n;i++){let a=r()*PI*2,R=w*(.42+r()*.42+i*.029);c.beginPath();c.ellipse(x,y+i*.6,R,R*(.10+.035*artDepth(y)),0,a,a+.48+r()*1.65);c.strokeStyle=artRGB(tone,.40-i*.024);c.lineWidth=.6+r()*.95;c.stroke()}
+}
+function artWaterReflect(key,x,y,w,h,flip,base,depth){
+ // Reflection is horizontally rippled and vertically foreshortened; fade to actual water.
+ const im=artImage(key,depth),r=rng(Math.floor(x*17+y*71+seed))
+ c.save();artClipWater(artPlan)
+ const rh=Math.min(h*base*.55,H-y-2)
+ if(rh>0)for(let i=0;i<rh;i+=2){
+  const sy=(base-(i/rh)*base)*im.height,sw=Math.min(im.height-sy,Math.max(1,im.height*base/rh*2))
+  if(sw<=0||sy<0)continue
+  c.globalAlpha=(night?.35:.43)*(1-i/rh)*(.65+r()*.35)
+  c.save();c.translate(x+Math.sin(i*.31)*2+(r()-.5)*4,y+i);if(flip)c.scale(-1,1)
+  c.drawImage(im,0,sy,im.width,sw,-w/2,0,w,2.3);c.restore()
+ }
+ c.restore()
+}
+function artLotus(p,r){
+ const {x,y,w,id}=p,leafY=y+6,stemH=w*(.36+r()*.25),bloomY=y-stemH
+ const leafKey='p'+(4+Math.floor(r()*4)),flower='p'+(id%3===0?2:id%3===1?0:1),flip=r()<.5
+ c.save();artClipWater(artPlan)
+ glow(x,leafY+5,w*.92,w*.14,'#17383b43')
+ artWaterReflect(flower,x,bloomY+stemH,w,w*.72,flip,.9,y)
+ artRipple(x,leafY,w*.93,r,5)
+ artStamp(leafKey,x+w*.20,leafY,w*1.20,w*.43,(r()-.5)*.14,flip,.5,.5,y)
+ if(w>54)artStamp('p6',x-w*.47,leafY+5,w*.72,w*.24,.04,!flip,.5,.5,y)
+ c.restore()
+ const green=artRGB(artTone([80,104,64],y))
+ c.beginPath();c.moveTo(x+2,leafY);c.quadraticCurveTo(x-4,y-stemH*.52,x,bloomY);c.strokeStyle=green;c.lineWidth=2.6;c.stroke()
+ artStamp(flower,x,bloomY,w,0,(r()-.5)*.20,flip,.5,.5,y)
+ tag(id,x,bloomY,w*.51)
+}
+function artAnimal(p,r){
+ const {id,k,x,y,w,kind,flip}=p;let fl=flip
+ let key='a'+k,base=kind==='land'?.99:kind==='perch'?({3:.965,8:.75,9:.48})[k]:kind==='water'?[.72,.92,.94,.74][k-4]:.5
+ // Otter sniffing a nearby flower uses the already-authored alternate pose.
+ if(k===7&&artPlan.lilies.length){
+  const f=artPlan.lilies.reduce((a,b)=>artDistance(p,a)<artDistance(p,b)?a:b)
+  if(Math.abs(f.x-x)<w*1.35){key='sniff';base=.943;fl=f.x<x}
+ }
+ const im=images[key],h=w*im.height/im.width
+ if(kind==='land'){
+  artShadow(x,y,w*.84,Math.max(10,w*.09))
+  // Project silhouette away from the light source and clip to land.
+  const silhouette=document.createElement('canvas');silhouette.width=im.width;silhouette.height=im.height
+  const sg=silhouette.getContext('2d');sg.drawImage(im,0,0);sg.globalCompositeOperation='source-in';sg.fillStyle=night?'#101d2a':'#332d21';sg.fillRect(0,0,im.width,im.height)
+  c.save();artGroundPath(artPlan);c.clip();c.translate(x,y);c.transform(1,0,x<760?.45:-.45,-.10,0,0);c.globalAlpha=night?.32:.27;c.filter='blur(3px)'
+  if(fl)c.scale(-1,1)
+  c.drawImage(silhouette,-w*.5,-h*base,w,h);c.restore()
+  silhouette.width=1;silhouette.height=1
+ }else if(kind==='water'){
+  c.save();artClipWater(artPlan)
+  glow(x,y,w*.68,w*.10,'#132b394c');artWaterReflect(key,x,y,w,h,fl,base,y);c.restore()
+ }else if(kind==='perch')glow(x,y,w*.32,8,'#202a1e65')
+ if(kind==='water'&&k!==6){
+  // Waterline partially submerges body/paws instead of floating above the lake.
+  c.save();c.beginPath();c.rect(0,0,W,y+2);c.clip();artStamp(key,x,y,w,h,0,fl,.5,base,y);c.restore()
+ }else artStamp(key,x,y,w,h,kind==='air'?(r()-.5)*.22:0,fl,.5,base,kind==='air'?550:y)
+ if(kind==='water'){
+  c.save();artClipWater(artPlan);artRipple(x,y,w*.83,r,8)
+  for(let i=0;i<20;i++){const u=x+(r()-.5)*w*.90,v=y+(r()-.4)*7;line(u,v,u+r()*w*.09,v+.4,artRGB(artPalette.water.map(z=>z+69),.40),.8+r())}
+  if(k===6)for(let i=0;i<30;i++){let u=x+(r()-.5)*w*.62,v=y-r()**2*w*.22;oval(u,v,.6+r()*1.7,.5+r()*1.4,'#ecf1db9c')}
+  c.restore()
+ }
+ if(kind==='land'){
+  // Fine grasses in the same light, in front of paws, not covering the body.
+  for(let i=0;i<16;i++){const u=x+(r()-.5)*w*.89,v=y+1+r()*5,l=3+r()*8
+   c.beginPath();c.moveTo(u,v);c.quadraticCurveTo(u+2,v-l*.6,u+(r()-.5)*7,v-l);c.strokeStyle=artRGB(artTone([113,115,70],y),.85);c.lineWidth=.7+r()*.7;c.stroke()}
+ }
+ tag(id,x,y+h*(.5-base),Math.max(w,h)*.53)
+}
 function paint(base=null){
-$('resetZoom').hidden=focus<0
-marks=[];seed=state.seed;main=state.ms.at(-1);animal=(state.cards.find(x=>x>=40)??39)-40
-let [fire,water,wind,dirt]=seq(4).map(k=>state.cards.filter(i=>Math.floor(i/10)===k).sort((a,b)=>b-a).flatMap(i=>Array(i%10+1).fill(i)))
-shot=state.view??(seed%8);mirror=shot%2===1;loc=locate(animal,wind.length,dirt.length)
-hasRice=dirt.length>0;hasWind=wind.length>0;hasCherry=fire.length>0;hasLily=water.length>0;field=(hasWind||hasRice||animal===2||hasCherry)&&!hasLily&&loc?.kind!=='water'
-habitat()
-scene()
-if(active&&(hasWind||hasRice||field))land()
-if(base){base.save();if(mirror){base.translate(960,0);base.scale(-1,1)}base.drawImage(cv,0,0,960,640);base.restore()}
-fauna.clearRect(0,0,W,H);ink.clearRect(0,0,W,H)
-if(animal>=0&&!hide){c=fauna;creature(animal);blend(c,true)}
-c=ink;if(water.length){
-lotus(water,wind.length,dirt.length)
-if(active&&(wind.length||dirt.length)){
- c.save();c.globalCompositeOperation='destination-out';c.beginPath();c.moveTo(0,H)
- for(let i=0;i<=W;i+=3)c.lineTo(i,shoreY(i)+1)
- c.lineTo(W,H);c.closePath();c.fillStyle='#000';c.fill();c.restore()
-}
-}
-if(wind.length)(active?grove:bamboo)(wind)
-if(fire.length)cherry(fire)
-if(dirt.length)(active?harvest:rice)(dirt)
-blend(ink);c=ctx
-wash(night?'#19385a':'#d5ac72',.075,'soft-light')
-if(mirror){reflect.clearRect(0,0,W,H);reflect.drawImage(cv,0,0);ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(reflect.canvas,0,0);ctx.restore();marks.forEach(m=>m.x=W-m.x)}
+ $('resetZoom').hidden=focus<0
+ const cacheKey=JSON.stringify([state.seed,state.ms,state.cards,state.view??null,hide])
+ if(!base&&cacheKey===artLastKey){
+  ctx.drawImage(artFinished.canvas,0,0);marks=artLastMarks.map(m=>({...m}));c=ctx
+ }else{
+ marks=[];seed=state.seed;main=state.ms.at(-1);animal=(state.cards.find(id=>id>=40)??39)-40
+ artPlan=makeArtPlan(state);mirror=artPlan.mirror
+ scene();artPalette={sky:artSample(700,300),bank:artSample(1360,608),water:artSample(675,780)};artPaper=artPaperTexture()
+ for(const im of artSpriteCache.values()){im.width=1;im.height=1}
+ artSpriteCache.clear();artBank(artPlan)
+ if(base){base.save();if(mirror){base.translate(960,0);base.scale(-1,1)}base.drawImage(cv,0,0,960,640);base.restore()}
+ ink.clearRect(0,0,W,H);fauna.clearRect(0,0,W,H)
+ for(const [i,p] of artPlan.objects.entries()){
+  c=artObject;c.clearRect(0,0,W,H);let r=rng((seed^Math.imul(i+1,9371))>>>0)
+  if(p.kind==='tree'){
+   artTree(p,r);ink.drawImage(c.canvas,0,0);ctx.drawImage(c.canvas,0,0)
+   if(p.subject&&!hide){c.clearRect(0,0,W,H);artAnimal(p.subject,r);fauna.drawImage(c.canvas,0,0);ctx.drawImage(c.canvas,0,0)}
+   continue
+  }
+  if(p.kind==='bamboo')artBamboo(p,r)
+  else if(p.kind==='rice')artRice(p,r)
+  else if(p.kind==='lotus')artLotus(p,r)
+  else if(!hide)artAnimal(p,r)
+  if(['bamboo','rice','lotus'].includes(p.kind))ink.drawImage(c.canvas,0,0)
+  else fauna.drawImage(c.canvas,0,0)
+  ctx.drawImage(c.canvas,0,0)
+ }
+ c=ctx;wash(night?'#233d61':'#cfaa7a',.045,'soft-light')
+ if(mirror){reflect.clearRect(0,0,W,H);reflect.drawImage(cv,0,0);ctx.save();ctx.translate(W,0);ctx.scale(-1,1);ctx.drawImage(reflect.canvas,0,0);ctx.restore();marks.forEach(m=>m.x=W-m.x)}
+ artFinished.clearRect(0,0,W,H);artFinished.drawImage(cv,0,0);artLastMarks=marks.map(m=>({...m}));artLastKey=cacheKey
+ }
 if(focus>=0){
 let id=state.cards[focus]
 let list=marks.filter(m=>m.id===id)
@@ -625,6 +761,7 @@ if(list.length){
 }
 return marks
 }
+// ART ENGINE END
 const domains=[
 [-1,-1,-2,0,0,-1,1,1],[0,0,0,1,1,0,1,1],[-1,-1,-1,1,-1,0,2,0],[2,2,2,1,2,2,1,2],
 [-2,2,1,1,-1,0,1,1],[1,1,1,2,2,1,1,1],[2,1,-1,0,2,1,0,1],[-1,1,0,1,-1,0,1,1],
@@ -668,10 +805,17 @@ const opt=a=>a.map(x=>'<option>'+x+'</option>').join('')
 const goals=['新人報到','員額核准','人選敲定','接受錄取']
 const goalChecks=['雙方有確認報到日嗎？','員額送簽了嗎？還差誰核准？','最後一輪面試結束了嗎？何時決定人選？','候選人預計哪天答覆錄取通知？']
 const goalWhen=['部門新人什麼時候到職？','部門員額何時能核准？','什麼時候能敲定人選？','候選人何時會接受錄取？']
-let previousSuggestion=''
+let previousSuggestion='',pickedQuick='',touched={sub:false,intent:false}
 function question(sub,i,g=0){
  const k=goals[g]
  return sub==='招募補人'?(!g?askText[i]:[goalWhen[g],k+'能順利嗎？',k+'的進度如何？',k+'卡在哪裡？','我能怎麼推動「'+k+'」？',k+'的關鍵人物是誰？',k+'還缺什麼條件？','等到'+k+'或先安排替代人力，怎麼選？',k+'目前狀況可能有哪些原因？',k+'是否有望完成？'][i]):'關於'+sub+'，'+templates[i]
+}
+function quickQuestions(sub,i,example){
+ const list=V18.PRESETS[sub+'|'+i]
+ if($('q').value===pickedQuick)$('q').value=''
+ pickedQuick=''
+ $('quick').replaceChildren()
+ ;(list?list.map(p=>p[0]):[example]).forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('q').value=pickedQuick=t;touched={sub:true,intent:true};$('q').setCustomValidity('')};$('quick').appendChild(b)})
 }
 function suggested(){
  const hiring=$('sub').value==='招募補人',i=$('intent').selectedIndex
@@ -681,6 +825,7 @@ function suggested(){
  if($('q').value===previousSuggestion)$('q').value=''
  $('q').placeholder=v
  previousSuggestion=v
+ quickQuestions($('sub').value,i,v)
  updateTime();$('q').setCustomValidity('')
 }
 function resetGoals(){
@@ -1125,10 +1270,31 @@ uncertain:'關鍵資訊仍不明朗',overload:'責任或投入可能超出負荷
 }
 const CARD_ROLES=['有決策或資源權限的人','能協調、照顧或提供支持的人','實際推進或執行的人','正在學習或傳遞初步消息的人']
 const stageRx=[/投(?:遞|了|完|過)?履歷|頭履歷|送出履歷|履歷已送|履歷投出|履歷送了|提交履歷|投了職缺|已推薦|已引薦/,/正在面試|面試中|面試完|面試結束|面試了|已面試|已經面試|面試過|通過初試|進入面試/,/已收到(?:正式)?錄取|收到(?:正式)?錄取通知|已獲錄取|拿到offer|收到offer|拿到錄取/i,/已接受錄取|接受了錄取|已答應入職|等報到|已接受offer/i]
+// Quick questions for the most asked combinations: [text, what to watch, what to do].
+const PRESETS={
+ '戀愛|0':[
+  ['什麼時候會遇到對的人？','是否有認識新朋友的場合與後續聯絡','固定參加一個能認識新朋友的活動，聊得來的主動約下一次'],
+  ['什麼時候適合告白？','對方是否主動回應、願意單獨見面','先約一次單獨相處，看對方的回應再決定要不要開口'],
+  ['對方什麼時候會主動約我？','對方是否開始主動傳訊或提出邀約','拋一個好回的話題一次，之後留空間讓對方接'],
+  ['這段感情什麼時候會穩定下來？','兩人是否談到彼此期待並安排固定相處','找輕鬆的時機說出自己的期待，也問對方的']
+ ],
+ '戀愛|1':[
+  ['我跟喜歡的人會在一起嗎？','雙方是否都持續投入時間','提出一個具體邀約，用對方實際的回應判斷'],
+  ['現在告白會成功嗎？','對方是否回應熱絡、願意再約','先確認相處是否自在，再清楚表達心意並接受任何答案'],
+  ['這段關係能走得長久嗎？','遇到分歧時兩人是否願意談','挑一件常卡住的事，兩人講好一個做法試一陣子'],
+  ['這次約會會順利嗎？','時間地點是否敲定、對方是否期待','先確認時間地點，準備一個備案，多聽對方說']
+ ],
+ '求職|0':[
+  ['什麼時候會收到面試通知？','投遞後是否有回覆或面試邀約','挑最匹配的職缺調整履歷後投出，並記錄投遞日期'],
+  ['什麼時候會拿到錄取通知？','招募方是否告知下一步與回覆日期','向招募窗口詢問預計回覆時間，同時繼續投其他職缺'],
+  ['投出去的履歷何時有回音？','已投職缺是否有已讀、回覆或追問','過了約定或合理的等待時間，禮貌追問一次'],
+  ['什麼時候適合換一批職缺投？','目前這批的回覆比例','回覆太少就先改履歷開頭或調整職務範圍，再投下一批']
+ ]
+}
 function context(q){
  const t=(q.text||'').trim().slice(0,1200)
  const d=clip(Number(q.cat)||0,0,DOMAIN_FALLBACK.length-1),sub=q.sub||'其他問題'
- const refined=q.engine==='V18.5'
+ const refined=q.engine==='V18.5'||q.engine==='V18.6'
  const situation=(refined||q.engine==='V18.4')?cleanSituation(q.situation,d,sub):{}
  const subject=t.replaceAll('其他','')
  let topic=TOPIC_ROWS[sub]?sub:DOMAIN_FALLBACK[d]
@@ -1148,6 +1314,7 @@ function context(q){
  let [goal,action,watch,gate,avoid,actor]=TOPIC_ROWS[topic]
  let now='尚未提供具體進度',when='先從可驗證的小步驟開始',kind=topic,relation=event?event[2]:d,stage=-1
  let role=roleRx.test(subject)&&(/幫|替|協助|代為|問我|找我|請我|介紹/.test(subject))?'helper':roleRx.test(subject)&&/他|她|它|朋友|同事|孩子/.test(subject)&&!/我們|我和|我跟|我與/.test(t)?'observer':'self'
+ if(q.engine==='V18.6'&&d===0&&role==='observer'&&/我/.test(t)&&!/朋友|同事|孩子/.test(t))role='mutual'
  if(situation.who)role=({'自己':'self','我與對方':'mutual','我在協助他人':'helper','我在觀察他人的事情':'observer'})[situation.who]||role
  const job=jobRx.test(t),money=moneyRx.test(t)
  const support=role==='helper'||role==='observer'&&/幫|協助|求助|問我|找我|想借/.test(t)
@@ -1225,7 +1392,7 @@ function context(q){
    now='已有到期款項待確認';goal='款項入帳';action='核對約定付款日與帳務紀錄，向付款方確認付款狀態並保留書面紀錄';watch='是否確認付款日期及實際入帳';gate='付款約定、帳務紀錄與必要支出';when='已到約定付款日即可核對，不必等待牌面時機';avoid='把尚未入帳的款項當成可用現金'
   }
  }
- const cause=Number(q.intent)===8||(['V18.2','V18.3','V18.4','V18.5'].includes(q.engine)&&Number(q.intent)===3&&/為什麼|為啥|怎麼會|啥原因|什麼原因|何故|原因是|因為啥/.test(t))
+ const cause=Number(q.intent)===8||(['V18.2','V18.3','V18.4','V18.5','V18.6'].includes(q.engine)&&Number(q.intent)===3&&/為什麼|為啥|怎麼會|啥原因|什麼原因|何故|原因是|因為啥/.test(t))
  const petCause=topic==='寵物'&&cause
  if(petCause){
   goal='了解寵物行為';now='行為原因尚待確認'
@@ -1234,13 +1401,182 @@ function context(q){
   gate='實際行為、基本照顧需求與環境變化'
   actor='照顧者';avoid='僅靠牌面判定寵物的身體狀況、情緒或靈異原因';when='現在即可開始記錄；持續異常時請專業評估'
  }
+ const preset=PRESETS[q.sub+'|'+Number(q.intent)]?.find(p=>p[0]===t)
+ if(preset)[,watch,action]=preset
  return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed,cause,petCause,situation}
 }
 function name(i){return i>=40?['猛虎','赤狐','赤馬','赤腹松鼠','揚子鱷','天鵝','鮭魚','小水獺','熊鷹','台灣藍鵲','遊隼','寬尾鳳蝶','台灣黑熊','梅花鹿','水牛','台灣野兔'][i-40]:['山櫻','蓮花','桂竹','稻穗'][Math.floor(i/10)]+(i%10+1)}
+// V18.6: deterministic constraint graph, independent of minor draw order.
+// Each card has a role (support / constraint / conditional resource); the
+// strongest unresolved constraint gates *completion*, not the luck score.
+// Gates express symbolic questions to verify, never a discovered fact.
+const GATE_FAMILY={
+ uncertain:'evidence',choice:'evidence',anxiety:'evidence',
+ control:'authority',boundary:'consent',conflict:'consent',
+ overload:'capacity',scarcity:'capacity',delay:'pace',isolation:'consent',loss:'closure'
+}
+const GATE_LABEL={evidence:'關鍵資訊',authority:'決定權與必要條件',consent:'雙方意願與界線',capacity:'可承擔的資源',pace:'等待與執行節奏',closure:'舊安排的收尾與替代方案'}
+const GATE_SUPPORT={
+ evidence:['clarity','skill','order'],authority:['order','skill','resource'],
+ consent:['mutual','care','clarity'],capacity:['resource','steady','order'],
+ pace:['steady','action','order'],closure:['change','hope','care']
+}
+const GATE_ACTION={
+ evidence:'把已確認的內容與待查事項分開，只核對最影響下一步的一項',
+ authority:'列出需要正式確認的必要條件及負責窗口',
+ consent:'先確認相關當事人是否願意繼續及各自可接受的範圍',
+ capacity:'把計畫縮成目前時間、資源可負擔的一步',
+ pace:'確認下一個可觀察節點及原定確認時間',
+ closure:'先處理未完成事項，保留可逆的替代安排'
+}
+const RELATION_186={
+ closed:{now:'已知關係告一段落',watch:'分開原因是否有可驗證的改善，以及雙方是否自願重新接觸',action:'尊重分開的現況；只有在雙方都願意重新聯絡時，才談分開原因是否改善',avoid:'把懷念、一次回覆或牌面當成復合承諾'},
+ stopped:{now:'已有拒絕或停止聯絡的訊號',watch:'對方是否在不受催促下自行、明確地表示願意聯絡',action:'停止主動聯絡及透過他人試探，把時間留給自己的日常安排',avoid:'繞過封鎖、反覆邀約或把沉默當作同意'},
+ waiting:{now:'已提出接觸或邀約，仍在等回應',watch:'對方是否明確回應並提出具體安排',action:'保留對方回應空間，不重複邀約；先安排自己的生活',avoid:'用回訊速度猜測心意或反覆催促'},
+ established:{now:'以既有伴侶關係為討論起點',watch:'能否就一項共同需求談妥並持續履行',action:'挑一件實際相處問題，先說自己的需求，再聽對方能接受的安排',avoid:'單方面承諾或要求對方立即表態'},
+ exploring:{now:'尚待雙向互動的事實確認',watch:'是否有雙向、持續的聯絡及自願安排見面',action:'提出一次具體、可拒絕的邀約，依實際回應決定是否繼續',avoid:'把單次好感或自己的期待當成對方承諾'}
+}
+const SCENES='晨霧初開 雲隙透光 靜湖映月 春回大地 赤峰臨水 群山環抱 雙溪交會 飛瀑奔流 暗火藏峰 雪峰獨立 風雲流轉 清光分水 霧鎖重山 冰消雪霽 煙暖平湖 暮色深潭 雷動千山 疏星入夜 滿月湧潮 朝陽普照 雲開天光 山水同輝'.split(' ')
+const labelFor=q=>x=>q.engine!=='V18.6'?rwsName(x):MAJORS[x.id]===x?SCENES[x.id]:name(x.id)
+function relationStage186(c,t){
+ // Explicit refusal/withdrawal takes precedence over hopeful cards and
+ // coarse form fields. Do not infer a refusal merely from an unanswered text.
+ if(known(t,/已封鎖我|把我封鎖了|封鎖了我|明確拒絕(?:我|聯絡|邀約)|拒絕了我的邀約|要求我不要聯絡|說不要再聯絡|說不想再聯絡|要求停止聯絡/))return 'stopped'
+ if(known(t,/已(?:經)?分手|分手了|離婚了|已離婚|已結束關係|結束了關係/)||c.situation.stage==='已告一段落')return 'closed'
+ if(c.situation.stage==='已行動，等待回覆'||c.delayed||known(t,/已(?:經)?(?:發訊息|傳訊息|邀約|告白)|提出邀約了|告白了/))return 'waiting'
+ if(['戀愛','婚姻','遠距離','分手','第三者'].includes(c.topic)||known(t,/已(?:經)?交往|交往了|已(?:經)?結婚/))return 'established'
+ return 'exploring'
+}
+function reason186({q,s,c,major,original,amplified,values,verifyOnly,verdict,action,avoid,when,head,future,outcome,now,synthesis,trend}){
+ const cardLabel=labelFor(q)
+ const intent=Number(q.intent),sit=c.situation,t=q.text||''
+ const rel=c.relation===0,reflect=c.kind==='spiritual'||c.petCause
+ const minors=s.cards.slice().sort((a,b)=>a-b).map(i=>MINORS[i])
+ const support=minors.filter(x=>values(x)>0),constraints=minors.filter(x=>values(x)<0)
+ const conditional=minors.filter(x=>values(x)===0)
+ // Neutral slow cards are waiting conditions; court cards carry a resource
+ // only if a real actor can perform the role. Favor explicit negative cards.
+ const blockers=[...constraints.map(x=>({card:x,weight:2+Math.abs(values(x)),family:GATE_FAMILY[x.bad]})),
+  ...conditional.map(x=>({card:x,weight:x.speed<0?2:1,family:GATE_FAMILY[x.bad]}))]
+ if(values(major)<0)blockers.push({card:major,weight:3+Math.abs(values(major)),family:GATE_FAMILY[major.bad]})
+ if(amplified&&values(original)<0)blockers.push({card:original,weight:2,family:GATE_FAMILY[original.bad]})
+ const limitFamily={'時間有限':'capacity','預算有限':'capacity','自己的精力有限':'capacity','資訊不足':'evidence','他人意願未定':'consent'}[sit.limit]
+ const rank=b=>b.weight+(b.family===limitFamily?2:0)+(rel&&b.family==='consent'?1:0)
+ blockers.sort((a,b)=>rank(b)-rank(a)||a.card.name.localeCompare(b.card.name,'zh-Hant'))
+ const bottleneck=blockers[0]
+ const family=limitFamily||bottleneck?.family||null
+ // A matching supportive tag is more relevant than a generic positive
+ // score. A mismatch cannot be assumed to resolve the main constraint.
+ const resources=[...support,...conditional.filter(x=>x.id>=40),...(values(major)>0?[major]:[])]
+ const bridge=family?resources.find(x=>GATE_SUPPORT[family].includes(x.good)):resources[0]
+ const held=constraints.length>0||values(major)<0||conditional.some(x=>x.speed<0)||Boolean(limitFamily)
+ const fast=major.speed>0||minors.filter(x=>x.speed>0).length>=2
+ const slow=major.speed<0||minors.filter(x=>x.speed<0).length>=2
+ const mode=held?'gated':slow?'gradual':fast?'ready':'conditional'
+ const stage=rel?relationStage186(c,t):null
+ const blockedRelation=rel&&['stopped','closed','waiting'].includes(stage)
+ const own=c.role==='self'||c.role==='mutual'
+ const specialized=c.kind.startsWith('job')||c.kind==='hiring'||c.kind==='money-help'||c.now!=='尚未提供具體進度'
+ const phase=specialized?'known':sit.stage==='已行動，等待回覆'?'waiting':sit.stage==='已告一段落'?'closed':sit.stage==='已遇到阻礙'?'blocked':sit.stage==='正在進行'?'active':'initial'
+ let watch=c.watch.replace(/^是否/,'')
+ if(rel){
+  const r=RELATION_186[stage]
+  // Keep topic-specific milestone (e.g. travel for distant relationships)
+  // while applying hard relationship boundaries and observable consent.
+  if(blockedRelation||stage==='exploring')watch=r.watch
+  if(stage==='stopped'||stage==='closed'||stage==='waiting'){
+   action=r.action;avoid=r.avoid;now=r.now
+  }else if(stage==='exploring'&&['曖昧','暗戀','復合'].includes(c.topic)){
+   action=c.topic==='曖昧'?'提出一次具體見面邀約，保留對方拒絕的空間':r.action
+  }else if(stage==='established'&&family==='consent'&&c.topic!=='分手'){
+   action=c.action+'；談妥雙方都能接受的安排'
+  }
+  if(!blockedRelation&&stage==='exploring'&&sit.limit==='他人意願未定')action+='；等待明確回應，不代替對方決定'
+  if(c.topic==='復合'&&stage==='exploring'){
+   action='先確認是否有雙方自願的重新聯絡；未確認前不主動追問復合'
+   watch=RELATION_186.closed.watch;avoid=RELATION_186.closed.avoid
+  }
+ }
+ // Synthesis: identify what would unlock a constraint, and what success
+ // actually looks like. Names remain visible for all three minor cards.
+ const names=a=>a.map(cardLabel).join('、')
+ const main=(amplified?s.ms.map(i=>cardLabel(MAJORS[i])).join(' → '):cardLabel(major))
+ const elementCounts=[0,0,0,0];for(const x of minors)elementCounts[x.id>=40?(x.id-40)>>2:Math.floor(x.id/10)]++
+ const elementLine=elementCounts.map((n,i)=>n?['火','水','風','土'][i]+'×'+n:'').filter(Boolean).join('、')
+ const group=[support.length?'可用助力 '+names(support):'',constraints.length?'牽制 '+names(constraints):'',conditional.length?'待落實 '+names(conditional):''].filter(Boolean).join('；')
+ const gate=family?GATE_LABEL[family]:'將機會轉為實際安排'
+ const reason=limitFamily?'已知限制是「'+sit.limit+'」'+(bottleneck?'；'+cardLabel(bottleneck.card)+'另提示「'+bottleneck.card.challenge+'」':''):bottleneck?cardLabel(bottleneck.card)+'的「'+bottleneck.card.challenge+'」':'主景與小牌未見突出的負向牽制'
+ const secondary=unique(blockers.filter(b=>b.family!==family).map(b=>GATE_LABEL[b.family]))
+ const aligned=blockers.filter(b=>b.family===family).length
+ const otherResources=resources.filter(x=>x!==bridge&&x!==major)
+ const link=family?(bridge?cardLabel(bridge)+'的「'+bridge.strength+'」可作為處理'+gate+'的方向，但須核實是否可用': '目前沒有直接對應'+gate+'的明確助力，不能把其他正面訊號當成限制已解除'):'把'+(bridge?cardLabel(bridge)+'的「'+bridge.strength+'」':'牌面的可能性')+'落到下一項可驗證行動'
+ const coordination=[
+  aligned>1?'多張牌指向同一道門檻，優先處理而非增加投入':'',
+  secondary.length?'即使解除主要限制，仍須檢視'+secondary.join('、'):'',
+  otherResources.length?(family?'其餘助力 '+names(otherResources)+'可維持投入，但不代替必要條件':'其餘助力 '+names(otherResources)+'須和主要行動一起落實'):'',
+  conditional.some(x=>x.id>=40)?'宮廷牌的能力須有人實際承擔，不能當成已找到人選':''
+ ].filter(Boolean).join('；')
+ if(!reflect){
+  synthesis=main+'以「'+major.core+'」定調。'+group+'。'+reason+'提示'+gate+'；'+link+'。'+(coordination?coordination+'。':'')+
+   (held?'因此先確認條件，不把快牌或正面主景等同完成。':'因此可逐步推進，但仍要看實際回應。')+'以「'+watch+'」檢驗進展。'
+ }
+ // Preserve the earlier spiritual/pet branches and explicit A/B comparison;
+ // those have different evidence and safety semantics.
+ if(!reflect&&intent!==7&&!c.cause){
+  const recurringFamily=c.d===5&&/每週|週末|每個禮拜/.test(t)&&sit.limit==='時間有限'
+  if(!specialized&&!rel&&!recurringFamily&&own&&phase!=='waiting'&&phase!=='closed')action=c.action
+  if(!rel&&!specialized&&phase==='waiting')action='保留已完成的紀錄，到原定確認時間核對'+watch+'，未確認前不重做'
+  else if(!rel&&!specialized&&phase==='closed')action='先整理已知結果及未完成事項；'+c.action
+  else if(!rel&&!specialized&&phase==='blocked'&&family)action=c.action+'；'+GATE_ACTION[family]
+  else if(family&&!limitFamily&&own&&!blockedRelation&&phase!=='waiting'&&phase!=='closed'&&!specialized&&!verifyOnly&&!recurringFamily)
+   action+='；'+GATE_ACTION[family]
+  if(rel&&stage==='stopped')when='現在先停止聯絡；僅在對方自行明確表示願意時再評估'
+  else if(rel&&(stage==='closed'||c.topic==='復合'))when='只有雙方自願重新接觸、且分開原因有實際改善時才談下一步'
+  else if(rel&&stage==='waiting')when='等對方明確回應，不設定催促或再次邀約的日期'
+  else if(!specialized&&(phase==='waiting'||phase==='closed'))when=phase==='waiting'?'收到回覆或原定確認日再跟進':'有新的明確需求或條件再行動'
+  else if(!specialized&&(intent===0||intent===1))when=held?'先核對'+gate+'，條件到位再推進':'先做可逆的一步，收到實際回應再承諾'
+  if(c.role==='observer'&&c.kind!=='hiring')action='觀察'+watch+'；由當事人自行決定，不替對方行動'
+  else if(c.role==='helper'&&!specialized)action='先取得當事人同意；可協助的是：'+c.action
+  const limits={'時間有限':'只保留一個可投入時段','預算有限':'不增加未確認支出，先用現有資源','資訊不足':'先核對一項能驗證的資訊','他人意願未定':'尊重對方決定，不代替對方承諾','自己的精力有限':'縮小投入範圍並保留休息'}
+  if(sit.limit&&!action.includes(limits[sit.limit])&&!recurringFamily&&!(rel&&['stopped','waiting','closed'].includes(stage)&&sit.limit==='他人意願未定')&&!(rel&&stage==='exploring'&&sit.limit==='他人意願未定'))action+='；'+limits[sit.limit]
+  trend=held?'取決於條件是否解除':slow?'宜循序觀察':fast?'可能先出現較快的行動或消息':'需看下一個實際回應'
+  const qualifier=rel&&stage==='stopped'?'目前以停止聯絡為先':rel&&stage==='closed'?'不能判定會重新建立關係':rel&&stage==='waiting'?'先等對方明確回應':held?'須先確認'+gate:support.length?'有可利用的推進條件':'仍需實際回饋'
+  outcome=c.goal+'：'+qualifier
+  if(intent===0&&!verifyOnly){
+   const timing=rel&&blockedRelation?qualifier:held?'先確認'+gate+'，再看'+watch:slow?'宜循序觀察'+watch:fast?'可先留意'+watch+'的消息或安排':'先看'+watch
+   head=timing+'；確切'+(c.kind==='hiring'&&!q.goal?'報到日':'日期')+'仍無法判定'
+   future='在觀察期內先看'+watch+'；'+(held||slow?'這可能只是前置進展，不代表目標完成':'有進展也需確認是否真正完成目標')
+  }
+  if(intent===1&&!verifyOnly){
+   head=c.goal+'：'+qualifier+'；'+(q.days?'期限內':'後續')+'留意'+watch
+   future='先用下一個可核實訊號評估：'+watch+'；'+(held?'若條件未解除，結果可能維持未定或延後':'確認實際成果後才視為完成')
+   if(rel&&blockedRelation)future=stage==='stopped'?'尊重停止聯絡的要求；不以觀察期作為再次聯絡的期限':'不預設關係恢復；留意'+watch
+  }
+  if(intent===4&&!verifyOnly)head=action.split('；')[0]
+ }
+ if((rel||!reflect)&&verifyOnly){
+  // No claims about hidden feelings, infidelity, medical outcomes, market
+  // moves, or other externally verifiable facts. No promise of a date.
+  if(intent!==9)head=rel?'牌面無法確認對方心意或關係事實；以實際言行與明確意願為準':'牌面無法判定客觀結果或日期；以可核實資訊為準'
+  future='以可核實的資訊為準；不把牌面吉凶當作事實'
+  outcome=head
+  if(rel&&!blockedRelation&&own&&c.topic!=='第三者'&&c.topic!=='分手'&&c.topic!=='復合')action='以雙方實際互動及明確意願為準；'+c.action
+ }
+ if(!reflect&&!c.cause&&intent!==9&&!verifyOnly&&rel&&blockedRelation){
+  if(intent===2)head=RELATION_186[stage].now+'；'+qualifierText(stage)
+  if(intent===6)head=stage==='stopped'?'尊重停止聯絡的界線':stage==='closed'?'先確認雙方自願及分開原因是否改善':'先等明確回應，不重複邀約'
+ }
+ const windowHint=held||slow||blockedRelation?'觀察前置條件和實際訊號；不預設期限內完成':'觀察下一項實際回饋；不是完成日期的預測'
+ // Only fixed vocabulary / card data is rendered as HTML. Never echo q.text.
+ return {action,avoid,when,head,future,outcome,now,synthesis,trend,inference:{mode,family,stage,phase,bridge:bridge?cardLabel(bridge):null,bottleneck:bottleneck?cardLabel(bottleneck.card):null,watch,windowHint}}
+}
+function qualifierText(stage){return stage==='stopped'?'尊重界線':stage==='closed'?'不預設關係重啟':'先等明確回應'}
+
 // The main scene sets the reading; change/amplifier cards preserve the
 // transition rather than silently replacing the first main card.
 function interpret(s,q){
- const refined=q.engine==='V18.5',layered=refined||q.engine==='V18.4',modern=layered||q.engine==='V18.3',binary=Number(q.intent)===9,noWindow=!q.days
+ const cardLabel=labelFor(q)
+ const reasoning=q.engine==='V18.6',refined=q.engine==='V18.5'||reasoning,layered=refined||q.engine==='V18.4',modern=layered||q.engine==='V18.3',binary=Number(q.intent)===9,noWindow=!q.days
  const c=context(q), m=s.ms.at(-1), major=MAJORS[m], cards=s.cards.map(i=>MINORS[i])
  const original=MAJORS[s.ms[0]],amplified=s.ms.length>1
  const changing=/分手|離職|放下|疏遠/.test(c.topic)||c.refusal
@@ -1250,12 +1586,12 @@ function interpret(s,q){
  const idx=score>=1.15?4:score>=.30?3:score<=-1.15?0:score<=-.30?1:2
  const speed=(major.speed*.7+cards.reduce((v,x)=>v+x.speed*.1,0))
  const slow=speed<=-.25,fast=speed>=.25
- const trend=slow?'進度偏慢':fast?'變化可能較快':'進度仍需條件配合'
+ let trend=slow?'進度偏慢':fast?'變化可能較快':'進度仍需條件配合'
  const negative=cards.filter(x=>values(x)<0)
  const strong=cards.filter(x=>values(x)>0)
  const neutral=cards.filter(x=>values(x)===0)
  let risk=clip(Math.round(2.5-score*.65+negative.length*.35+(c.resource?.4:0)+(c.delayed?.2:0)+(c.refusal?.3:0)),1,5)
- const verifyOnly=c.kind==='spiritual'||/靈體|好兄弟|鬼魂|鬧鬼|附身|卡陰|中邪|冤親債主|鬼|靈異|下咒|詛咒|害我|跟蹤我|監視我|偷竊|偷錢|外遇|出軌|懷孕|病因|疾病|癌症|投資|股價|報酬|賭博/.test(q.text||'')||['投資','偏財','買房','借貸'].includes(c.topic)
+ const verifyOnly=(reasoning&&(/醫療|診斷|生病|懷孕|死亡|病情|會不會中獎|中樂透|彩票|彩券/.test(q.text||'')||c.topic==='第三者'||c.relation===0&&/內心|心裡|心裏|想我|愛我|喜歡我|還愛|真心|對我有沒有感覺|對我有感覺|對我(?:的)?想法|對我(?:的)?感情|心意如何/.test(q.text||'')))||c.kind==='spiritual'||/靈體|好兄弟|鬼魂|鬧鬼|附身|卡陰|中邪|冤親債主|鬼|靈異|下咒|詛咒|害我|跟蹤我|監視我|偷竊|偷錢|外遇|出軌|懷孕|病因|疾病|癌症|投資|股價|報酬|賭博/.test(q.text||'')||['投資','偏財','買房','借貸'].includes(c.topic)
  // Decision tendency is based on agreement across cards, not luck grade.
  // Uncertainty cards and disagreement can withhold a yes/no tendency.
  const decisive=cards.filter(x=>values(x)!==0),confidenceGap=cards.some(x=>['uncertain','choice','conflict'].includes(x.bad)&&values(x)<=0)
@@ -1263,7 +1599,7 @@ function interpret(s,q){
  const signed=values(major)>0?1:values(major)<0?-1:0
  const yesSignal=signed>0&&negativeVotes===0&&positiveVotes>0&&!confidenceGap
  const noSignal=signed<0&&positiveVotes===0&&negativeVotes>0&&!confidenceGap
- const verdict=binary?(verifyOnly?'無法判定':yesSignal?'偏向是':noSignal?'偏向否':'尚不明朗'):null
+ let verdict=binary?(verifyOnly?'無法判定':yesSignal?'偏向是':noSignal?'偏向否':'尚不明朗'):null
  const court=s.cards.find(i=>i>=40)
  let person=court===undefined?(c.role==='helper'?c.actor+'（非牌面指認）':'未指向特定人物；'+c.actor):CARD_ROLES[court%4]+'；可留意'+c.actor+'（不指認身份）'
  const lens=DOMAIN_LENSES[c.relation]
@@ -1435,8 +1771,8 @@ function interpret(s,q){
   future=c.cause||noWindow?'觀察'+c.watch.replace(/^是否/,''):'留意'+c.watch.replace(/^是否/,'')
   person=court===undefined?'無特定人物；可自行觀察':'象徵'+MINORS[court].core+'；未指向特定個人'
   risk=uncertainty?3:2
-  pro.splice(0,pro.length,...[major,...strong,...(court===undefined?[]:[MINORS[court]])].map(x=>rwsName(x)+' · '+spiritualCue(x)))
-  con.splice(0,con.length,...(negative.length?negative.map(x=>rwsName(x)+' · '+spiritualCue(x)):['目前資訊不足，不能確認現象來源']))
+  pro.splice(0,pro.length,...[major,...strong,...(court===undefined?[]:[MINORS[court]])].map(x=>cardLabel(x)+' · '+spiritualCue(x)))
+  con.splice(0,con.length,...(negative.length?negative.map(x=>cardLabel(x)+' · '+spiritualCue(x)):['目前資訊不足，不能確認現象來源']))
  }
  if(binary){
   head=verifyOnly?'無法判定有或沒有；牌面不能確認客觀事實':verdict==='尚不明朗'?'牌面訊號不一致，目前不宜下定論':verdict+'（牌面傾向，不是事實判定）'
@@ -1499,7 +1835,7 @@ function interpret(s,q){
   const balance=interaction[dominant][counterpart]+(third===undefined?'':'，同時'+interaction[counterpart][third])
   const parts=s.cards.map((i,j)=>{
    const card=cards[j],value=values(card),meaning=c.kind==='spiritual'?spiritualCue(card):value<0?card.challenge:value>0?card.strength:i>=40?card.core:card.core
-   return {name:rwsName(card),value,meaning,suit:suitOf(i)}
+   return {name:cardLabel(card),value,meaning,suit:suitOf(i)}
   })
   const support=parts.filter(x=>x.value>0),tension=parts.filter(x=>x.value<0),conditional=parts.filter(x=>x.value===0)
   const describe=a=>a.map(x=>x.name+'（'+x.meaning+'）').join('、')
@@ -1530,13 +1866,13 @@ function interpret(s,q){
    }
   }
   const direction=focusCheck?'；回到你關注的'+focusCheck:'；回到'+c.gate
-  synthesis='主景'+rwsName(major)+'（'+major.core+'）定調；'+combined+'。'+relationText+'，'+balance+direction+'。'+(status?'目前先依「'+status+'」調整下一步。':'')
+  synthesis='主景'+cardLabel(major)+'（'+major.core+'）定調；'+combined+'。'+relationText+'，'+balance+direction+'。'+(status?'目前先依「'+status+'」調整下一步。':'')
   if(spatialSelection.length)synthesis+='對應你勾選的功能區，優先觀察'+spatialSelection.join('、')+'。'
   if(Number(q.intent)===4&&!spaceTopic(q.sub)&&!verifyOnly)head=action
   if(binary&&verifyOnly)head='無法判定有或沒有；牌面不能確認客觀事實'
   if(refined){
    const intent=Number(q.intent),text=q.text||'',special=c.kind.startsWith('job')||c.kind==='hiring'||c.kind==='money-help'||c.petCause
-   const el=['火','水','風','土']
+   const el=q.engine==='V18.6'?['山櫻','蓮花','桂竹','稻穗']:['火','水','風','土']
    const elementLine=present.map(i=>el[i]+'×'+counts[i]).join('、')
    const tags=a=>a.map(x=>x.name).join('、')
    const links=[support.length?'助力：'+tags(support):'',tension.length?'牽制：'+tags(tension):'',conditional.length?'條件：'+tags(conditional):''].filter(Boolean).join('；')
@@ -1554,7 +1890,7 @@ function interpret(s,q){
    ]
    const themes=spaceTopic(q.sub)?['採光與活動','舒適與感受','動線與通風','空間及物品安排']:domainElements[c.relation]
    const priority=present.length===1?'著重'+themes[dominant]:counts[dominant]>1?el[dominant]+'較多，'+themes[dominant]+'是重點；配合'+themes[counterpart]:'同時看'+present.map(i=>themes[i]).join('、')
-   synthesis=(amplified?s.ms.map(i=>rwsName(MAJORS[i])).join(' → '):rwsName(major))+'定調：'+major.core+'。'+links+'。'+elementLine+'｜'+priority+'。'
+   synthesis=(amplified?s.ms.map(i=>cardLabel(MAJORS[i])).join(' → '):cardLabel(major))+'定調：'+major.core+'。'+links+'。'+elementLine+'｜'+priority+'。'
    if(tension.length&&support.length)synthesis+='以助力處理牽制，先確認'+c.gate+'。'
    else if(tension.length)synthesis+='先處理牽制，再談推進。'
    else if(support.length)synthesis+='助力需透過'+c.gate+'落實。'
@@ -1615,7 +1951,7 @@ function interpret(s,q){
     head='夢境意象可從記憶、情緒與近期經驗整理，不判定預兆'
     future='對照夢境反覆出現的情節、醒後感受與近期事件'
     if(sit.focus)action+='；重點記下'+focusCheck
-    if(cards.some(x=>x.name==='聖杯六'))synthesis+='聖杯六提示過往記憶，可與主景一起觀照，不是原因判定。'
+    if(cards.some(x=>x.name==='聖杯六'))synthesis+=(q.engine==='V18.6'?'蓮花6':'聖杯六')+'提示過往記憶，可與主景一起觀照，不是原因判定。'
    }
    if(!spaceTopic(q.sub)&&c.kind!=='spiritual'&&!c.petCause&&!binary){
     if(focusCheck)future='觀察重點：'+focusCheck+'；實際進展看'+c.watch.replace(/^是否/,'')
@@ -1643,14 +1979,24 @@ function interpret(s,q){
    if(intent===9&&verifyOnly){head='無法判定；請以可核實的資訊為準';synthesis+='正面牌義不等於客觀事件成立。'}
   }
  }
+ let inference=null
+ if(reasoning){
+  if(binary&&!verifyOnly&&c.relation===0&&['stopped','closed','waiting'].includes(relationStage186(c,q.text||''))){
+   verdict='尚不明朗';head='現有關係階段尚不支持肯定答覆；以雙方明確意願為準'
+   future='不能從牌面判定另一方是否會回應或重新建立關係'
+  }
+  const result=reason186({q,s,c,major,original,amplified,values,verifyOnly,verdict,action,avoid,when,head,future,outcome,now,synthesis,trend})
+  ;({action,avoid,when,head,future,outcome,now,synthesis,trend,inference}=result)
+ }
  const cells=[['當前處境',now],[binary?'判斷依據':c.cause||noWindow?'觀察線索':'未來走勢',noWindow&&!binary&&!c.cause&&c.kind!=='spiritual'&&!layered?'留意'+c.watch.replace(/^是否/,''):future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],[binary||modern&&c.kind==='spiritual'?'判讀不確定性':'風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
- const timeframe=slow&&q.days<=14?'較適合觀察下一步消息，不宜預設會在期限內完成':fast?'可留意近期出現的消息或安排':'先觀察條件是否逐步到位'
- const window=noWindow?'觀察線索｜'+c.watch+'。':q.days+' 天內｜'+c.watch+'；'+(c.cause||c.kind==='spiritual'?'這是觀察期間，不是原因判定或預言':timeframe)+'。'
- return {head,idx,risk,trend,verdict,synthesis,spatialSelection,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
+ const timeframe=inference&&!verifyOnly&&!c.cause&&!c.petCause?inference.windowHint:slow&&q.days<=14?'較適合觀察下一步消息，不宜預設會在期限內完成':fast?'可留意近期出現的消息或安排':'先觀察條件是否逐步到位'
+ const finalWatch=inference&&c.relation===0?inference.watch:c.watch
+ const window=noWindow?'觀察線索｜'+finalWatch+'。':q.days+' 天內｜'+finalWatch+'；'+(c.cause||verifyOnly&&reasoning||c.kind==='spiritual'?'這是觀察期間，不是原因判定或預言':timeframe)+'。'
+ return {head,idx,risk,trend,verdict,synthesis,...(reasoning?{inference}:{}),spatialSelection,person,detail,scene,watch:finalWatch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
 }
 function facets(q,s,o){return {cells:o.cells,yes:o.yes,no:o.no}}
 function windowNote(q,s,o){return o.check}
-return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,rwsName,situationSchema,cleanSituation,situationText}
+return {labelFor,context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,PRESETS,rwsName,situationSchema,cleanSituation,situationText}
 })()
 // V18 ENGINE END
 function interpret(s,q){return q.engine==='V17'?interpret17(s,q):V18.interpret(s,q)}
@@ -1659,7 +2005,7 @@ function windowNote(q,s,o){return q.engine==='V17'?windowNote17(q,s,o):V18.windo
 function panel(q,s,o){
  const {cells,yes,no}=facets(q,s,o)
  const bars='<span class="risk" aria-hidden="true">'+seq(5).map(i=>'<i class="'+(i<o.risk?'solidbar':'')+'"></i>').join('')+'</span>'
- if(q.engine==='V18.5'){
+ if(['V18.5','V18.6'].includes(q.engine)){
   const visible=cells.map((cell,i)=>[cell,i]).filter(([,i])=>i!==6&&(i!==5||Number(q.intent)===5||s.cards.some(x=>x>=40)))
   const next=yes===o.head?'':yes.startsWith(o.head+'；')?yes.slice(o.head.length+1):yes
   return '<div class="synthesis"><b>一景三牌 · 合讀</b><p>'+o.synthesis+'</p></div><div class="d-grid">'+visible.map(([[name,value,kind],i])=>'<div class="d-cell '+(kind||'')+'"><div class="d-lab">'+(name==='風險程度'?'牌面風險提示':name)+'</div><div class="d-val">'+(i===4?bars:'')+value+'</div></div>').join('')+'</div><div class="d-yiji">'+(next?'<div class="yi"><b>✓ 下一步</b>'+next+'</div>':'')+'<div class="ji"><b>× 忌</b>'+no+'</div></div>'
@@ -1697,7 +2043,7 @@ function display(){
  row.onclick=()=>{focus=focus===j?-1:j;paint();Array.from(details.children).slice(1).forEach((x,k)=>x.setAttribute('aria-pressed',focus===k));$('frame').scrollIntoView({behavior:'smooth',block:'center'})}
  details.appendChild(row)
  })
- text('tips',q.engine==='V18.5'?(q.days?windowNote(q,s,o):''):windowNote(q,s,o));$('insight').innerHTML=panel(q,s,o)
+ text('tips',['V18.5','V18.6'].includes(q.engine)?(q.days?windowNote(q,s,o):''):windowNote(q,s,o));$('insight').innerHTML=panel(q,s,o)
  cv.setAttribute('aria-label',themes[m]+'，'+s.cards.map(naturalName).join('、'))
 }
 function sketchCanvas(){
@@ -1757,7 +2103,8 @@ function openDraw(){
  if(medicalQuery.test(text)){$('q').setCustomValidity('不提供健康或醫療占卜，請改問其他生活議題。');$('q').reportValidity();return}
  let hire=cat===1&&sub==='招募補人'
  const duration=selectedDays($('intent').selectedIndex,$('limitTime').checked,days)
- last={engine:CURRENT_ENGINE,goal:$('phase').hidden?0:+$('goal').value||0,days:duration,date:period(duration),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||question(sub,$('intent').selectedIndex,+$('goal').value||0),situation:getSituation(),hire,phase:$('phase').hidden?0:$('stage').selectedIndex}
+ last={engine:CURRENT_ENGINE,goal:$('phase').hidden?0:+$('goal').value||0,days:duration,date:period(duration),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||question(sub,$('intent').selectedIndex,+$('goal').value||0),situation:getSituation(),hire,phase:$('phase').hidden?0:$('stage').selectedIndex,quick:!!pickedQuick&&text===pickedQuick,shareAsk:$('shareAsk').checked,subDefault:!touched.sub,intentDefault:!touched.intent}
+ $('shareAsk').checked=false
  state=randomDeal(false)
  const animate=typeof requestAnimationFrame==='function'&&typeof $('unfold').showModal==='function'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  const base=animate?sketchCanvas():null
@@ -1798,7 +2145,7 @@ function persist(){
  badge()
 }
 // Default minimal statistics; free-text material requires separate consent.
-const CURRENT_ENGINE='V18.5',FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
+const CURRENT_ENGINE='V18.6',FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
 const OPT_OUT_KEY='sosotarot.stats.optout',VISITOR_KEY='sosotarot.stats.browser'
 let statsEnabled=true
 const syncQueues=new Map()
@@ -1835,7 +2182,7 @@ function readingSnapshot(q,s,o){
 function readingBody(o,raw=false,detail=false){
  const q=o.q,s=o.s
  const id=o.id,match=/^v181_([a-f0-9]{16})_/.exec(id)
- return {id,visitor_id:match?match[1]:undefined,category:cats[q.cat],subcategory:q.sub||'',question_type:intents[q.intent],question:raw?q.text:'',consent:raw||detail,question_consent:raw,observe_days:q.days,major:themes[s.ms.at(-1)],minors:s.cards.map(short),reading:detail?(o.reading||o.summary):'（僅統計，未分享文字）',engine_version:q.engine||'V17',major_sequence:[...s.ms]}
+ return {id,visitor_id:match?match[1]:undefined,category:cats[q.cat],subcategory:(q.sub||'')+(q.subDefault?'（預設）':''),question_type:intents[q.intent]+(q.intentDefault?'（預設）':''),question:raw||q.shareAsk||q.quick?q.text:'',consent:!!(raw||q.shareAsk||q.quick||detail),question_consent:!!(raw||q.shareAsk),observe_days:q.days,major:themes[s.ms.at(-1)],minors:s.cards.map(short),reading:detail?(o.reading||o.summary):'（僅統計，未分享文字）',engine_version:q.engine||'V17',major_sequence:[...s.ms]}
 }
 function ratingBody(o,vote,actual=''){
  if(vote==null)return null
@@ -1971,7 +2318,7 @@ function statusText(){
  $('sendFeedback').disabled=busy||o.imported||!($('shareRaw').checked||$('shareReading').checked||$('shareActual').checked)
  $('retryStats').hidden=!allow||!o.syncError;$('retryStats').disabled=busy
  $('until').textContent=(o.end==null?'不限定回饋日期':twDay()>o.end?'觀察期已結束':'觀察至 '+labelDay(o.end))+' · '+(pending(o)?'等結果明朗再評也可以。':'可以隨時修改。')
- $('saved').textContent=o.imported?'重新解讀僅存本機，不計入新抽牌。':!durable?'瀏覽器未開放儲存，重整後會遺失。':allow?(busy?'統計傳送中…':o.statsSent?(o.vote==null?'匿名統計已送達；原文仍只存本機。':o.syncedVote===o.vote?'評價已記錄。':'評價已保存在本機，尚未確認送達。'):'本機已保留；匿名統計尚未確認送達。'):'這卦不會自動上傳；可自願分享選取內容。'
+ $('saved').textContent=o.imported?'重新解讀僅存本機，不計入新抽牌。':!durable?'瀏覽器未開放儲存，重整後會遺失。':allow?(busy?'統計傳送中…':o.statsSent?(o.vote==null?(o.q.shareAsk||o.q.quick?'匿名統計與這句問題已送達。':'匿名統計已送達；原文仍只存本機。'):o.syncedVote===o.vote?'評價已記錄。':'評價已保存在本機，尚未確認送達。'):'本機已保留；匿名統計尚未確認送達。'):'這卦不會自動上傳；可自願分享選取內容。'
 }
 function renderReplay(o){
  $('replayInfo').hidden=!o.imported;$('replayInfo').textContent=o.imported?'原解讀 '+o.previousEngine+' → '+CURRENT_ENGINE+(o.previousSummary?'　｜　原結論：'+o.previousSummary:''):''
@@ -2056,7 +2403,7 @@ function setup(){
  loadStatsPreference();setupPortable();for(const id of ['shareRaw','shareReading','shareActual'])$(id).onchange=()=>statusText();$('sendFeedback').onclick=sendFeedback;$('retryStats').onclick=()=>syncRecord(current,{forceRating:true})
  cats.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>choose(i);$('areas').appendChild(b)})
  ;[7,14,30,60,90].forEach(n=>{let b=document.createElement('button');b.textContent=n+' 天';b.onclick=()=>span(n);$('days').appendChild(b)})
- $('intent').innerHTML=opt(intents);$('limitTime').checked=false;$('limitTime').onchange=updateTime;$('intent').onchange=suggested;$('sub').onchange=()=>{$('stage').selectedIndex=0;$('goal').value='0';$('q').value='';$('limitTime').checked=false;renderSituation(true);resetGoals()};$('stage').onchange=resetGoals;$('goal').onchange=suggested;choose(1);span(30)
+ $('intent').innerHTML=opt(intents);$('intent').selectedIndex=1;$('limitTime').checked=false;$('limitTime').onchange=updateTime;$('intent').onchange=()=>{touched.intent=true;suggested()};$('sub').onchange=()=>{touched.sub=true;$('stage').selectedIndex=0;$('goal').value='0';$('q').value='';$('limitTime').checked=false;renderSituation(true);resetGoals()};$('stage').onchange=resetGoals;$('goal').onchange=suggested;choose(1);span(30)
  $('q').oninput=()=>$('q').setCustomValidity('');$('ask').disabled=false
  $('ask').onclick=()=>openDraw()
  $('save').onclick=()=>{let before=focus;focus=-1;paint();let a=document.createElement('a');a.download=themes[main]+'.png';a.href=cv.toDataURL();a.click();focus=before;paint()}
