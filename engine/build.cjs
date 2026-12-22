@@ -12,4 +12,4 @@ const a=html.indexOf('// Default minimal statistics;'),b=html.indexOf('function 
 if(a<0||b<0)throw Error('feedback markers absent')
 html=html.slice(0,a)+feedback+'// PORTABLE START\n'+fs.readFileSync(path.join(__dirname,'portable.js'),'utf8')+'// PORTABLE END\n'+html.slice(b)
 fs.writeFileSync(target,html)
-console.log('V18.1 HTML rebuilt')
+console.log('V18.2 HTML rebuilt')

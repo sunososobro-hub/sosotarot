@@ -18,7 +18,7 @@ eval(code.replace('(()=>{','')+`
  function draw(){last={...question};state=fill({m:17,cards:[52,18,39],seed:80});paint();display();remember();return current}
  async function drain(o){await syncQueues.get(o.id);await Promise.resolve()}
  let first=draw();await drain(first)
- assert.equal(requests.length,1);assert.equal(remote.size,1);assert.equal(requests[0].body.question,'');assert.equal(requests[0].body.reading,'（僅統計，未分享文字）');assert.equal(requests[0].body.engine_version,'V18.1');assert(requests[0].body.visitor_id)
+ assert.equal(requests.length,1);assert.equal(remote.size,1);assert.equal(requests[0].body.question,'');assert.equal(requests[0].body.reading,'（僅統計，未分享文字）');assert.equal(requests[0].body.engine_version,'V18.2');assert(requests[0].body.visitor_id)
  assert.match(dom.headline.textContent,/報到日還看不出來/)
  assert.equal(dom.details.children.length,4)
  for(const [j,name] of ['星星','台灣黑熊','蓮花','稻穗'].entries())assert(dom.details.children[j].innerHTML.includes(name))
@@ -50,9 +50,9 @@ eval(code.replace('(()=>{','')+`
  // Portable files omit all IDs, feedback and upload flags; preserve exact spread.
  const exported=portableReading(first),raw=JSON.stringify(exported)
  assert(raw.includes(question.text));assert(!raw.includes(first.id));assert(!raw.includes('測試私密實際結果'))
- assert.equal(exported.engine,'V18.1');assert.deepEqual(exported.spread.major,[17]);assert.deepEqual(exported.spread.minor,[52,18,39]);assert.equal(exported.spread.seed,80)
+ assert.equal(exported.engine,'V18.2');assert.deepEqual(exported.spread.major,[17]);assert.deepEqual(exported.spread.minor,[52,18,39]);assert.equal(exported.spread.seed,80)
  const portableOld={...exported,engine:'V17',originalEngine:'V17',previousSummary:'舊結論'};const imported=importReading(JSON.stringify(portableOld))
- assert.equal(imported.q.engine,'V18.1');assert.equal(imported.sourceEngine,'V17');assert.deepEqual(imported.s.ms,[17]);assert.deepEqual(imported.s.cards,[52,18,39]);assert.equal(imported.s.seed,80)
+ assert.equal(imported.q.engine,'V18.2');assert.equal(imported.sourceEngine,'V17');assert.deepEqual(imported.s.ms,[17]);assert.deepEqual(imported.s.cards,[52,18,39]);assert.equal(imported.s.seed,80)
  assert.equal(imported.q.text,question.text);assert.equal(imported.day,first.day);assert.match($('forecast').textContent,/未重抽/);assert.match($('replayInfo').textContent,/舊結論/)
  $('statsOptIn').checked=true;$('statsOptIn').onchange();$('votes').children[0].onclick();await drain(imported);assert.equal(requests.length,count)
  const bads=[
@@ -72,6 +72,12 @@ eval(code.replace('(()=>{','')+`
  const png=cv.toBuffer('image/png');assert(png.length>1000)
  last={...last,engine:CURRENT_ENGINE}
  for(let m=0;m<22;m++){state=fill({m,cards:[52,18,39],seed:80});paint();display();assert.equal(dom.details.children.length,4)}
- assert.equal(reviewSet(state,-1,-1,30).length,656)
+ assert.equal(reviewSet(state,-1,-1,30).length,810)
+ const spiritual={...exported,question:{...exported.question,domain:'玄學',topic:'空間氣場',intent:'原因',text:'想了解空間感受',phase:0,goal:0}}
+ const si=importReading(JSON.stringify(spiritual))
+ assert.equal(si.q.cat,9);assert.equal(si.q.intent,8);assert.match(dom.headline.textContent,/無法確認超自然原因/)
+ assert.match(dom.details.children[0].innerHTML,/rws-tag.*星星/);assert.match(dom.details.children[1].innerHTML,/錢幣國王/)
+ assert.equal(portableReading(si).question.domain,'玄學')
+ assert.equal(requests.length,count)
  console.log('PASS: default minimal stats, unique browser id, 3 upserted mock rows, vote ordering, explicit share, errors/retry, opt-out, old/imported no auto-upload, portable file round-trip, 14 invalid files, 22 canvas scenes, QA')
 })().catch(e=>{console.error(e);process.exitCode=1})`)

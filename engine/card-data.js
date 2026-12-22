@@ -90,3 +90,5 @@ const MINOR_ROWS=[
 ]
 function cardRows(rows){return rows.map(([name,core,strength,challenge,good,bad,value,speed],id)=>Object.freeze({id,name,core,strength,challenge,good,bad,value,speed}))}
 const MAJORS=cardRows(MAJOR_ROWS),MINORS=cardRows(MINOR_ROWS)
+
+function rwsName(card){return card.name.replace(/^(權杖|聖杯|寶劍|錢幣)王$/,'$1國王').replace(/^(權杖|聖杯|寶劍|錢幣)后$/,'$1皇后')}
