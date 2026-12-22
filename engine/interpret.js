@@ -1,0 +1,246 @@
+// No network, no random interpretation, no raw question echoed into result HTML.
+const V18=(()=>{
+const clip=(x,a,b)=>Math.max(a,Math.min(b,x))
+const unique=a=>[...new Set(a.filter(Boolean))]
+const roleRx=/(朋友|同事|家人|親人|父母|爸爸|媽媽|兒子|女兒|孩子|伴侶|男友|女友|老公|老婆|兄弟|姊妹|親戚|對方|他|她|它)/
+const jobRx=/工作機會|求職|履歷|找[不步]?到?工作|失業|應徵|面試|錄取|報到|職缺|轉職|就業/
+const helpRx=/幫|替|協助|推薦|引薦|介紹|轉介|代[為替]/
+const moneyRx=/借錢|借款|借貸|沒錢|缺錢|還款|金錢援助|生活費/
+// Match affirmative evidence only, not a proposed, negated, hypothetical or
+// interrogative action. Clause-local, conservatively reject ambiguous facts.
+function known(t,rx){
+ for(const clause of t.split(/[，。！？；,!?;\n]/)){
+  const c=clause.trim()
+  for(const hit of c.matchAll(new RegExp(rx.source,rx.flags.replace('g','')+'g'))){
+   const before=c.slice(Math.max(0,hit.index-15),hit.index),after=c.slice(hit.index+hit[0].length)
+   if(/(?:還沒|尚未|未曾|沒有|沒能|不曾|不能|不想|不會|是否|有沒有|能不能|要不要|可不可以|該不該|想要|打算|準備|如果|假如|假設|可能|希望|預計|計畫|聽說|不確定|尚不清楚|還不知道|不知道|想|要|會|沒)(?:[^，。！？；]{0,8})$/.test(before)&&!/已經|已完成|已正式/.test(before))continue
+   if(/^(?:嗎|呢|了嗎|了沒|與否|行不行|的話|是否)/.test(after))continue
+   return true
+  }
+ }
+ return false
+}
+const jobStages=[
+ ['求職階段尚未明朗','先整理合適的職缺與申請資料','是否開始投遞並得到回音','準備好再投遞','別只等單一機會'],
+ ['履歷已送出','保留其他投遞管道，等正式回覆','是否收到面試邀請','收到面試邀請再準備下一步','不要把投遞當成錄取'],
+ ['已進入面試','整理相關經驗，準備下一輪或等待結果','是否收到正式結果或下一輪邀請','等正式通知再調整安排','不要把面試氣氛當成錄取'],
+ ['已收到錄取通知','核對書面條件及可報到時間','雙方是否接受書面條件','接受條件後再安排交接','不要把口頭意向當成正式聘用'],
+ ['已接受錄取','確認報到安排並完成必要交接','是否敲定正式到職日','日期確認後準備報到','日期未定不要做不可逆安排']
+]
+const hireStages=[
+ ['招募階段尚未明朗','先按現有人力排定優先事項','是否有具體面試或人選消息','收到新消息再調整排程','不要把未報到的人算進工作安排'],
+ ['員額待核准','暫按現有人力保留短期調度彈性','是否有正式員額核准','核准後再安排後續人力','不要把申請視為核准'],
+ ['面試中','先整理新人交接重點','是否敲定人選並發出錄取通知','面試結果明朗後再確認交接','不要把面試當成錄取'],
+ ['已發錄取通知','保留交接彈性，等待候選人回覆','候選人是否接受錄取','收到明確答覆後再排交接','不要把通知當成接受'],
+ ['人選已接受錄取','先準備新人第一週的工作','是否確定報到日','日期敲定後再排正式交接','不要把尚未確認的日期當成定案']
+]
+const familyTags={
+new:'新的嘗試或接觸機會',skill:'已有能力或可用經驗',clarity:'可以釐清問題',care:'善意與支持',order:'明確責任與規則',mutual:'雙方意願及合作',action:'實際推進與訊息',steady:'耐心與持續投入',change:'調整方向的空間',choice:'比較不同選項',hope:'保有改善的可能',success:'成果與穩定安排',resource:'可用資源及實質支援',
+uncertain:'關鍵資訊仍不明朗',overload:'責任或投入可能超出負荷',boundary:'支援與責任界線容易失衡',control:'決策權或實際條件受限',conflict:'不同意見可能造成摩擦',isolation:'外部支持或聯繫有限',delay:'仍需時間，可能等候',loss:'原有期待或安排可能落空',anxiety:'壓力與反覆擔心可能影響判斷',scarcity:'實際資源不足'
+}
+const CARD_ROLES=['有決策或資源權限的人','能協調、照顧或提供支持的人','實際推進或執行的人','正在學習或傳遞初步消息的人']
+const stageRx=[/投(?:遞|了|完|過)?履歷|頭履歷|送出履歷|履歷已送|履歷投出|履歷送了|提交履歷|投了職缺|已推薦|已引薦/,/正在面試|面試中|面試完|面試結束|面試了|已面試|已經面試|面試過|通過初試|進入面試/,/已收到(?:正式)?錄取|收到(?:正式)?錄取通知|已獲錄取|拿到offer|收到offer|拿到錄取/i,/已接受錄取|接受了錄取|已答應入職|等報到|已接受offer/i]
+function context(q){
+ const t=(q.text||'').trim().slice(0,1200)
+ const d=clip(Number(q.cat)||0,0,8),sub=q.sub||'其他問題'
+ const subject=t.replaceAll('其他','')
+ let topic=TOPIC_ROWS[sub]?sub:DOMAIN_FALLBACK[d]
+ // When the label is relational or unspecified, use explicit event words
+ // to identify the task while preserving the user's chosen category.
+ const relational=[4,5,8].includes(d)||sub==='其他'
+ const eventTopics=[
+  [/借錢|借款|借貸|還款/,'借貸',2],[/股票|基金|投資|買幣|加碼/,'投資',2],
+  [/面試|履歷|應徵|失業|求職|工作機會/,'求職',1],
+  [/升學|錄取學校|申請大學/,'升學',3],[/考試|考證照|備考/,'考試',3],
+  [/搬家|搬遷|入住新家/,'搬家',7],[/租屋|租房|租約/,'租屋',7],[/買房|購屋/,'買房',7],
+  [/出國|留學簽證/,'出國',7],[/創業|開店/,'創業',1],[/復合|和好重新交往/,'復合',0],
+  [/分手|結束關係/,'分手',0]
+ ]
+ const event=relational?eventTopics.find(([rx])=>rx.test(t)):null
+ if(event)topic=event[1]
+ let [goal,action,watch,gate,avoid,actor]=TOPIC_ROWS[topic]
+ let now='尚未提供具體進度',when='先從可驗證的小步驟開始',kind=topic,relation=event?event[2]:d,stage=-1
+ let role=roleRx.test(subject)&&(/幫|替|協助|代為|問我|找我|請我|介紹/.test(subject))?'helper':roleRx.test(subject)&&/他|她|它|朋友|同事|孩子/.test(subject)&&!/我們|我和|我跟|我與/.test(t)?'observer':'self'
+ const job=jobRx.test(t),money=moneyRx.test(t)
+ const support=role==='helper'||role==='observer'&&/幫|協助|求助|問我|找我|想借/.test(t)
+ const sent=stageRx.findLastIndex(rx=>known(t,rx))
+ const replied=known(t,/傳(?:了|過|來)?訊息給我|又有傳訊息|回(?:覆|訊|了訊息)|收到回覆|聯絡我/)
+ const tried=known(t,/已經幫|已幫|幫過|已介紹|已推薦|已經借|已付|已經提供|已經談過|已聯絡|已發訊息|已送出申請|已提交|已報名|已簽約|已預約|已付款|已搬家|已送件|已經練習|已完成面談/)
+ const refusal=known(t,/被拒絕|已拒絕|拒絕了|沒錄取|未錄取|已分手|分手了|取消了|已取消/)
+ const resource=known(t,/失業|沒錢|缺錢|找[不步]到工作|沒收入|沒有收入|資金不足|付不出/)
+ const delayed=known(t,/一直沒回|還沒回覆|沒有回覆|沒有消息|等了很久|延遲|延期|延後/)
+ const contrast=/或是|還是|跟.*比|兩個|二選一|比較|選哪|要不要|是否該|繼續.*放棄/.test(t)
+ const facts=[]
+ if(q.hire||topic==='招募補人'){
+  relation=1;kind='hiring';stage=clip(Number(q.phase)||0,0,4)
+  ;[now,action,watch,when,avoid]=hireStages[stage]
+  const gs=['新人報到','員額核准','人選敲定','接受錄取']
+  goal=gs[clip(Number(q.goal)||0,0,3)]
+  if(q.goal>0)watch=['','是否有正式員額核准','是否有正式錄取決定','是否收到接受錄取的回覆'][q.goal]||watch
+  actor='用人決策者、招募窗口與候選人';gate='員額、人選意願和正式報到安排';role='observer'
+ }else if(job&&topic!=='借貸'&&(support||['求職','失業','轉職','面試','工作'].includes(topic))){
+  relation=1;kind='job';stage=sent+1;goal='求職進展'
+  ;[now,action,watch,when,avoid]=jobStages[stage]
+  gate='合適職缺、履歷與招募方的正式回覆';actor='求職者與招募方'
+  if(support){
+   kind='job-help';goal='協助找到工作';actor='求職者負責求職，招募方負責決定'
+   if(stage>=1){
+    action=stage===1?'告知對方履歷已轉交，留意正式回覆，讓對方繼續找其他職缺':stage===2?'可協助準備面試，但把應徵與結果交回對方':'協助核對必要安排，讓對方自己做職務決定'
+    avoid='反覆催促招募方、替對方保證錄取或承擔求職結果'
+    when=stage===1?'等招募方回覆；對方再聯絡時，先回覆目前已完成的進度':'對方有具體下一步需求時再協助'
+    if(replied)action='回覆目前已完成的進度，問對方還需要哪一項具體協助；其餘交由招募流程'
+   }else{
+    action='先請對方提供最新履歷與可接受的職務；有合適缺再引薦'
+    avoid='為了人情承諾職缺或代替對方決定'
+    when='資料齊全、職缺確實合適時再引薦'
+   }
+   if(resource&&money)facts.push('對方另有生活資源壓力')
+  }
+  if(refusal){now='原有申請或安排受挫';action=support?'回覆對方目前的結果，若願意再協助尋找其他職缺':'整理這次經驗，改投其他匹配職缺';watch='是否有新的可行職缺或申請進度';when='有相符的新機會時再推進'}
+ }else if(money&&support){
+  relation=2;kind='money-help';goal='實質協助與資源界線';actor='需要協助的人與能提供支援的人'
+  action='先確認對方需要的是哪種具體協助，僅承諾自己可承擔的範圍'
+  if(/借錢|借款|借貸/.test(t)){action='先核對用途、金額和還款安排，再決定是否能負擔';gate='可核實的用途、金額及承擔能力'}
+  watch='是否形成具體且可負擔的協助安排';avoid='替他人承擔無法負擔的財務責任';when='需求及自己可承擔的範圍明確後'
+ }else{
+  // Reusable cross-domain stages: concrete request, already acted, response,
+  // setback, waiting. Use observable facts only; don't assert mental states.
+  if(tried){now='已採取初步行動';action='先等這次行動的具體回應，再決定是否需要追加投入';when='已有回覆或到了原先約定的確認時間'}
+  if(known(t,/已送出申請|申請已送出|已提交申請|已送件|已經報名/)){
+   now='申請或報名已送出';action='保留申請紀錄，照規定補齊資料並等待正式通知';watch='是否收到受理、補件或結果通知';when='有正式補件或結果通知時'
+  }else if(known(t,/已簽約|已簽租約|已確認入住|已完成付款/)){
+   now='已有正式安排或付款';action='核對已確認的條件，保留紀錄並安排後續交接';watch='約定的下一步是否履行';when='依已約定的日期安排'
+  }else if(known(t,/已經練習|已完成模擬考|做完模擬考|已考完|考完試/)&&relation===3){
+   now='已有實際練習或考試進度';action='用已知結果整理弱項，按剩餘時間調整準備';watch='下一次測驗或正式成績的資訊';when='有成績或評量回饋後'
+  }else if(event&&support){
+   action='先確認對方需要的具體協助，自己可做的是：'+action;actor='當事人與提供協助者';avoid='替對方決定或承擔超過自己能力的責任'
+  }
+  if(refusal){now='先前安排已有挫折';avoid='反覆重做已被拒絕或取消的安排';when='出現新條件或有新的可行方案時'}
+  if(replied){facts.push('已有聯絡或回應');if(support){action='先回覆對方目前能提供的具體協助，確認下一步由誰負責';avoid='把對方的再次聯絡視為必須繼續承擔的責任'}}
+  if(delayed){facts.push('目前仍在等待回覆');if(!tried){when='等原先約定的時間，或出現新的可核實訊號'}}
+ }
+ if(resource&&!facts.some(x=>x.includes('資源')))facts.push('現有資源可能有壓力')
+ if(replied&&kind.startsWith('job')&&support)facts.push('對方已有聯絡或回覆')
+ if(delayed&&kind.startsWith('job'))facts.push('目前仍在等待回覆')
+ return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed}
+}
+function name(i){return i>=40?['猛虎','赤狐','赤馬','赤腹松鼠','揚子鱷','天鵝','鮭魚','小水獺','熊鷹','台灣藍鵲','遊隼','寬尾鳳蝶','台灣黑熊','梅花鹿','水牛','台灣野兔'][i-40]:['山櫻','蓮花','桂竹','稻穗'][Math.floor(i/10)]+(i%10+1)}
+// The main scene sets the reading; change/amplifier cards preserve the
+// transition rather than silently replacing the first main card.
+function interpret(s,q){
+ const c=context(q), m=s.ms.at(-1), major=MAJORS[m], cards=s.cards.map(i=>MINORS[i])
+ const original=MAJORS[s.ms[0]],amplified=s.ms.length>1
+ const changing=/分手|離職|放下|疏遠/.test(c.topic)||c.refusal
+ const values=x=>changing&&x.good==='change'&&['死神','高塔','聖杯八','寶劍六','寶劍十'].includes(x.name)?Math.max(0,x.value):x.value
+ const mv=amplified?values(major)*.8+values(original)*.2:values(major)
+ const score=mv*.7+cards.reduce((sum,x)=>sum+values(x)*.1,0)
+ const idx=score>=1.15?4:score>=.30?3:score<=-1.15?0:score<=-.30?1:2
+ const speed=(major.speed*.7+cards.reduce((v,x)=>v+x.speed*.1,0))
+ const slow=speed<=-.25,fast=speed>=.25
+ const trend=slow?'進度偏慢':fast?'變化可能較快':'進度仍需條件配合'
+ const negative=cards.filter(x=>values(x)<0)
+ const strong=cards.filter(x=>values(x)>0)
+ const neutral=cards.filter(x=>values(x)===0)
+ const risk=clip(Math.round(2.5-score*.65+negative.length*.35+(c.resource?.4:0)+(c.delayed?.2:0)+(c.refusal?.3:0)),1,5)
+ const court=s.cards.find(i=>i>=40)
+ const person=court===undefined?(c.role==='helper'?c.actor+'（非牌面指認）':'未指向特定人物；'+c.actor):CARD_ROLES[court%4]+'；可留意'+c.actor+'（不指認身份）'
+ const lens=DOMAIN_LENSES[c.relation]
+ let action=c.action,avoid=c.avoid,when=c.when
+ const obstruction=negative.slice().sort((a,b)=>values(a)-values(b))[0]||cards.find(x=>['boundary','control','overload','delay','uncertain','anxiety','scarcity'].includes(x.bad))||major
+ const restriction=obstruction.bad
+ // Shared policy: respect agency, actual evidence, boundary and reversibility.
+ // These rules apply to all topics, rather than a single hand / question.
+ if(c.kind==='job-help'){
+  if(c.stage>=1&&(major.bad==='isolation'||restriction==='anxiety'||restriction==='boundary'||risk>=3)){
+   action=c.replied?'如實回覆履歷已轉交的進度，讓對方繼續求職；不替他保證結果':'先讓對方知道履歷已轉交，等待正式回覆；請他繼續投其他職缺'
+   if(c.stage>1)action=c.action
+   avoid='反覆催招募方、保證錄取，或把對方的求職責任攬到自己身上'
+  }
+ }else if(c.kind==='hiring'){
+  // An observer of hiring should not be told to chase decision makers.
+ }else if(c.kind==='money-help'){
+  avoid=c.avoid
+ }else if(c.role==='helper'&&['boundary','overload','anxiety','scarcity','control'].includes(restriction)){
+  avoid='替對方做決定或承擔超過自己能力的責任；'+c.avoid
+ }else if(c.role==='observer'&&c.d!==6){
+  action='留意'+c.watch+'，不代替當事人決定'
+ }else if(c.refusal){
+  action='尊重目前的結果，保留其他選擇；'+c.action
+ }else if(!c.tried){
+  // Select an actionable strategy based on the dominant shadow and
+  // opportunity, not on the luck label alone.
+  if(risk>=3&&['boundary','overload','scarcity'].includes(restriction)){
+   action='先限定自己可負擔的時間或資源，再'+c.action
+  }else if(risk>=3&&['control','uncertain'].includes(restriction)){
+   action='先確認'+c.gate+'；'+c.action
+  }else if(risk>=3&&restriction==='conflict'){
+   action='先釐清各方不同需求；'+c.action
+  }else if(risk>=3&&['delay','anxiety','isolation'].includes(restriction)){
+   action='不急著加大投入；'+c.action
+  }else if(risk>=3&&restriction==='loss'){
+   action='先保留替代方案；'+c.action
+  }else if(fast&&strong.some(x=>x.good==='action'||x.good==='new')){
+   action='可先小步推進：'+c.action
+  }
+ }
+ if(c.when==='先從可驗證的小步驟開始'){
+  when=slow?'先完成準備；等下一步有明確訊號再推進':fast?'近期先做可逆的一步；重要承諾等條件確認':'可先做準備，等'+c.gate+'明確後再推進'
+ }
+ const outlook=idx>2?c.goal+'有望':idx<2?c.goal+'仍有阻力':c.goal+'尚不明朗'
+ let outcome=outlook
+ if(c.kind==='hiring'&&c.stage===4)outcome='人選已接受，報到仍待確認'
+ if(c.kind==='job'&&c.stage===4)outcome='已接受錄取，後續看報到安排'
+ const next=c.watch.replace(/^是否/,'')
+ let head
+ switch(Number(q.intent)){
+  case 0:head=outcome+'，'+trend+'，'+(c.kind==='hiring'&&!q.goal?'報到日還看不出來':'確切日期仍看不出來');break
+  case 1:head=outcome+'；'+(idx>2?'有利條件仍須落實':idx<2?'不要把阻力當成定局':'先看'+next);break
+  case 2:head=(c.now==='尚未提供具體進度'?outcome:c.now)+'；'+trend+'，留意'+next;break
+  case 3:head='主要留意'+(restriction==='anxiety'?'等待與壓力':restriction==='boundary'?'付出與責任界線':restriction==='scarcity'?'實際資源':restriction==='delay'?'進度與等待':restriction==='loss'?'原有安排變動':restriction==='control'?'條件與決策權':restriction==='conflict'?'立場落差':restriction==='overload'?'投入超出負荷':'資訊尚未明朗')+'；'+trend;break
+  case 4:head=action;break
+  case 5:head=court===undefined?'先看'+c.actor+'的實際行動；牌面未指認個人':CARD_ROLES[court%4]+'可能影響進度，身份仍未知';break
+  case 6:head='先確認'+c.gate+'；'+(slow?'留出準備時間':'再決定下一步');break
+  case 7:head='以'+c.gate+'比較選項；'+(risk>=3||slow?'先保留退路，不急著承諾':'先試可驗證且可調整的一項');break
+  default:head=outcome
+ }
+ // Card-level readings retain individual meaning and contextualize the
+ // material role: not all same-rank cards have the same interpretation.
+ function implication(card){
+  const positive=values(card)>0,neg=values(card)<0,tag=positive?card.good:neg?card.bad:card.good
+  let link
+  if(c.kind==='job-help'){
+   const table={care:'善意與引薦可以幫忙，但不等於必須包辦',resource:'實質推薦或資源協助有作用，仍需保留自己的界線',anxiety:'求職困境可能引發擔心；牌面無法判定是誰的心情',delay:'引薦和招募回覆需要時間',boundary:'協助不等於承擔他人的求職結果',isolation:'讓求職者保有獨立選擇，不必替他解決全部問題',success:'有利於形成實際機會，仍要看正式通知'}
+   link=table[tag]
+  }else if(c.kind==='hiring'){
+   const table={resource:'有利於人力或實際資源安排',success:'人選或交接有望落實，仍待通知',care:'有機會遇到願意加入的人',mutual:'雙方對職務的期待有機會接近',delay:'招募流程仍需時間',control:'用人條件與核准流程可能限制進度',anxiety:'空缺等待或不確定性可能增加壓力',scarcity:'預算或人力條件可能不足'}
+   link=table[tag]
+  }
+  if(!link)link=neg?'留意'+lens[1]+'：'+familyTags[tag]:positive?'有利於'+lens[0]+'：'+familyTags[tag]:'可用於'+lens[0]+'，但需要看'+c.watch.replace(/^是否/,'')
+  return link
+ }
+ const detail=i=>{
+  const x=MINORS[i],v=values(x)
+  if(i>=40)return x.core+'；'+x.strength+'。'+x.challenge+'；可留意'+c.actor+'的實際作為。'
+  return x.core+'。'+(v<0?x.challenge:v>0?x.strength:x.strength+'；'+x.challenge)+'；'+implication(x)+'。'
+ }
+ const scene=(amplified?'先有'+original.core+'，再轉向':'')+major.core+'。'+(major.value<0?major.challenge:major.strength)+'；'+(c.kind.startsWith('job')||c.kind==='hiring'?implication(major):'就'+c.goal+'而言，'+(slow?'適合先觀察與準備':fast?'宜先採取可調整的行動':'仍需配合實際條件'))+'。'
+ const pro=strong.map(x=>name(x.id)+' · '+x.strength)
+ if(major.value>0)pro.unshift('主景 · '+major.strength)
+ if(court!==undefined)pro.push(name(court)+' · '+MINORS[court].strength)
+ if(!pro.length&&neutral.length)pro.push(name(neutral[0].id)+' · '+neutral[0].strength)
+ const con=negative.map(x=>name(x.id)+' · '+x.challenge)
+ if(major.value<0)con.unshift('主景 · '+major.challenge)
+ if(c.resource)con.push('情境 · 現有資源壓力')
+ if(!con.length)con.push((slow?'節奏 · ':'仍需留意 · ')+obstruction.challenge)
+ const future=['投資','偏財','買房','借貸'].includes(c.topic)?'不以牌面推斷收益或決定交易；觀察實際條件':outcome+'；'+trend
+ const now=(c.now==='尚未提供具體進度'?c.goal+' · '+major.core:c.now)+(c.facts.length?'；'+c.facts.join('、'):'')
+ if(['投資','偏財','買房','借貸'].includes(c.topic)){head=Number(q.intent)===4?action:'先以'+c.gate+'評估；牌面不能預測獲利或替代現實決策'}
+ const cells=[['當前處境',now],['未來走勢',future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],['風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
+ const timeframe=slow&&q.days<=14?'較適合觀察下一步消息，不宜預設會在期限內完成':fast?'可留意近期出現的消息或安排':'先觀察條件是否逐步到位'
+ const window=q.days+' 天內｜'+c.watch+'；'+timeframe+'。'
+ return {head,idx,risk,trend,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
+}
+function facets(q,s,o){return {cells:o.cells,yes:o.yes,no:o.no}}
+function windowNote(q,s,o){return o.check}
+return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS}
+})()
