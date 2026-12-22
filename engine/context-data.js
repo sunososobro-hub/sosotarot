@@ -99,3 +99,43 @@ const DOMAIN_LENSES=[
  ['實際目標與條件','資訊或掌控範圍不足','可驗證的進度'],
  ['內在感受與環境觀察','未知資訊與主觀解讀','可重複核實的線索']
 ]
+
+// Shared, optional, offline context. Fixed enums: no free-form personal data.
+const SITUATION_WHO=['自己','我與對方','我在協助他人','我在觀察他人的事情']
+const SITUATION_STAGE=['尚未採取行動','正在進行','已行動，等待回覆','已遇到阻礙','已告一段落']
+const SITUATION_LIMITS=['時間有限','預算有限','資訊不足','他人意願未定','自己的精力有限']
+const FOCUS_ROWS=[
+ {'雙方意願':'是否有雙向實際投入','溝通互動':'一次具體且不施壓的對話','信任與界線':'雙方能接受的聯絡與承諾界線','長期安排':'彼此願意承擔的長期責任'},
+ {'進度與交付':'下一個可驗收的里程碑','機會與資格':'正式需求與自己的能力是否相符','人力與分工':'實際責任分配及可用人力','工作條件':'工作內容、工時與書面條件'},
+ {'收入與收支':'已入帳收入與必要支出','資源與負擔':'可承擔的成本與實際資金','風險與不確定性':'可核實的條件及承擔範圍','長期安排':'可持續的資源紀錄與安排'},
+ {'準備程度':'目前練習成果與不足之處','學習方式':'實際練習與取得回饋的方式','時間安排':'可投入時段與期限','申請與資格':'正式資格、文件及審查進度'},
+ {'互動意願':'雙方實際聯絡與回應','互信界線':'彼此願意承擔的責任與界線','合作分工':'已商定的責任及交付','人情與支援':'自己可提供的具體協助範圍'},
+ {'溝通與相處':'各方能表達的實際需求','照顧分工':'可持續的照顧時間與責任','共同支出':'可負擔的生活安排','生活界線':'個人空間及彼此同意的生活規則'},
+ {'方向與價值':'自己重視的目標與實際選擇','行動與習慣':'日常可維持的一個小步驟','感受與壓力':'近期感受與可調整的生活負擔','能力與資源':'已擁有的技能、時間及支持'},
+ {'空間與環境':'實際使用需求與環境條件','費用與資源':'可負擔的生活成本及資源','行程與時間':'真實行程、期限和可改動性','照顧與安排':'實際照顧需求與可行分工'},
+ {'目前的資訊':'已有可核實的資訊','行動與進度':'已完成的一步及具體回饋','資源與條件':'真實可用的時間與資源','互動與選擇':'各方意願及可比較的方案'},
+ {'感受與環境':'發生時段、實際現象與環境條件','象徵與記憶':'近期經驗與反覆出現的感受','生活與修行':'可維持的生活節奏與安全練習','心願與選擇':'自己的心願與可掌握的行動'}
+]
+const DREAM_FOCUS={'平靜':'夢中安定感與近期生活經驗','失落或想念':'夢中人物、記憶與醒來後的感受','害怕或不安':'夢中引起不安的情境與近期壓力','困惑':'反覆出現的意象與其他可能解釋','開心或期待':'夢中令人愉快的意象與自己的期待'}
+const SPACE_FOCUS={'整體舒適度':'日常使用舒適度','動線與收納':'實際走動及收納習慣','採光通風':'光線與空氣流通','休息與安定':'實際休息品質與環境感受','工作與學習':'工作時的光線、動線及干擾','家庭相處':'共享空間及各自使用需求','財務與生活安排':'空間使用與可負擔的生活安排'}
+const SPACE_ROWS={
+ '出入口':{suits:[2,0],check:'進出動線是否順暢、物品是否阻擋'},
+ '休息區':{suits:[1,3],check:'休息區光線、聲音及物品是否影響舒適'},
+ '活動區':{suits:[0,1],check:'活動空間是否方便使用、光線是否合適'},
+ '工作區':{suits:[2,0,3],check:'工作位置照明、桌面及活動動線'},
+ '飲食區':{suits:[3,0,1],check:'飲食區的清潔、收納及日常使用'},
+ '清潔區':{suits:[1,3],check:'清潔區是否容易保持乾爽、通風'},
+ '採光通風區':{suits:[2,0],check:'現有採光、空氣流通及遮蔽物'},
+ '收納區':{suits:[3,2],check:'物品取放、收納及是否占用動線'}
+}
+const spaceTopic=sub=>sub==='居家風水'||sub==='空間氣場'
+function focusRows(d,sub){return spaceTopic(sub)?SPACE_FOCUS:sub==='夢境意象'?DREAM_FOCUS:FOCUS_ROWS[d]||FOCUS_ROWS[8]}
+function situationSchema(d,sub){return {who:SITUATION_WHO,stage:sub==='招募補人'?[]:SITUATION_STAGE,limit:SITUATION_LIMITS,focus:Object.keys(focusRows(d,sub)),spaces:spaceTopic(sub)?Object.keys(SPACE_ROWS):[]}}
+function cleanSituation(raw,d,sub){
+ const schema=situationSchema(d,sub),o={}
+ if(!raw||typeof raw!=='object'||Array.isArray(raw))return o
+ for(const k of ['who','stage','limit','focus'])if(schema[k].includes(raw[k]))o[k]=raw[k]
+ if(Array.isArray(raw.spaces)){const selected=schema.spaces.filter(x=>raw.spaces.includes(x));if(selected.length)o.spaces=selected}
+ return o
+}
+function situationText(s){return [s.who,s.stage,s.focus,s.limit,s.spaces?.length?'空間：'+s.spaces.join('、'):''].filter(Boolean).join(' · ')}
