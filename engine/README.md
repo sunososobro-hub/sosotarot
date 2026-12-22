@@ -63,3 +63,4 @@ V18 首次測試：72,160 次批次運行（82 個選項 × 8 問法 × 5 天數
 
 - `art.js` 以同一 seed 規劃岸線、棲地、6 種構圖與各植物/動物的深度及光影，保留 491,920 種基本牌組；`build.cjs` 內嵌到離線單檔。解牌與回饋版本維持 V18.5。
 - `node engine/art-review.cjs` 可重現固定 24 張圖片及 15,840 組規劃測試（需 `@napi-rs/canvas`）。請看 [美術冷審報告](AUDIT-V18.6-ART.md) 及 [樣張](art-review/)。
+- 第二輪筆觸融合與遮擋改善的固定種子 A/B 比較：[01–08](art-review/compare-1.jpg)、[09–16](art-review/compare-2.jpg)、[17–24](art-review/compare-3.jpg)；可用 `node engine/art-compare.cjs <第一輪樣張目錄>` 重建。
