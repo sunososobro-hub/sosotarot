@@ -125,7 +125,7 @@ function context(q){
  if(resource&&!facts.some(x=>x.includes('資源')))facts.push('現有資源可能有壓力')
  if(replied&&kind.startsWith('job')&&support)facts.push('對方已有聯絡或回覆')
  if(delayed&&kind.startsWith('job'))facts.push('目前仍在等待回覆')
- const cause=Number(q.intent)===8||(q.engine==='V18.2'&&Number(q.intent)===3&&/為什麼|為啥|怎麼會|啥原因|什麼原因|何故|原因是|因為啥/.test(t))
+ const cause=Number(q.intent)===8||(['V18.2','V18.3'].includes(q.engine)&&Number(q.intent)===3&&/為什麼|為啥|怎麼會|啥原因|什麼原因|何故|原因是|因為啥/.test(t))
  const petCause=topic==='寵物'&&cause
  if(petCause){
   goal='了解寵物行為';now='行為原因尚待確認'
@@ -140,6 +140,7 @@ function name(i){return i>=40?['猛虎','赤狐','赤馬','赤腹松鼠','揚子
 // The main scene sets the reading; change/amplifier cards preserve the
 // transition rather than silently replacing the first main card.
 function interpret(s,q){
+ const modern=q.engine==='V18.3',binary=Number(q.intent)===9,noWindow=!q.days
  const c=context(q), m=s.ms.at(-1), major=MAJORS[m], cards=s.cards.map(i=>MINORS[i])
  const original=MAJORS[s.ms[0]],amplified=s.ms.length>1
  const changing=/分手|離職|放下|疏遠/.test(c.topic)||c.refusal
@@ -153,7 +154,16 @@ function interpret(s,q){
  const negative=cards.filter(x=>values(x)<0)
  const strong=cards.filter(x=>values(x)>0)
  const neutral=cards.filter(x=>values(x)===0)
- const risk=clip(Math.round(2.5-score*.65+negative.length*.35+(c.resource?.4:0)+(c.delayed?.2:0)+(c.refusal?.3:0)),1,5)
+ let risk=clip(Math.round(2.5-score*.65+negative.length*.35+(c.resource?.4:0)+(c.delayed?.2:0)+(c.refusal?.3:0)),1,5)
+ const verifyOnly=c.kind==='spiritual'||/靈體|好兄弟|鬼魂|鬧鬼|附身|卡陰|中邪|冤親債主|鬼|靈異|下咒|詛咒|害我|跟蹤我|監視我|偷竊|偷錢|外遇|出軌|懷孕|病因|疾病|癌症|投資|股價|報酬|賭博/.test(q.text||'')||['投資','偏財','買房','借貸'].includes(c.topic)
+ // Decision tendency is based on agreement across cards, not luck grade.
+ // Uncertainty cards and disagreement can withhold a yes/no tendency.
+ const decisive=cards.filter(x=>values(x)!==0),confidenceGap=cards.some(x=>['uncertain','choice','conflict'].includes(x.bad)&&values(x)<=0)
+ const positiveVotes=decisive.filter(x=>values(x)>0).length,negativeVotes=decisive.filter(x=>values(x)<0).length
+ const signed=values(major)>0?1:values(major)<0?-1:0
+ const yesSignal=signed>0&&negativeVotes===0&&positiveVotes>0&&!confidenceGap
+ const noSignal=signed<0&&positiveVotes===0&&negativeVotes>0&&!confidenceGap
+ const verdict=binary?(verifyOnly?'無法判定':yesSignal?'偏向是':noSignal?'偏向否':'尚不明朗'):null
  const court=s.cards.find(i=>i>=40)
  let person=court===undefined?(c.role==='helper'?c.actor+'（非牌面指認）':'未指向特定人物；'+c.actor):CARD_ROLES[court%4]+'；可留意'+c.actor+'（不指認身份）'
  const lens=DOMAIN_LENSES[c.relation]
@@ -217,6 +227,43 @@ function interpret(s,q){
  }
  // Card-level readings retain individual meaning and contextualize the
  // material role: not all same-rank cards have the same interpretation.
+ // Translate symbolic meanings into the selected kind of experience, rather
+ // than repeating general relationship/work vocabulary in a spiritual topic.
+ function spiritualCue(card){
+  const spatial=['空間氣場','居家風水','異常感受','其他問題'].includes(c.topic)
+  const tags={
+   new:spatial?'留意近期是否更換物品或環境安排':'留意近期出現的新經驗',
+   skill:spatial?'善用熟悉的觀察方式，核對現象能否重現':'用熟悉的方法整理自己的經驗',
+   clarity:spatial?'把實際看見或聽見的事與直覺分開':'區分記得的細節與後來的解釋',
+   care:spatial?'照顧自己的安心感，不必勉強靠近不舒服的地方':'溫和照顧自己的感受與界線',
+   order:spatial?'檢查日常使用習慣與空間安排':'建立可持續的日常節奏',
+   mutual:spatial?'若需要，請可信任的人一起觀察同一環境':'尊重自己與他人的不同感受',
+   action:'試做一項無負擔、可還原的實際調整',
+   steady:spatial?'對照平常與特殊時段有何差別':'觀察反覆出現的感受和習慣',
+   change:spatial?'核對近期環境前後有何變化':'回想近期生活經驗的轉變',
+   choice:'保留幾種解釋，不急著選定其中之一',
+   hope:'把注意力放在可改善及可掌握的部分',
+   success:spatial?'象徵整體與安定，先維持正常生活':'整理已有的體會，不必追求特殊結果',
+   resource:spatial?'核對實際空間、光線及聲音':'以可負擔的時間、資源支持自己',
+   uncertain:spatial?'感受可能有多種解釋，先記錄具體現象':'資訊不足，暫緩給經驗定性',
+   overload:'減少因反覆猜測造成的負擔',
+   boundary:'保留舒服的空間和個人界線',
+   control:'先看自己能控制的安排',
+   conflict:'分開看互相矛盾的線索',
+   isolation:'比較獨處與有人陪伴時的感受',
+   delay:'不催促自己立即找出答案',
+   loss:'核對是否因近期改變而產生陌生感',
+   anxiety:'如果感到不安，先讓自己安心再觀察',
+   scarcity:'不需要昂貴器具或儀式才能觀察'
+  }
+  // These cues follow the distinctive meaning of the cards, wherever the
+  // topic is selected; not a fixed spread-specific answer.
+  if(card.name==='聖杯六')return '留意熟悉的場景是否勾起過往記憶或聯想'
+  if(card.name==='權杖后')return '保有自己的判斷與主導權，不因不確定感而失去生活節奏'
+  if(card.name==='聖杯七')return '先比較各種可能解釋，別把尚未確認的感受當成事實'
+  const tag=values(card)<0?card.bad:card.good
+  return tags[tag]||'把主觀感受和可核對的事實分開'
+ }
  function implication(card){
   const positive=values(card)>0,neg=values(card)<0,tag=positive?card.good:neg?card.bad:card.good
   let link
@@ -224,7 +271,7 @@ function interpret(s,q){
    const table={care:'留意基本照顧需求與日常互動',resource:'觀察基本用品及活動空間',order:'注意每天的安排是否改變',isolation:'觀察牠獨處或有人陪伴時的差異',uncertain:'記錄叫聲出現的情境，不猜測原因',anxiety:'觀察是否有新刺激或環境變化',steady:'比較不同時段的日常行為',new:'留意近期是否出現新事物'}
    link=table[tag]||'從近期行為及環境變化找可核實線索'
   }else if(c.kind==='spiritual'){
-   link='把此意象作為觀察提示：'+familyTags[tag]+'；不代表外在靈體'
+   link=modern?spiritualCue(card):'把此意象作為觀察提示：'+familyTags[tag]+'；不代表外在靈體'
   }else if(c.kind==='job-help'){
    const table={care:'善意與引薦可以幫忙，但不等於必須包辦',resource:'實質推薦或資源協助有作用，仍需保留自己的界線',anxiety:'求職困境可能引發擔心；牌面無法判定是誰的心情',delay:'引薦和招募回覆需要時間',boundary:'協助不等於承擔他人的求職結果',isolation:'讓求職者保有獨立選擇，不必替他解決全部問題',success:'有利於形成實際機會，仍要看正式通知'}
    link=table[tag]
@@ -277,13 +324,31 @@ function interpret(s,q){
   }
   if(c.cause){con.unshift('可能線索 · '+lead+(extra?'、'+extra:''));}
  }
- if(c.petCause||c.kind==='spiritual') {
+ if(modern&&c.kind==='spiritual'){
+  // A single factual limitation in the headline, not repeated on each card.
+  const calm=major.value>0?'主景意象偏安定':major.value<0?'主景意象偏緊繃':'主景意象仍有變數'
+  const uncertainty=cards.some(x=>['uncertain','choice','anxiety'].includes(x.bad)&&values(x)<=0)
+  if(c.cause)head=calm+'；'+(uncertainty?'感受有多種解釋，先釐清線索':'先核對實際感受與環境變化')+'，原因仍未確定'
+  scene=major.core+'。'+spiritualCue(major)+'。'
+  now=calm+'；實際現象及來源尚待確認'
+  future=c.cause||noWindow?'觀察'+c.watch.replace(/^是否/,''):'留意'+c.watch.replace(/^是否/,'')
+  person=court===undefined?'無特定人物；可自行觀察':'象徵'+MINORS[court].core+'；未指向特定個人'
+  risk=uncertainty?3:2
+  pro.splice(0,pro.length,...[major,...strong,...(court===undefined?[]:[MINORS[court]])].map(x=>rwsName(x)+' · '+spiritualCue(x)))
+  con.splice(0,con.length,...(negative.length?negative.map(x=>rwsName(x)+' · '+spiritualCue(x)):['目前資訊不足，不能確認現象來源']))
+ }
+ if(binary){
+  head=verifyOnly?'無法判定有或沒有；牌面不能確認客觀事實':verdict==='尚不明朗'?'牌面訊號不一致，目前不宜下定論':verdict+'（牌面傾向，不是事實判定）'
+  future=verifyOnly?'需以可核實的現象或資訊判斷；不能以吉凶判定真假':verdict==='尚不明朗'?'主景和小牌未形成一致的訊號':'主景與小牌的正負訊號較一致；仍需看'+c.gate
+  risk=verifyOnly?5:verdict==='尚不明朗'?4:2
+ }
+ if((!modern||c.petCause)&& (c.petCause||c.kind==='spiritual')) {
   const label=c.petCause?'寵物行為':'主觀感受';pro.unshift('可核實線索 · '+c.gate);con.unshift('尚未確認 · '+label+'的實際原因')
  }
- const cells=[['當前處境',now],[c.cause?'觀察線索':'未來走勢',future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],['風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
+ const cells=[['當前處境',now],[binary?'判斷依據':c.cause||noWindow?'觀察線索':'未來走勢',noWindow&&!binary&&!c.cause&&c.kind!=='spiritual'?'留意'+c.watch.replace(/^是否/,''):future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],[binary||modern&&c.kind==='spiritual'?'判讀不確定性':'風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
  const timeframe=slow&&q.days<=14?'較適合觀察下一步消息，不宜預設會在期限內完成':fast?'可留意近期出現的消息或安排':'先觀察條件是否逐步到位'
- const window=q.days+' 天內｜'+c.watch+'；'+(c.cause||c.kind==='spiritual'?'這是觀察期間，不是原因判定或預言':timeframe)+'。'
- return {head,idx,risk,trend,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
+ const window=noWindow?'觀察線索｜'+c.watch+'。':q.days+' 天內｜'+c.watch+'；'+(c.cause||c.kind==='spiritual'?'這是觀察期間，不是原因判定或預言':timeframe)+'。'
+ return {head,idx,risk,trend,verdict,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
 }
 function facets(q,s,o){return {cells:o.cells,yes:o.yes,no:o.no}}
 function windowNote(q,s,o){return o.check}
