@@ -40,6 +40,27 @@ uncertain:'關鍵資訊仍不明朗',overload:'責任或投入可能超出負荷
 }
 const CARD_ROLES=['有決策或資源權限的人','能協調、照顧或提供支持的人','實際推進或執行的人','正在學習或傳遞初步消息的人']
 const stageRx=[/投(?:遞|了|完|過)?履歷|頭履歷|送出履歷|履歷已送|履歷投出|履歷送了|提交履歷|投了職缺|已推薦|已引薦/,/正在面試|面試中|面試完|面試結束|面試了|已面試|已經面試|面試過|通過初試|進入面試/,/已收到(?:正式)?錄取|收到(?:正式)?錄取通知|已獲錄取|拿到offer|收到offer|拿到錄取/i,/已接受錄取|接受了錄取|已答應入職|等報到|已接受offer/i]
+// Quick questions for the most asked combinations: [text, what to watch, what to do].
+const PRESETS={
+ '戀愛|0':[
+  ['什麼時候會遇到對的人？','是否有認識新朋友的場合與後續聯絡','固定參加一個能認識新朋友的活動，聊得來的主動約下一次'],
+  ['什麼時候適合告白？','對方是否主動回應、願意單獨見面','先約一次單獨相處，看對方的回應再決定要不要開口'],
+  ['對方什麼時候會主動約我？','對方是否開始主動傳訊或提出邀約','拋一個好回的話題一次，之後留空間讓對方接'],
+  ['這段感情什麼時候會穩定下來？','兩人是否談到彼此期待並安排固定相處','找輕鬆的時機說出自己的期待，也問對方的']
+ ],
+ '戀愛|1':[
+  ['我跟喜歡的人會在一起嗎？','雙方是否都持續投入時間','提出一個具體邀約，用對方實際的回應判斷'],
+  ['現在告白會成功嗎？','對方是否回應熱絡、願意再約','先確認相處是否自在，再清楚表達心意並接受任何答案'],
+  ['這段關係能走得長久嗎？','遇到分歧時兩人是否願意談','挑一件常卡住的事，兩人講好一個做法試一陣子'],
+  ['這次約會會順利嗎？','時間地點是否敲定、對方是否期待','先確認時間地點，準備一個備案，多聽對方說']
+ ],
+ '求職|0':[
+  ['什麼時候會收到面試通知？','投遞後是否有回覆或面試邀約','挑最匹配的職缺調整履歷後投出，並記錄投遞日期'],
+  ['什麼時候會拿到錄取通知？','招募方是否告知下一步與回覆日期','向招募窗口詢問預計回覆時間，同時繼續投其他職缺'],
+  ['投出去的履歷何時有回音？','已投職缺是否有已讀、回覆或追問','過了約定或合理的等待時間，禮貌追問一次'],
+  ['什麼時候適合換一批職缺投？','目前這批的回覆比例','回覆太少就先改履歷開頭或調整職務範圍，再投下一批']
+ ]
+}
 function context(q){
  const t=(q.text||'').trim().slice(0,1200)
  const d=clip(Number(q.cat)||0,0,DOMAIN_FALLBACK.length-1),sub=q.sub||'其他問題'
@@ -149,6 +170,8 @@ function context(q){
   gate='實際行為、基本照顧需求與環境變化'
   actor='照顧者';avoid='僅靠牌面判定寵物的身體狀況、情緒或靈異原因';when='現在即可開始記錄；持續異常時請專業評估'
  }
+ const preset=PRESETS[q.sub+'|'+Number(q.intent)]?.find(p=>p[0]===t)
+ if(preset)[,watch,action]=preset
  return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed,cause,petCause,situation}
 }
 function name(i){return i>=40?['猛虎','赤狐','赤馬','赤腹松鼠','揚子鱷','天鵝','鮭魚','小水獺','熊鷹','台灣藍鵲','遊隼','寬尾鳳蝶','台灣黑熊','梅花鹿','水牛','台灣野兔'][i-40]:['山櫻','蓮花','桂竹','稻穗'][Math.floor(i/10)]+(i%10+1)}
@@ -565,5 +588,5 @@ function interpret(s,q){
 }
 function facets(q,s,o){return {cells:o.cells,yes:o.yes,no:o.no}}
 function windowNote(q,s,o){return o.check}
-return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,rwsName,situationSchema,cleanSituation,situationText}
+return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,PRESETS,rwsName,situationSchema,cleanSituation,situationText}
 })()

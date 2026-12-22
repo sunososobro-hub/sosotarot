@@ -45,7 +45,7 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 #luck[data-level="3"],#luck[data-level="4"]{background:#dfeddf;color:#28563e}
 
 #tips{text-align:center;font-size:15px}#clues{border-top:1px solid #d7dfd3;padding-top:12px}summary{cursor:pointer}
-#days{gap:5px}#days button{font-size:14px}#range{display:block}#phase[hidden]{display:none}
+#shareAsk{width:auto;margin:0 6px 0 0;vertical-align:middle}#quick{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}#quick button{font-size:13px;padding:5px 10px}#days{gap:5px}#days button{font-size:14px}#range{display:block}#phase[hidden]{display:none}
 #form{margin:0 auto;padding:16px 20px}#form h2{font-size:20px}
 #form label{margin:9px 0 4px}#areas{grid-template-columns:repeat(9,1fr);gap:4px}#areas button{padding:6px 0}
 #form select,#form input{padding:6px 9px}#phase{font-size:14px;margin-top:10px;color:#577363}#ask{margin:10px 0 5px;padding:7px}
@@ -101,13 +101,15 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 <details id="phase"><summary>補充招募進度與目標（選填）</summary><div class="two"><div><label for="stage">目前已知的招募進度</label><select id="stage"><option>不清楚</option><option>員額待核准</option><option>面試中</option><option>已發錄取通知</option><option>已接受，等報到日</option></select></div>
 <div id="goalBox"><label for="goal">想等到哪一步？</label><select id="goal"></select></div></div></details>
 <label for="q">你的問題</label><input id="q" maxlength="160" autocomplete="off" placeholder="誰、哪件事、怎樣算有結果？">
+<div id="quick" aria-label="常見問法，點一下帶入"></div>
+<label class="statOpt"><input id="shareAsk" type="checkbox"> 匿名分享我打的這句問題，幫忙改進解讀<small>不勾就只留在這台裝置。請別寫姓名、電話等個資。</small></label>
 <section id="situationBlock" aria-label="補充情境">
 <div class="context-heading"><b>補充情境</b><small>選填</small></div>
 <div class="context-fields"><div><label for="ctxWho">當事人</label><select id="ctxWho"></select></div><div id="ctxStageField"><label for="ctxStage">目前狀態</label><select id="ctxStage"></select></div><div><label for="ctxFocus" id="focusLabel">關注重點</label><select id="ctxFocus"></select></div><div><label for="ctxLimit">主要限制</label><select id="ctxLimit"></select></div></div>
 <div id="spaceBlock" hidden><label>家中有的功能區（複選）</label><div id="spaceChoices"></div><small>僅從勾選區域提供檢視方向；未選則不指定位置。</small></div>
 </section>
 <div id="timeBlock" style="margin-top:12px"><label id="timeLabel">想看多久的趨勢？</label><label id="timeOptional" hidden><input type="checkbox" id="limitTime"> 指定觀察期間（選填）</label><div id="timeChoices"><div id="days"></div><small id="range"></small></div></div>
-<label class="statOpt"><input id="statsOptIn" type="checkbox" checked> 同意預設匿名使用統計（可取消）<small>記錄隨機瀏覽器碼、分類、牌組、版本；原始問題、解讀文字與補充結果不會自動上傳。</small></label><button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small><div class="row fileActions"><button id="importReading" type="button">匯入卦檔 · 重新解讀</button><small>V18.5</small></div></section>
+<label class="statOpt"><input id="statsOptIn" type="checkbox" checked> 同意預設匿名使用統計（可取消）<small>記錄隨機瀏覽器碼、分類、牌組、版本，以及您點選的常見問法；自己打的問題要另外勾選才上傳，解讀文字與補充結果不會自動上傳。</small></label><button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small><div class="row fileActions"><button id="importReading" type="button">匯入卦檔 · 重新解讀</button><small>V18.5</small></div></section>
 <dialog id="unfold" aria-label="山水成畫"><canvas id="scrollArt" width="960" height="640"></canvas><div class="row"><span id="brushStage"></span><button id="fastForward">直接看結果</button></div></dialog>
 <section id="out" hidden><div id="top" role="region" aria-labelledby="headline"><small id="path"></small><div id="query"></div><h2 id="headline"></h2><div id="forecast"></div><div id="knownSituation" hidden></div><div id="replayInfo" hidden></div></div>
 <div class="spread"><figure id="frame"><button id="resetZoom" hidden>回到全景</button><canvas id="painting" width="1536" height="1024"></canvas></figure>
@@ -668,10 +670,17 @@ const opt=a=>a.map(x=>'<option>'+x+'</option>').join('')
 const goals=['新人報到','員額核准','人選敲定','接受錄取']
 const goalChecks=['雙方有確認報到日嗎？','員額送簽了嗎？還差誰核准？','最後一輪面試結束了嗎？何時決定人選？','候選人預計哪天答覆錄取通知？']
 const goalWhen=['部門新人什麼時候到職？','部門員額何時能核准？','什麼時候能敲定人選？','候選人何時會接受錄取？']
-let previousSuggestion=''
+let previousSuggestion='',pickedQuick=''
 function question(sub,i,g=0){
  const k=goals[g]
  return sub==='招募補人'?(!g?askText[i]:[goalWhen[g],k+'能順利嗎？',k+'的進度如何？',k+'卡在哪裡？','我能怎麼推動「'+k+'」？',k+'的關鍵人物是誰？',k+'還缺什麼條件？','等到'+k+'或先安排替代人力，怎麼選？',k+'目前狀況可能有哪些原因？',k+'是否有望完成？'][i]):'關於'+sub+'，'+templates[i]
+}
+function quickQuestions(sub,i,example){
+ const list=V18.PRESETS[sub+'|'+i]
+ if($('q').value===pickedQuick)$('q').value=''
+ pickedQuick=''
+ $('quick').replaceChildren()
+ ;(list?list.map(p=>p[0]):[example]).forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('q').value=pickedQuick=t;$('q').setCustomValidity('')};$('quick').appendChild(b)})
 }
 function suggested(){
  const hiring=$('sub').value==='招募補人',i=$('intent').selectedIndex
@@ -681,6 +690,7 @@ function suggested(){
  if($('q').value===previousSuggestion)$('q').value=''
  $('q').placeholder=v
  previousSuggestion=v
+ quickQuestions($('sub').value,i,v)
  updateTime();$('q').setCustomValidity('')
 }
 function resetGoals(){
@@ -1125,6 +1135,27 @@ uncertain:'關鍵資訊仍不明朗',overload:'責任或投入可能超出負荷
 }
 const CARD_ROLES=['有決策或資源權限的人','能協調、照顧或提供支持的人','實際推進或執行的人','正在學習或傳遞初步消息的人']
 const stageRx=[/投(?:遞|了|完|過)?履歷|頭履歷|送出履歷|履歷已送|履歷投出|履歷送了|提交履歷|投了職缺|已推薦|已引薦/,/正在面試|面試中|面試完|面試結束|面試了|已面試|已經面試|面試過|通過初試|進入面試/,/已收到(?:正式)?錄取|收到(?:正式)?錄取通知|已獲錄取|拿到offer|收到offer|拿到錄取/i,/已接受錄取|接受了錄取|已答應入職|等報到|已接受offer/i]
+// Quick questions for the most asked combinations: [text, what to watch, what to do].
+const PRESETS={
+ '戀愛|0':[
+  ['什麼時候會遇到對的人？','是否有認識新朋友的場合與後續聯絡','固定參加一個能認識新朋友的活動，聊得來的主動約下一次'],
+  ['什麼時候適合告白？','對方是否主動回應、願意單獨見面','先約一次單獨相處，看對方的回應再決定要不要開口'],
+  ['對方什麼時候會主動約我？','對方是否開始主動傳訊或提出邀約','拋一個好回的話題一次，之後留空間讓對方接'],
+  ['這段感情什麼時候會穩定下來？','兩人是否談到彼此期待並安排固定相處','找輕鬆的時機說出自己的期待，也問對方的']
+ ],
+ '戀愛|1':[
+  ['我跟喜歡的人會在一起嗎？','雙方是否都持續投入時間','提出一個具體邀約，用對方實際的回應判斷'],
+  ['現在告白會成功嗎？','對方是否回應熱絡、願意再約','先確認相處是否自在，再清楚表達心意並接受任何答案'],
+  ['這段關係能走得長久嗎？','遇到分歧時兩人是否願意談','挑一件常卡住的事，兩人講好一個做法試一陣子'],
+  ['這次約會會順利嗎？','時間地點是否敲定、對方是否期待','先確認時間地點，準備一個備案，多聽對方說']
+ ],
+ '求職|0':[
+  ['什麼時候會收到面試通知？','投遞後是否有回覆或面試邀約','挑最匹配的職缺調整履歷後投出，並記錄投遞日期'],
+  ['什麼時候會拿到錄取通知？','招募方是否告知下一步與回覆日期','向招募窗口詢問預計回覆時間，同時繼續投其他職缺'],
+  ['投出去的履歷何時有回音？','已投職缺是否有已讀、回覆或追問','過了約定或合理的等待時間，禮貌追問一次'],
+  ['什麼時候適合換一批職缺投？','目前這批的回覆比例','回覆太少就先改履歷開頭或調整職務範圍，再投下一批']
+ ]
+}
 function context(q){
  const t=(q.text||'').trim().slice(0,1200)
  const d=clip(Number(q.cat)||0,0,DOMAIN_FALLBACK.length-1),sub=q.sub||'其他問題'
@@ -1234,6 +1265,8 @@ function context(q){
   gate='實際行為、基本照顧需求與環境變化'
   actor='照顧者';avoid='僅靠牌面判定寵物的身體狀況、情緒或靈異原因';when='現在即可開始記錄；持續異常時請專業評估'
  }
+ const preset=PRESETS[q.sub+'|'+Number(q.intent)]?.find(p=>p[0]===t)
+ if(preset)[,watch,action]=preset
  return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed,cause,petCause,situation}
 }
 function name(i){return i>=40?['猛虎','赤狐','赤馬','赤腹松鼠','揚子鱷','天鵝','鮭魚','小水獺','熊鷹','台灣藍鵲','遊隼','寬尾鳳蝶','台灣黑熊','梅花鹿','水牛','台灣野兔'][i-40]:['山櫻','蓮花','桂竹','稻穗'][Math.floor(i/10)]+(i%10+1)}
@@ -1650,7 +1683,7 @@ function interpret(s,q){
 }
 function facets(q,s,o){return {cells:o.cells,yes:o.yes,no:o.no}}
 function windowNote(q,s,o){return o.check}
-return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,rwsName,situationSchema,cleanSituation,situationText}
+return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,PRESETS,rwsName,situationSchema,cleanSituation,situationText}
 })()
 // V18 ENGINE END
 function interpret(s,q){return q.engine==='V17'?interpret17(s,q):V18.interpret(s,q)}
@@ -1757,7 +1790,8 @@ function openDraw(){
  if(medicalQuery.test(text)){$('q').setCustomValidity('不提供健康或醫療占卜，請改問其他生活議題。');$('q').reportValidity();return}
  let hire=cat===1&&sub==='招募補人'
  const duration=selectedDays($('intent').selectedIndex,$('limitTime').checked,days)
- last={engine:CURRENT_ENGINE,goal:$('phase').hidden?0:+$('goal').value||0,days:duration,date:period(duration),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||question(sub,$('intent').selectedIndex,+$('goal').value||0),situation:getSituation(),hire,phase:$('phase').hidden?0:$('stage').selectedIndex}
+ last={engine:CURRENT_ENGINE,goal:$('phase').hidden?0:+$('goal').value||0,days:duration,date:period(duration),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||question(sub,$('intent').selectedIndex,+$('goal').value||0),situation:getSituation(),hire,phase:$('phase').hidden?0:$('stage').selectedIndex,quick:!!pickedQuick&&text===pickedQuick,shareAsk:$('shareAsk').checked}
+ $('shareAsk').checked=false
  state=randomDeal(false)
  const animate=typeof requestAnimationFrame==='function'&&typeof $('unfold').showModal==='function'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  const base=animate?sketchCanvas():null
@@ -1835,7 +1869,7 @@ function readingSnapshot(q,s,o){
 function readingBody(o,raw=false,detail=false){
  const q=o.q,s=o.s
  const id=o.id,match=/^v181_([a-f0-9]{16})_/.exec(id)
- return {id,visitor_id:match?match[1]:undefined,category:cats[q.cat],subcategory:q.sub||'',question_type:intents[q.intent],question:raw?q.text:'',consent:raw||detail,question_consent:raw,observe_days:q.days,major:themes[s.ms.at(-1)],minors:s.cards.map(short),reading:detail?(o.reading||o.summary):'（僅統計，未分享文字）',engine_version:q.engine||'V17',major_sequence:[...s.ms]}
+ return {id,visitor_id:match?match[1]:undefined,category:cats[q.cat],subcategory:q.sub||'',question_type:intents[q.intent],question:raw||q.shareAsk||q.quick?q.text:'',consent:!!(raw||q.shareAsk||q.quick||detail),question_consent:!!(raw||q.shareAsk),observe_days:q.days,major:themes[s.ms.at(-1)],minors:s.cards.map(short),reading:detail?(o.reading||o.summary):'（僅統計，未分享文字）',engine_version:q.engine||'V17',major_sequence:[...s.ms]}
 }
 function ratingBody(o,vote,actual=''){
  if(vote==null)return null
@@ -1971,7 +2005,7 @@ function statusText(){
  $('sendFeedback').disabled=busy||o.imported||!($('shareRaw').checked||$('shareReading').checked||$('shareActual').checked)
  $('retryStats').hidden=!allow||!o.syncError;$('retryStats').disabled=busy
  $('until').textContent=(o.end==null?'不限定回饋日期':twDay()>o.end?'觀察期已結束':'觀察至 '+labelDay(o.end))+' · '+(pending(o)?'等結果明朗再評也可以。':'可以隨時修改。')
- $('saved').textContent=o.imported?'重新解讀僅存本機，不計入新抽牌。':!durable?'瀏覽器未開放儲存，重整後會遺失。':allow?(busy?'統計傳送中…':o.statsSent?(o.vote==null?'匿名統計已送達；原文仍只存本機。':o.syncedVote===o.vote?'評價已記錄。':'評價已保存在本機，尚未確認送達。'):'本機已保留；匿名統計尚未確認送達。'):'這卦不會自動上傳；可自願分享選取內容。'
+ $('saved').textContent=o.imported?'重新解讀僅存本機，不計入新抽牌。':!durable?'瀏覽器未開放儲存，重整後會遺失。':allow?(busy?'統計傳送中…':o.statsSent?(o.vote==null?(o.q.shareAsk||o.q.quick?'匿名統計與這句問題已送達。':'匿名統計已送達；原文仍只存本機。'):o.syncedVote===o.vote?'評價已記錄。':'評價已保存在本機，尚未確認送達。'):'本機已保留；匿名統計尚未確認送達。'):'這卦不會自動上傳；可自願分享選取內容。'
 }
 function renderReplay(o){
  $('replayInfo').hidden=!o.imported;$('replayInfo').textContent=o.imported?'原解讀 '+o.previousEngine+' → '+CURRENT_ENGINE+(o.previousSummary?'　｜　原結論：'+o.previousSummary:''):''
