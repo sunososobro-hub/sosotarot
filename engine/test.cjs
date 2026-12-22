@@ -74,9 +74,10 @@ let count=0,cardSeen=new Set(),headings=new Set()
 const variants=[{cards:[10,28,35]},{cards:[52,18,39]},{cards:[4,24,29]},{cards:[0,7,30]}]
 for(const {cat,sub} of allTopics)for(let intent=0;intent<10;intent++)for(const days of ([0,2].includes(intent)?[7,14,30,60,90]:[1,4].includes(intent)?[0,7,14,30,60,90]:[0]))for(let major=0;major<22;major++){
  const v=variants[(major+intent)%variants.length],ms=major===10||major===20?[major,17]:[major],s={ms,cards:v.cards}
- const question=q(cat,sub,'關於'+sub+'，想知道'+intents[intent],intent,days,{engine:'V18.3',hire:sub==='招募補人',phase:0,goal:0})
+ const question=q(cat,sub,'關於'+sub+'，想知道'+intents[intent],intent,days,{engine:'V18.4',hire:sub==='招募補人',phase:0,goal:0})
  const o=read(s,question),panel=E.facets(question,s,o)
  const text=[o.head,o.scene,o.check,...s.cards.map(o.detail),...panel.cells.flat(),panel.yes,panel.no].join(' ')
+ assert(o.synthesis&&s.cards.every(i=>o.synthesis.includes(E.rwsName(E.MINORS[i]))))
  assert(o.head.length>3&&panel.cells.length===8&&o.idx>=0&&o.idx<=4&&o.risk>=1&&o.risk<=5)
  assert(!/undefined|NaN|\[object Object\]/.test(text),question.text+' '+text)
  assert(o.check.startsWith(days?days+' 天內｜':'觀察線索｜'))
@@ -130,3 +131,40 @@ assert.equal(read({ms:[19],cards:[3,5,39]},{...yesno,text:'是不是有鬼？'})
 assert.equal(read({ms:[19],cards:[3,5,39]},{...yesno,cat:2,sub:'投資'}).verdict,'無法判定')
 assert.match(read({ms:[21],cards:[16,41,15]},{...spirit,intent:8}).head,/主景意象偏安定.*原因仍未確定/)
 console.log('V18.3: yes/no/disagreement/unknown, spiritual cues, no duration and context guard PASS')
+
+// Test common schemas, contextual contribution, synthetic fixtures only.
+const newHand={ms:[21],cards:[16,41,15]}
+const newQ=(cat,sub,intent,situation={},text='想了解目前情況')=>q(cat,sub,text,intent,0,{engine:'V18.4',situation})
+for(const {cat,sub} of allTopics){
+ const schema=E.situationSchema(cat,sub)
+ const raw={who:'我與對方',stage:'正在進行',limit:'時間有限',focus:schema.focus[0],spaces:schema.spaces.slice(0,1)}
+ const r=read(newHand,newQ(cat,sub,4,raw))
+ assert(r.synthesis.includes(E.rwsName(E.MAJORS[21]))&&r.synthesis.includes('聖杯七')&&r.synthesis.includes('權杖皇后')&&r.synthesis.includes('聖杯六'))
+ assert(!/undefined|NaN/.test(JSON.stringify(r.cells)+r.synthesis))
+ assert(r.context.situation.focus===schema.focus[0])
+ assert(r.yes.includes('時間')||r.yes.includes('時段'),sub+' '+r.yes)
+}
+const space=newQ(9,'居家風水',4,{who:'自己',focus:'採光通風',spaces:['休息區','收納區']},'套房要調整哪裡？')
+const sr84=read(newHand,space)
+assert(sr84.spatialSelection.length===2&&sr84.spatialSelection.every(x=>space.situation.spaces.includes(x)))
+assert(!/陽台|客廳|玄關|出入口|工作區/.test(sr84.head+sr84.yes+sr84.synthesis))
+const missing=read(newHand,{...space,situation:{}})
+assert.equal(missing.spatialSelection.length,0);assert.match(missing.head,/未指定/)
+const forged=read(newHand,{...space,situation:{spaces:['陽台','<script>'],focus:'<img>'}})
+assert.equal(forged.spatialSelection.length,0);assert(!/<script>|<img>/.test(forged.synthesis+forged.head))
+const dream=newQ(9,'夢境意象',8,{focus:'失落或想念'},'夢見以前的家')
+const dr=read(newHand,dream);assert.match(dr.synthesis,/記憶|醒來後的感受/)
+const work=newQ(1,'工作',4,{stage:'已行動，等待回覆',focus:'進度與交付',limit:'資訊不足'},'工作下一步？')
+const wr=read(newHand,work);assert.match(wr.head,/等具體回覆/);assert.match(wr.yes,/核對一項/)
+const another=read({ms:[9],cards:[0,28,35]},work);assert.notEqual(wr.synthesis,another.synthesis)
+const fb=read({ms:[19],cards:[3,5,39]},newQ(9,'空間氣場',9,{spaces:['休息區']},'是否有靈體？'));assert.equal(fb.verdict,'無法判定')
+const old=read(newHand,{...space,engine:'V18.3'});assert.equal(old.synthesis,'');assert.equal(old.spatialSelection.length,0)
+console.log('V18.4: all 90 topic schemas, functional-zone filtering, stage/focus/limit, full hand interaction, older engine and factual guard PASS')
+const workAlt=read(newHand,{...work,situation:{stage:'尚未採取行動',focus:'工作條件',limit:'預算有限'}})
+assert.notEqual(wr.yes,workAlt.yes);assert.notEqual(wr.synthesis,workAlt.synthesis)
+const allZones=E.situationSchema(9,'居家風水').spaces
+const spaceAll={...space,situation:{spaces:allZones}}
+const firstRank=read({ms:[21],cards:[0,1,2]},spaceAll).spatialSelection
+const waterRank=read({ms:[21],cards:[10,11,12]},spaceAll).spatialSelection
+assert.notDeepEqual(firstRank,waterRank);assert(firstRank.every(x=>allZones.includes(x))&&waterRank.every(x=>allZones.includes(x)))
+console.log('PASS same hand/different inputs and different suit distributions change ranked zones')

@@ -1,5 +1,5 @@
 // Default minimal statistics; free-text material requires separate consent.
-const CURRENT_ENGINE='V18.3',FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
+const CURRENT_ENGINE='V18.4',FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
 const OPT_OUT_KEY='sosotarot.stats.optout',VISITOR_KEY='sosotarot.stats.browser'
 let statsEnabled=true
 const syncQueues=new Map()
@@ -31,7 +31,7 @@ function newRecordId(allowed){
 }
 function readingSnapshot(q,s,o){
  const f=facets(q,s,o)
- return [o.head,s.ms.map(i=>themes[i]).join(' → '),o.scene||meanings[s.ms.at(-1)],...s.cards.map(i=>naturalName(i)+'：'+o.detail(i)),windowNote(q,s,o),...f.cells.map(([k,v])=>k+'：'+v),'宜：'+f.yes,'忌：'+f.no].join('\n')
+ return [o.head,...(o.synthesis?[o.synthesis]:[]),s.ms.map(i=>themes[i]).join(' → '),o.scene||meanings[s.ms.at(-1)],...s.cards.map(i=>naturalName(i)+'：'+o.detail(i)),windowNote(q,s,o),...f.cells.map(([k,v])=>k+'：'+v),'宜：'+f.yes,'忌：'+f.no].join('\n')
 }
 function readingBody(o,raw=false,detail=false){
  const q=o.q,s=o.s
