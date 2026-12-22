@@ -1,5 +1,6 @@
 <!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>一卦一景 sosotarot</title>
+<meta name="sosotarot-engine" content="V18">
 <style>
 *{box-sizing:border-box}body{margin:0;color:#24473d;background:#f6f3eb;font:16px/1.6 system-ui,"Microsoft JhengHei",sans-serif}
 main{width:min(95%,880px);margin:0 auto 40px}header,.row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{padding:16px 3px}h1,h2,h3{font-family:serif;letter-spacing:.07em;margin:0}h1{font-size:23px}h1:before{content:'景';background:#993f2c;color:#fff6de;margin-right:11px;font-size:16px;padding:5px 7px;border-radius:4px}small,.muted{font-size:13px;color:#63776c}button,input,select{font:inherit;color:inherit;border-radius:10px;border:1px solid #cbd7cc;background:#fffefa;padding:9px 13px}button{cursor:pointer}button:hover{border-color:#48735c;background:#edf4e9}.solid,button[aria-pressed=true]{background:#30624f;color:white;border-color:#30624f}.solid:hover{background:#204b3d}button:disabled{opacity:.5}input,select{width:100%;min-width:0}button:focus-visible,input:focus,select:focus{outline:2px solid #bd8e42}
@@ -87,6 +88,7 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 #unfold button{font:14px system-ui;padding:5px 12px}
 @media(min-width:1020px){#insight{max-width:none}#insight .d-grid{grid-template-columns:repeat(4,1fr)}}
 @media(max-width:600px){#insight .d-cell,#insight .d-yiji div{padding:8px}#insight .d-val{font-size:14px}#insight .d-yiji b{display:block}}
+#feedback input[type=checkbox]{width:auto;margin-right:5px}#feedback #sendFeedback{font-size:14px}#uploadStatus{display:block;margin-top:4px}
 </style><main><header><h1>一卦一景</h1><span id="headpath">選問題　›　看畫　›　解景</span><button id="journal">我的卦紀錄</button></header>
 <section id="qa" hidden><div class="row"><h2>解讀試閱</h2><button id="exitQA">返回</button></div><p>同一組牌比較不同問題，試閱不會存入卦紀錄。</p><div class="row"><select aria-label="領域" id="qc"></select><select id="qi" aria-label="問法"></select><select id="qd" aria-label="期間"></select><select id="qm" aria-label="主景"></select><button id="reroll">換三張小牌</button></div><p id="sample"></p><div id="examples"></div></section><section id="history"  hidden><div class="row"><h2>我的卦紀錄</h2><button id="return">返回</button></div><div id="stats"></div><small>自評分布不代表預測準確率。到期但未評的卦會排在最前面。紀錄只保存在這個瀏覽器，請用同一個檔案開啟。</small><div id="past"></div><button id="export">匯出回饋 JSON</button><br><small>匯出領域、問法類型、觀察天數、經過天數、牌組與評價，不含原問題或補充文字。由你決定是否分享。</small></section>
 <section id="form"><div class="row"><h2>想問哪件事？</h2><button id="resume" hidden>回到上一卦</button></div>
@@ -102,7 +104,7 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 <div class="spread"><figure id="frame"><button id="resetZoom" hidden>回到全景</button><canvas id="painting" width="1536" height="1024"></canvas></figure>
 <div id="dash"><div class="sceneTitle"><div class="d-name" id="name"></div><div id="luck"></div><div id="toolbar" class="row"><button id="save">存畫</button></div></div>
 <div id="details"></div><div id="tips"></div></div></div><section id="insight" aria-label="情境分析"></section><div class="foot">
-<div id="legend">僅供自我整理。請以實際通知與可核實資訊為準。</div><section id="feedback"><h3>回頭看，這一卦準嗎？</h3><small id="until"></small><div id="votes"></div><details id="comment"><summary>補充實際結果（選填）</summary><textarea id="note" rows="3" maxlength="400" aria-label="實際結果" placeholder="例如：新人確定會來，但比預期晚兩週。"></textarea></details><label style="display:block;margin-top:9px;font-size:14px"><input type="checkbox" id="consent"> 同意匿名上傳這次的牌組與回饋，幫助改善解牌（不含姓名）</label><small role="status" id="saved"></small></section><button id="again">再問一句</button></div></section></main><script>
+<div id="legend">僅供自我整理。請以實際通知與可核實資訊為準。</div><section id="feedback"><h3>回頭看，這一卦準嗎？</h3><small id="until"></small><div id="votes"></div><details id="comment"><summary>補充實際結果（選填）</summary><textarea id="note" rows="3" maxlength="400" aria-label="實際結果" placeholder="例如：新人確定會來，但比預期晚兩週。"></textarea></details><label style="display:block;margin-top:9px;font-size:14px"><input type="checkbox" id="consent"> 同意匿名上傳分類、牌組、解讀及回饋</label><label style="display:block;font-size:14px"><input type="checkbox" id="shareRaw"> 另同意上傳原始問題（選填；請勿填姓名或個資）</label><button id="sendFeedback" type="button">送出匿名回饋</button><small id="uploadStatus" role="status"></small><small role="status" id="saved"></small></section><button id="again">再問一句</button></div></section></main><script>
 (()=>{
 const $=id=>document.getElementById(id),W=1536,H=1024,cv=$('painting'),ctx=cv.getContext('2d'),images={},PI=Math.PI
 const themes='晨霧初開 雲隙透光 靜湖映月 春回大地 赤峰臨水 群山環抱 雙溪交會 飛瀑奔流 暗火藏峰 雪峰獨立 風雲流轉 清光分水 霧鎖重山 冰消雪霽 煙暖平湖 暮色深潭 雷動千山 疏星入夜 滿月湧潮 朝陽普照 雲開天光 山水同輝'.split(' ')
@@ -706,7 +708,7 @@ const signals={}
 '能否持續練習一項能力|是否更清楚自己的需求|時間是否花在重視的事上|是否敢嘗試以前會迴避的事|能否辨認情緒起伏的原因|選項是否逐漸縮小|是否能把心力放回日常|是否完成第一個小目標',
 '搬遷日期與人力是否到位|環境是否適合日常作息|總支出是否在預算內|交通和住宿能否確定|證件和行程是否備妥|文件審查有沒有進度|租約與入住日是否明確|照顧時間和空間是否足夠'
 ].forEach((line,d)=>line.split('|').forEach((v,i)=>signals[QTREE[cats[d]][i]]=v))
-function windowNote(q,s,o){
+function windowNote17(q,s,o){
  if(!q.hire)return q.days+' 天內｜'+o.check
  const g=q.goal||0,p=q.phase,n=q.days
  const next=['職缺有沒有開始面試','員額能否核准','人選能否敲定','候選人是否接受錄取','報到日是否確定'][p]
@@ -733,7 +735,7 @@ const steps=[
  ['面試中','面試結束後確認錄取決定','這輪面試預計何時定案？'],
  ['已發錄取通知','先等候選人回覆意願','候選人何時回覆？有討論報到日了嗎？'],
  ['人選已接受','等雙方確認第一個工作日','雙方確認報到日了嗎？可以先排交接嗎？']]
-function interpret(s,q){
+function interpret17(s,q){
  const m=s.ms.at(-1),a=s.cards,court=a.find(i=>i>=40),nums=a.filter(i=>i<40)
  const hire=q.hire,d=q.cat,fast=pace[m],timed=q.intent===0||/何時|什麼時候|哪天|幾天|哪個月|多久|啥時/.test(q.text)
  let {v,risk}=read(s,d===8?6:d)
@@ -780,7 +782,7 @@ const actions={
 求職:['針對職缺調整履歷','只等一間公司的回音','收到面試邀請時'],
 升遷:['整理具體工作成果','把新增工作當成升遷承諾','考核或職務調整前'],
 轉職:['比較新職務的實際內容','只憑口頭承諾離職','收到書面條件後']}
-function facets(q,s,o){
+function facets17(q,s,o){
  const m=s.ms.at(-1),p=q.phase,h=q.hire,fast=pace[m],pro=[],con=[]
  const plus=['新機會','選擇空間','合作成形','基礎穩定','有調整空間','有人協助','已有累積','持續投入','需求明確','接近收尾']
  const minus=['仍在起步','難以取捨','分工未明','容易停滯','變動較多','依賴配合','阻力尚在','耗費心力','容易忽略其他需求','收尾壓力']
@@ -812,6 +814,442 @@ function facets(q,s,o){
  const cells=[['當前處境',now],['未來走勢',future],['有利因素',pro.slice(0,2).join('、')||'暫無明顯助力','good'],['不利因素',con.slice(0,2).join('、')||(fast<0?'等待時間可能拉長':'暫無明顯阻力'),'bad'],['風險程度',risk],['關鍵人物',o.person],['行動方向',h?['先穩住現有人力','保留調度彈性','預作交接準備','等待明確答覆','著手規劃到職安排'][p]:o.idx<2?'縮小範圍，保留退路':o.idx>2?'主動推進，分段確認':'先釐清'+guidance[q.cat][0]],['行動時機',when]]
  return {cells,yes,no}
 }
+// V18 ENGINE START
+// Original sosotarot interpretations. Upright cards; support and shadow are
+// contextual sides of the same card, not reversed cards.
+// [name, core, strength, challenge, support tag, shadow tag, baseline, pace]
+const MAJOR_ROWS=[
+['愚者','未知中的新旅程','願意嘗試新的可能','經驗不足或準備不全','new','uncertain',0,1],
+['魔術師','把意圖轉為行動','工具與能力可以運用','承諾可能超過實際能力','skill','overload',1,1],
+['女祭司','觀察與未明資訊','保留判斷、察覺細節','資訊不足或沉默','clarity','uncertain',0,-1],
+['皇后','滋養與成長','照顧、資源與創造力','過度照顧而忽略界線','care','boundary',2,0],
+['皇帝','秩序與決定權','結構、責任與穩定','權力集中或規則僵化','order','control',1,0],
+['教皇','制度、傳承與指導','經驗、流程或正式支持','限制於既有制度','skill','control',1,0],
+['戀人','價值與選擇','雙方有機會達成共識','意願不一致或難以選擇','mutual','choice',1,0],
+['戰車','意志與前進','明確目標帶來推力','過度用力或步調分歧','action','conflict',1,1],
+['力量','耐心與內在韌性','以柔克剛、穩住局勢','忍耐過久而耗損','steady','overload',1,-1],
+['隱者','獨立評估與沉澱','從外界雜音中釐清方向','外援有限、進展緩慢','clarity','isolation',-1,-1],
+['命運之輪','變動與轉折','新局面帶來機會','時機及條件難以掌控','change','uncertain',0,0],
+['正義','平衡、證據與責任','公平規則、可核對的事實','條件不符或責任不清','order','control',0,0],
+['倒吊人','暫停與換角度','重新評估原有做法','犧牲過多、進度停滯','change','delay',-1,-1],
+['死神','結束與更新','放下舊安排、重整方向','過渡期存在失落與中斷','change','loss',-1,-1],
+['節制','調和與漸進','協調差異、循序整合','需要時間磨合','mutual','delay',1,0],
+['惡魔','執著與限制','看清利益和依賴關係','失去自主、被慾望或條件牽制','clarity','boundary',-2,-1],
+['高塔','突變與結構重整','暴露問題、重新建立基礎','原有安排可能突然中斷','change','loss',-2,1],
+['星星','希望與復原','長期方向值得培養','期待還需要實際條件支持','hope','delay',2,-1],
+['月亮','不確定與想像','敏銳察覺尚待查證的細節','恐懼與誤判','clarity','uncertain',-1,-1],
+['太陽','明朗與活力','成果容易被看見、條件逐漸清楚','過度樂觀或忽略細節','success','overload',2,1],
+['審判','重新評估與醒悟','重新選擇、修正過去','未處理事項可能需要再面對','change','uncertain',0,0],
+['世界','完成與整合','收尾、成果與完整循環','完成後仍需安排下一階段','success','delay',2,0]
+]
+const MINOR_ROWS=[
+// 火・山櫻
+['權杖一','新的動力與起點','願意啟動新的嘗試','一時熱情未必能持續','new','overload',1,1],
+['權杖二','規劃與遠望','可以比較方向及範圍','猶豫或停留在構想','choice','delay',0,0],
+['權杖三','向外拓展與等待回應','已有投入，可以擴大機會','成果尚未回來、距離需要克服','new','delay',1,0],
+['權杖四','共同基礎與階段成果','穩定環境與共同支持','過早把階段成果視為完成','steady','uncertain',2,0],
+['權杖五','競爭與磨合','不同意見可刺激改善','各方角力、消耗時間','skill','conflict',-1,1],
+['權杖六','肯定與取得進展','努力有機會被認可','只追求表面肯定','success','boundary',1,1],
+['權杖七','捍衛立場與堅持','有機會守住重要條件','過度防衛或疲於應付','steady','conflict',0,0],
+['權杖八','迅速聯繫與推進','訊息或行動可加速','過快承諾或安排失序','action','overload',1,1],
+['權杖九','受挫後的防備與耐力','已有經驗、可以守住底線','疲倦及害怕再次失敗','steady','anxiety',-1,-1],
+['權杖十','責任與負荷','有人願意把事情做完','責任集中、超出負荷','order','overload',-1,-1],
+// 水・蓮花
+['聖杯一','善意與情感萌芽','真誠接觸、願意給予或接受關懷','好感或善意尚未成為承諾','care','uncertain',1,0],
+['聖杯二','互相認可與合作','雙方可以建立互惠共識','需要兩方意願共同成立','mutual','choice',2,0],
+['聖杯三','交流與群體支持','朋友或團體可以互相協助','群體意見、界線可能混雜','care','boundary',1,1],
+['聖杯四','不滿與重新考慮','有機會看見被忽略的選項','停在期待或拒絕現有機會','choice','delay',-1,-1],
+['聖杯五','失落與挫折','仍有可保留的資源與關係','注意力集中於已失去的事','hope','loss',-1,-1],
+['聖杯六','熟悉的關係與回憶','過往信任或人脈可以提供支持','依戀舊有模式或理想化過去','care','boundary',1,0],
+['聖杯七','想像與多種選項','有探索多種可能的空間','願望過多、難以落實取捨','choice','uncertain',-1,0],
+['聖杯八','離開不再適合的安排','願意放下、尋找更合適方向','轉換需要承受不確定與失落','change','loss',0,-1],
+['聖杯九','願望與滿足','有望找到讓自己滿意的條件','只重個人滿足或停留舒適圈','success','boundary',1,0],
+['聖杯十','關係和諧與共同歸屬','長期合作、共同支持','為維持和諧忽略真實分歧','mutual','conflict',2,0],
+// 風・桂竹
+['寶劍一','釐清與新想法','把問題說清楚、辨認事實','只有構想，或言語過於尖銳','clarity','conflict',1,1],
+['寶劍二','僵局與猶豫','暫緩可保留評估空間','資訊不全而難以作決定','choice','delay',-1,-1],
+['寶劍三','落差與傷心','能辨認真正受傷或挫折的來源','失望、誤解或關係裂痕','clarity','loss',-2,-1],
+['寶劍四','休息與暫停','暫時退一步整理資訊','長期擱置、缺乏進展','steady','delay',0,-1],
+['寶劍五','爭執與代價','辨認少輸或退出爭局的機會','為了勝負傷害合作','clarity','conflict',-2,0],
+['寶劍六','離開困局與過渡','有機會轉向較穩定的環境','過渡尚未完成','change','delay',1,-1],
+['寶劍七','策略與資訊不對稱','可以調整做法、保留自主','承諾或資訊可能有落差','choice','uncertain',-1,0],
+['寶劍八','限制與被困感','辨認仍可自主選擇的部分','被既有假設或條件困住','clarity','control',-2,-1],
+['寶劍九','焦慮、擔憂與反覆思索','可以把擔憂拆成能核實的問題','壓力、恐懼或預想最壞結果','clarity','anxiety',-2,-1],
+['寶劍十','結束與觸底','舊局面結束後可以重整','原本的安排可能無法繼續','change','loss',-2,-1],
+// 土・稻穗
+['錢幣一','實際資源與機會','有機會取得具體起點','資源仍需投入才能形成成果','resource','uncertain',1,0],
+['錢幣二','取捨與資源調度','可彈性安排時間或預算','同時承擔過多造成失衡','choice','overload',0,0],
+['錢幣三','專業分工與建設','合作、實務能力及分工','標準或責任不明會拖累成果','skill','control',1,0],
+['錢幣四','保護既有資源','保留安全緩衝與界線','過度保守或不願分配資源','resource','control',0,-1],
+['錢幣五','資源匱乏與困難','仍可辨認外部支援來源','實際生活或資源壓力','care','scarcity',-2,-1],
+['錢幣六','援助、交換與分配平衡','引薦、資源或實質支援可發揮作用','付出失衡或承擔超出自己的責任','resource','boundary',1,0],
+['錢幣七','投入、等待與檢視成果','已有累積，可以評估回報','成果需要時間或投入不成比例','steady','delay',0,-1],
+['錢幣八','持續練習與專業能力','專注提升實務能力','過度耗時或埋頭忽略方向','skill','overload',1,0],
+['錢幣九','獨立與累積成果','自主資源及已建立的能力','只依靠自己或忽略合作','resource','isolation',2,0],
+['錢幣十','長期資源與穩定基礎','可望建立持續可靠的安排','既有責任或長期條件需要維持','success','control',2,0],
+// 宮廷 4 suit × 王后騎童
+['權杖王','有主見的領導與推動','能拍板、帶動行動','可能強勢或急於掌控','action','control',0,1],
+['權杖后','自信而有決斷的關懷','能鼓勵別人並建立方向','關懷可能變成支配','care','control',0,0],
+['權杖騎士','衝勁與冒險','能迅速執行新的嘗試','易衝動或失去持續性','action','overload',0,1],
+['權杖侍從','熱情與探索','願意學習、嘗試新事物','經驗不足或熱度消退','new','uncertain',0,1],
+['聖杯王','成熟情感與調解','能在情緒和責任間保持穩定','可能過度依賴感受','mutual','boundary',0,0],
+['聖杯后','同理與細膩照顧','理解感受並提供支持','容易投入過深或缺乏界線','care','boundary',0,0],
+['聖杯騎士','情感邀請與追求','願意表達善意、建立連結','感覺先行而承諾未定','mutual','uncertain',0,1],
+['聖杯侍從','敏感、好奇與訊息','願意交流新感受','容易受外界回應影響','care','anxiety',0,0],
+['寶劍王','理性判斷與規則','能明確標準、分析決策','可能過於嚴苛或控制','order','control',0,0],
+['寶劍后','獨立判斷與清楚界線','能直言、釐清條件','溝通可能冷硬或尖銳','clarity','conflict',0,0],
+['寶劍騎士','快速思考與執行','能迅速查找資訊、推進問題','急於結論或言語衝突','action','conflict',0,1],
+['寶劍侍從','觀察、學習與訊息','好奇、能提出問題','訊息未成熟或容易誤讀','clarity','uncertain',0,1],
+['錢幣王','資源管理與務實決策','有能力提供資源、穩定安排','標準嚴格或過度守成','resource','control',0,-1],
+['錢幣后','務實照顧與資源經營','能提供長期實質支持','照顧責任可能過重','care','overload',0,0],
+['錢幣騎士','踏實執行與耐力','可持續執行已定安排','進展較慢、習慣固定流程','steady','delay',0,-1],
+['錢幣侍從','實務新手與學習','願意學技能、取得實際機會','經驗與資源尚待累積','skill','uncertain',0,0]
+]
+function cardRows(rows){return rows.map(([name,core,strength,challenge,good,bad,value,speed],id)=>Object.freeze({id,name,core,strength,challenge,good,bad,value,speed}))}
+const MAJORS=cardRows(MAJOR_ROWS),MINORS=cardRows(MINOR_ROWS)
+// Domain-specific observable goals and concrete actions; each topic can receive
+// any of the eight question intents and any combination of cards.
+const TOPIC_ROWS={
+// goal, action, checkpoint, prerequisite, avoid, responsible role
+戀愛:['關係穩定','約一次不被打擾的相處時間','兩人是否都願意投入時間','雙方對關係的期待','只靠單方面付出','雙方'],
+曖昧:['關係明朗','提出一次具體見面邀約','對方是否也主動安排見面','雙方有繼續認識的意願','把回訊速度當成承諾','互動雙方'],
+婚姻:['婚姻磨合','挑一件共同生活的難題談分工','能否談妥共同生活安排','彼此接受的生活界線','獨自承擔全部責任','伴侶雙方'],
+桃花:['新緣分','參加一次有共同興趣的活動','新認識的人是否持續互動','願意接觸新朋友的空間','把一次好感視為承諾','有持續互動的人'],
+復合:['重建關係','從一次低壓的對話開始','分開的原因是否真的改善','對方願意重新接觸','把一次回覆當成復合','前伴侶與自己'],
+分手:['關係收尾','釐清聯絡界線及共同物品的安排','雙方能否尊重約定','安全且可獨立的生活安排','用反覆試探延長拉扯','關係雙方'],
+單身:['新的交往機會','安排一次自己真正有興趣的社交活動','是否有雙向的持續聯絡','可投入的時間及個人期待','為了脫單降低界線','自己與有意互動的人'],
+暗戀:['心意明朗','用自然邀約確認是否有雙向互動','對方是否願意延續相處','對方的意願和界線','從片段訊息猜測心意','互動雙方'],
+遠距離:['遠距相處穩定','談妥下次相見與平時聯絡方式','下次見面是否具體敲定','雙方時間及交通安排','靠自己負擔所有見面成本','伴侶雙方'],
+第三者:['關係界線明朗','確認自己的底線並與伴侶談清楚承諾','可核實的言行是否一致','已確認的關係事實','根據占卜認定有人介入','關係當事人'],
+招募補人:['新人報到','按現有人力安排工作並保留交接彈性','是否有正式招募進展','員額、人選及到職安排','把未報到的人算進排班','用人主管與招募窗口'],
+工作:['工作進展','整理本週必交付事項並先完成最重要的一件','交付是否獲得明確回饋','工作優先順序及可用工時','同時接受超出負荷的任務','負責交付與驗收的人'],
+轉職:['新職務落實','比較手上職缺的工作內容與書面條件','是否收到正式面試或錄取通知','新職務內容、薪酬及交接期限','只憑口頭承諾離職','招募方與自己'],
+創業:['營運落地','先找一小批客戶驗證需求和付款意願','是否有真實訂單及回款','成本、客戶需求與現金緩衝','未驗證就大量投入','客戶與經營者'],
+職涯:['職涯方向清楚','列出兩種職務需要的能力並試做一項小任務','哪種方向有可驗證的能力累積','興趣、技能及生活成本','只靠職稱評估前景','自己與能提供職務資訊的人'],
+面試:['錄取進展','整理三個能證明相關能力的案例','是否收到下一輪或正式結果通知','履歷、職務條件與面試安排','把面試氣氛當成錄取','面試官與招募窗口'],
+升遷:['職務提升','整理實際成果及已承擔的職責','考核或職務調整是否有正式結果','考核標準及職缺條件','把額外工作視為升遷承諾','有考核與任用權的人'],
+副業:['副業收入落地','用小規模接案測試時間及報酬是否划算','是否收到實際付款與續單','正職規範、工時及成本','先花大錢再驗證需求','自己與客戶'],
+失業:['重新就業','檢查近期職缺及履歷，持續提出適合的申請','是否有面試或正式回覆','基本生活預算及可接受職務','只押一個工作機會','求職者與招募方'],
+求職:['找到工作','依職缺需求調整履歷並保留其他投遞管道','是否收到具體面試邀請','履歷與職務匹配及可報到時間','只等一間公司','求職者與招募方'],
+事業合作:['合作落地','把分工、報酬與退出條件寫成一頁共識','雙方是否確認同一份安排','權責、成本和付款條件','只憑口頭承諾投入','合作決策人'],
+調職:['調職落實','確認現職交接與新職務的實際工作範圍','是否有正式調任及生效日','新舊單位交接與任用條件','日期未定先放掉原任務','新舊單位決策者'],
+加薪:['薪資調整','整理可量化的成果和職責變化作為談薪依據','是否有正式薪資調整通知','考核、預算及薪資制度','把口頭稱讚當作調薪承諾','有薪資決定權的人'],
+專案進度:['里程碑完成','找出最晚會影響交付的依賴並優先處理','下一個里程碑是否如期驗收','依賴、工時及驗收標準','把未確認的交付算成完成','負責依賴及驗收的人'],
+離職:['離職交接完成','列出交接、生活預算及後續安排','離職日期與交接範圍是否明確','書面條件、交接安排及生活緩衝','在安排未明前做不可逆決定','自己與交接窗口'],
+試用期:['試用考核明朗','把考核要求拆成可展示的交付成果','是否收到明確考核回饋','試用標準與期限','把日常稱讚當成留任保證','考核主管'],
+金錢:['收支穩定','列出可動用現金與必要支出','月底實際結餘是否改善','收入與固定支出紀錄','拿未入帳的錢安排支出','自己'],
+收入:['收入穩定','確認已完成工作與應收款日期','是否有實際入帳','付款條件與固定支出','把預計收入當成現金','付款方與自己'],
+投資:['投資風險可控','先核對部位、費用及可承受損失','實際曝險是否符合原定計畫','可承擔的風險與可核實資訊','依牌面買賣或加碼','自己與合格財務專業人士'],
+理財:['財務安排穩定','盤點必要支出及緊急預備金','每月可支配餘額','真實收支、債務及流動性','依吉凶承擔額外財務風險','自己'],
+借貸:['借貸安排清楚','核實金額、用途與還款條件，不立即承諾','是否有可履行的書面還款安排','雙方承擔能力與書面條件','為人情借出無法承受損失的錢','借貸雙方'],
+偏財:['額外收入明朗','只把已入帳的額外收入列入預算','是否真有額外收入','可核實的來源','靠占卜下注或追損','自己'],
+債務:['還款安排可行','列出債務金額、利息及到期日','近期還款是否能如期履行','收支現況與正式還款條件','用未確定的收益填補債務','自己與債權方'],
+儲蓄:['儲蓄目標推進','從必要支出之外設定可負擔的固定存款','本期實際存入多少','實際收支及預備金','為了存錢犧牲必要支出','自己'],
+生意財運:['營運收支改善','核對未收款與近期固定成本','實際回款能否支應成本','現金流與訂單紀錄','把營業額當成淨利','經營者與付款方'],
+考試:['考試準備進展','做一次限時測驗並針對錯題補強','模擬成績與目標的差距','考試範圍與剩餘準備時間','只重讀熟悉的章節','考生'],
+升學:['升學申請進展','先完成尚缺的申請資料並保留備案','是否收到正式審查或錄取通知','資格、期限與資料','把評估結果當成錄取','申請者與審查單位'],
+進修:['進修落地','先試上一節課再評估能否持續','課程能否配合實際作息','時間、費用及課程內容','未試過就承諾長期課程','自己與課程單位'],
+證照:['證照準備進展','練一回完整題目並訂正弱項','練習成績是否穩定達標','報名期限與能力要求','只背答案不練應用','考生'],
+語言:['語言能力進步','選一個日常情境練習並取得回饋','是否能在真實情境中使用','練習時間及可用回饋','只累積教材不實際使用','學習者與練習對象'],
+選科系:['科系選擇明朗','比較兩個科系的必修與實際作業','是否找到更符合興趣與能力的方案','課程真實內容及升學成本','只因校名或他人期待決定','學生'],
+留學:['留學申請進展','核對學校文件、費用和申請截止日','是否收到正式學校回覆','申請資格、預算及證件','未獲正式回覆就做不可逆安排','申請者與學校'],
+朋友:['朋友往來','提出一次自己負擔得起的具體協助或邀約','對方是否以實際行動回應','自己願意承擔的範圍','為了人情承諾超出能力的事','朋友與自己'],
+同事:['協作進展','先確認一件共同工作的交付責任','分工及期限是否取得共識','已約定的工作範圍','替同事默默承擔全部責任','共同負責工作的人'],
+主管:['工作期待明朗','準備工作成果和具體需求，在合適時機討論','是否得到明確工作回饋','可核實的工作成果與職責','從態度猜測升遷或評價','主管與自己'],
+貴人:['實際協助出現','提出一個明確且對方可自由拒絕的請求','是否得到具體資源或介紹','請求的範圍及自己的準備','把善意視為承諾','有能力提供協助的人'],
+小人:['人際風險降低','保存可核實紀錄並說清工作界線','實際言行是否反覆影響權益','已發生的事實與合理界線','因牌面認定誰有惡意','相關當事人'],
+合夥:['合夥安排落地','談清出資、分工及退出條件','雙方是否確認書面分工','可承擔的成本及決策權','礙於交情忽略條款','合夥雙方'],
+信任:['信任逐步建立','先透過一件小承諾觀察雙方是否履行','承諾是否一致兌現','可核實的往來事實','測試或監控對方來換取安全感','雙方'],
+疏遠:['聯絡關係明朗','發一次無壓力的問候並尊重回應','對方是否願意持續聯絡','彼此意願和聯絡界線','未回覆就反覆追問','互動雙方'],
+父母:['家庭安排改善','一起討論一件實際生活需求','彼此能否談妥可行安排','家人意願和自己的能力','用自己的期待替父母做決定','父母與自己'],
+子女:['親子安排改善','先聽孩子需求，再一起訂一個可做到的小目標','孩子是否願意參與安排','孩子意願及可行資源','替孩子做所有選擇','孩子與照顧者'],
+伴侶家人:['相處界線明朗','先與伴侶商量共同界線再溝通','雙方是否能尊重約定','伴侶共識與家庭分工','要求伴侶在家人間二選一','伴侶及家人'],
+親人:['家庭責任安排','把近期需要協助的事情分項並商量誰能做','是否有具體分工','家人時間及可用資源','獨自承擔全部責任','相關親人'],
+婆媳:['家庭界線改善','與伴侶先釐清家務與聯絡界線','家人是否願意尊重約定','彼此的生活安排及底線','把單次衝突擴大為人格評價','相關家人與伴侶'],
+親子關係:['親子互動改善','留一段時間聽對方完整說完一件事','雙方是否願意繼續對話','可安心表達的空間','要求對方立即接受自己的看法','親子雙方'],
+手足:['手足分工明朗','把共同責任與可負擔範圍分開列出','是否形成公平的具體分工','每個人的意願和能力','把親情當成無限義務','兄弟姊妹'],
+個人成長:['能力累積','選一項能力設定一週可完成的練習','能否持續做到並記錄成果','可投入時間及回饋','同時改變太多事','自己'],
+內在探索:['需求更清楚','寫下近期三件讓自己充實或耗損的事情','是否看見反覆出現的需求','可獨處整理的時間','把牌面當成性格診斷','自己'],
+人生價值:['價值方向清楚','比較目前時間分配與最重視的三件事','日常安排是否更貼近價值','自己真正重視的事','讓別人的評價替自己決定','自己'],
+自信:['行動信心累積','選一件小而可完成的挑戰並記下結果','是否完成原本會迴避的事情','安全可嘗試的空間','以單次失敗否定自己','自己'],
+情緒:['生活節奏穩定','記錄讓情緒變動的事件並留出休息時間','是否能辨認需要調整的生活安排','休息及可信任的支持','用占卜代替心理或醫療協助','自己與可信任的支持者'],
+迷惘:['方向逐漸明朗','列出兩個方向並各做一次低成本嘗試','哪一個方向得到具體回饋','時間、資源及個人價值','在資訊不足時做不可逆選擇','自己'],
+放下:['心力回到日常','先減少一項反覆消耗自己的習慣','是否能重新投入平常的活動','可維持的生活節奏與界線','要求自己立即停止所有感受','自己'],
+人生目標:['目標開始落地','把目標拆成一個月內可驗證的小里程碑','是否完成第一個具體步驟','可投入時間及資源','只想最終成果而不安排第一步','自己'],
+搬家:['搬遷安排落實','先核對入住、退租日與搬遷人力','是否能敲定搬遷日期','住處、預算和交接時間','把新舊住處交接排得太緊','搬遷者與房東'],
+居住:['居住安排改善','實際記錄通勤、噪音或空間需求再比較住處','環境是否符合日常需求','可負擔成本與生活條件','只憑第一印象選住處','居住者'],
+買房:['購屋條件明朗','核對總成本、負擔能力與房屋資訊再評估','條件是否在可承擔範圍','書面資訊、資金與專業查核','依占卜決定買房或簽約','買方與合法專業窗口'],
+旅遊:['行程落地','核對交通住宿與可改期條件','是否收到確認的訂位資訊','預算、時間與實際交通','未核對安全或取消條件就出發','同行者與服務窗口'],
+出國:['出國安排落實','核對證件、入境條件與行程','必要文件與訂位是否確認','正式入境要求及預算','用牌面代替官方規定','出國者'],
+移民:['移居申請進展','整理申請資格與尚缺文件','是否收到正式審查回覆','官方資格、文件與生活資源','未有正式許可就解除原有安排','申請者與官方窗口'],
+租屋:['租住安排落實','看屋並核對租約、費用與入住條件','是否確認書面租約和入住日期','預算、房屋資訊與租約','看不到正式條件就交大額款項','承租方與出租方'],
+寵物:['照顧安排可行','盤點每日照顧時間、居住規範及支出','照顧分工是否能持續','各方意願、空間與必要照顧資源','用牌面取代獸醫或照顧責任','照顧者'],
+其他問題:['事情明朗','先列出一個可驗證的目標與自己能做的一步','是否發生可核實的進展','實際條件及自己能掌控的範圍','把猜測當成已發生的事','相關當事人']
+}
+const DOMAIN_FALLBACK=['戀愛','工作','理財','進修','朋友','親人','個人成長','居住','其他問題']
+// Semantic lenses turn card signals into domain-specific implications.
+// They are deliberately distinct from numerology and don't alter card meaning.
+const DOMAIN_LENSES=[
+ ['雙方的互動意願','關係投入不對等','共同相處的空間'],
+ ['實際工作與安排','流程、資源或職責的限制','可投入的時間與能力'],
+ ['可核實的收支條件','資源壓力與承擔能力','可動用資源'],
+ ['學習與申請進度','準備不足或時間壓力','可累積的能力'],
+ ['互動與實際協助','人情壓力與界線','彼此的可用資源'],
+ ['家庭需求與分工','照顧責任與生活界線','家人可承擔的時間'],
+ ['個人目標與選擇','期待、壓力或自我限制','可掌控的行動'],
+ ['生活安排與條件','時間、預算或環境限制','必要安排與資源'],
+ ['實際目標與條件','資訊或掌控範圍不足','可驗證的進度']
+]
+// No network, no random interpretation, no raw question echoed into result HTML.
+const V18=(()=>{
+const clip=(x,a,b)=>Math.max(a,Math.min(b,x))
+const unique=a=>[...new Set(a.filter(Boolean))]
+const roleRx=/(朋友|同事|家人|親人|父母|爸爸|媽媽|兒子|女兒|孩子|伴侶|男友|女友|老公|老婆|兄弟|姊妹|親戚|對方|他|她|它)/
+const jobRx=/工作機會|求職|履歷|找[不步]?到?工作|失業|應徵|面試|錄取|報到|職缺|轉職|就業/
+const helpRx=/幫|替|協助|推薦|引薦|介紹|轉介|代[為替]/
+const moneyRx=/借錢|借款|借貸|沒錢|缺錢|還款|金錢援助|生活費/
+// Match affirmative evidence only, not a proposed, negated, hypothetical or
+// interrogative action. Clause-local, conservatively reject ambiguous facts.
+function known(t,rx){
+ for(const clause of t.split(/[，。！？；,!?;\n]/)){
+  const c=clause.trim()
+  for(const hit of c.matchAll(new RegExp(rx.source,rx.flags.replace('g','')+'g'))){
+   const before=c.slice(Math.max(0,hit.index-15),hit.index),after=c.slice(hit.index+hit[0].length)
+   if(/(?:還沒|尚未|未曾|沒有|沒能|不曾|不能|不想|不會|是否|有沒有|能不能|要不要|可不可以|該不該|想要|打算|準備|如果|假如|假設|可能|希望|預計|計畫|聽說|不確定|尚不清楚|還不知道|不知道|想|要|會|沒)(?:[^，。！？；]{0,8})$/.test(before)&&!/已經|已完成|已正式/.test(before))continue
+   if(/^(?:嗎|呢|了嗎|了沒|與否|行不行|的話|是否)/.test(after))continue
+   return true
+  }
+ }
+ return false
+}
+const jobStages=[
+ ['求職階段尚未明朗','先整理合適的職缺與申請資料','是否開始投遞並得到回音','準備好再投遞','別只等單一機會'],
+ ['履歷已送出','保留其他投遞管道，等正式回覆','是否收到面試邀請','收到面試邀請再準備下一步','不要把投遞當成錄取'],
+ ['已進入面試','整理相關經驗，準備下一輪或等待結果','是否收到正式結果或下一輪邀請','等正式通知再調整安排','不要把面試氣氛當成錄取'],
+ ['已收到錄取通知','核對書面條件及可報到時間','雙方是否接受書面條件','接受條件後再安排交接','不要把口頭意向當成正式聘用'],
+ ['已接受錄取','確認報到安排並完成必要交接','是否敲定正式到職日','日期確認後準備報到','日期未定不要做不可逆安排']
+]
+const hireStages=[
+ ['招募階段尚未明朗','先按現有人力排定優先事項','是否有具體面試或人選消息','收到新消息再調整排程','不要把未報到的人算進工作安排'],
+ ['員額待核准','暫按現有人力保留短期調度彈性','是否有正式員額核准','核准後再安排後續人力','不要把申請視為核准'],
+ ['面試中','先整理新人交接重點','是否敲定人選並發出錄取通知','面試結果明朗後再確認交接','不要把面試當成錄取'],
+ ['已發錄取通知','保留交接彈性，等待候選人回覆','候選人是否接受錄取','收到明確答覆後再排交接','不要把通知當成接受'],
+ ['人選已接受錄取','先準備新人第一週的工作','是否確定報到日','日期敲定後再排正式交接','不要把尚未確認的日期當成定案']
+]
+const familyTags={
+new:'新的嘗試或接觸機會',skill:'已有能力或可用經驗',clarity:'可以釐清問題',care:'善意與支持',order:'明確責任與規則',mutual:'雙方意願及合作',action:'實際推進與訊息',steady:'耐心與持續投入',change:'調整方向的空間',choice:'比較不同選項',hope:'保有改善的可能',success:'成果與穩定安排',resource:'可用資源及實質支援',
+uncertain:'關鍵資訊仍不明朗',overload:'責任或投入可能超出負荷',boundary:'支援與責任界線容易失衡',control:'決策權或實際條件受限',conflict:'不同意見可能造成摩擦',isolation:'外部支持或聯繫有限',delay:'仍需時間，可能等候',loss:'原有期待或安排可能落空',anxiety:'壓力與反覆擔心可能影響判斷',scarcity:'實際資源不足'
+}
+const CARD_ROLES=['有決策或資源權限的人','能協調、照顧或提供支持的人','實際推進或執行的人','正在學習或傳遞初步消息的人']
+const stageRx=[/投(?:遞|了|完|過)?履歷|頭履歷|送出履歷|履歷已送|履歷投出|履歷送了|提交履歷|投了職缺|已推薦|已引薦/,/正在面試|面試中|面試完|面試結束|面試了|已面試|已經面試|面試過|通過初試|進入面試/,/已收到(?:正式)?錄取|收到(?:正式)?錄取通知|已獲錄取|拿到offer|收到offer|拿到錄取/i,/已接受錄取|接受了錄取|已答應入職|等報到|已接受offer/i]
+function context(q){
+ const t=(q.text||'').trim().slice(0,1200)
+ const d=clip(Number(q.cat)||0,0,8),sub=q.sub||'其他問題'
+ const subject=t.replaceAll('其他','')
+ let topic=TOPIC_ROWS[sub]?sub:DOMAIN_FALLBACK[d]
+ // When the label is relational or unspecified, use explicit event words
+ // to identify the task while preserving the user's chosen category.
+ const relational=[4,5,8].includes(d)||sub==='其他'
+ const eventTopics=[
+  [/借錢|借款|借貸|還款/,'借貸',2],[/股票|基金|投資|買幣|加碼/,'投資',2],
+  [/面試|履歷|應徵|失業|求職|工作機會/,'求職',1],
+  [/升學|錄取學校|申請大學/,'升學',3],[/考試|考證照|備考/,'考試',3],
+  [/搬家|搬遷|入住新家/,'搬家',7],[/租屋|租房|租約/,'租屋',7],[/買房|購屋/,'買房',7],
+  [/出國|留學簽證/,'出國',7],[/創業|開店/,'創業',1],[/復合|和好重新交往/,'復合',0],
+  [/分手|結束關係/,'分手',0]
+ ]
+ const event=relational?eventTopics.find(([rx])=>rx.test(t)):null
+ if(event)topic=event[1]
+ let [goal,action,watch,gate,avoid,actor]=TOPIC_ROWS[topic]
+ let now='尚未提供具體進度',when='先從可驗證的小步驟開始',kind=topic,relation=event?event[2]:d,stage=-1
+ let role=roleRx.test(subject)&&(/幫|替|協助|代為|問我|找我|請我|介紹/.test(subject))?'helper':roleRx.test(subject)&&/他|她|它|朋友|同事|孩子/.test(subject)&&!/我們|我和|我跟|我與/.test(t)?'observer':'self'
+ const job=jobRx.test(t),money=moneyRx.test(t)
+ const support=role==='helper'||role==='observer'&&/幫|協助|求助|問我|找我|想借/.test(t)
+ const sent=stageRx.findLastIndex(rx=>known(t,rx))
+ const replied=known(t,/傳(?:了|過|來)?訊息給我|又有傳訊息|回(?:覆|訊|了訊息)|收到回覆|聯絡我/)
+ const tried=known(t,/已經幫|已幫|幫過|已介紹|已推薦|已經借|已付|已經提供|已經談過|已聯絡|已發訊息|已送出申請|已提交|已報名|已簽約|已預約|已付款|已搬家|已送件|已經練習|已完成面談/)
+ const refusal=known(t,/被拒絕|已拒絕|拒絕了|沒錄取|未錄取|已分手|分手了|取消了|已取消/)
+ const resource=known(t,/失業|沒錢|缺錢|找[不步]到工作|沒收入|沒有收入|資金不足|付不出/)
+ const delayed=known(t,/一直沒回|還沒回覆|沒有回覆|沒有消息|等了很久|延遲|延期|延後/)
+ const contrast=/或是|還是|跟.*比|兩個|二選一|比較|選哪|要不要|是否該|繼續.*放棄/.test(t)
+ const facts=[]
+ if(q.hire||topic==='招募補人'){
+  relation=1;kind='hiring';stage=clip(Number(q.phase)||0,0,4)
+  ;[now,action,watch,when,avoid]=hireStages[stage]
+  const gs=['新人報到','員額核准','人選敲定','接受錄取']
+  goal=gs[clip(Number(q.goal)||0,0,3)]
+  if(q.goal>0)watch=['','是否有正式員額核准','是否有正式錄取決定','是否收到接受錄取的回覆'][q.goal]||watch
+  actor='用人決策者、招募窗口與候選人';gate='員額、人選意願和正式報到安排';role='observer'
+ }else if(job&&topic!=='借貸'&&(support||['求職','失業','轉職','面試','工作'].includes(topic))){
+  relation=1;kind='job';stage=sent+1;goal='求職進展'
+  ;[now,action,watch,when,avoid]=jobStages[stage]
+  gate='合適職缺、履歷與招募方的正式回覆';actor='求職者與招募方'
+  if(support){
+   kind='job-help';goal='協助找到工作';actor='求職者負責求職，招募方負責決定'
+   if(stage>=1){
+    action=stage===1?'告知對方履歷已轉交，留意正式回覆，讓對方繼續找其他職缺':stage===2?'可協助準備面試，但把應徵與結果交回對方':'協助核對必要安排，讓對方自己做職務決定'
+    avoid='反覆催促招募方、替對方保證錄取或承擔求職結果'
+    when=stage===1?'等招募方回覆；對方再聯絡時，先回覆目前已完成的進度':'對方有具體下一步需求時再協助'
+    if(replied)action='回覆目前已完成的進度，問對方還需要哪一項具體協助；其餘交由招募流程'
+   }else{
+    action='先請對方提供最新履歷與可接受的職務；有合適缺再引薦'
+    avoid='為了人情承諾職缺或代替對方決定'
+    when='資料齊全、職缺確實合適時再引薦'
+   }
+   if(resource&&money)facts.push('對方另有生活資源壓力')
+  }
+  if(refusal){now='原有申請或安排受挫';action=support?'回覆對方目前的結果，若願意再協助尋找其他職缺':'整理這次經驗，改投其他匹配職缺';watch='是否有新的可行職缺或申請進度';when='有相符的新機會時再推進'}
+ }else if(money&&support){
+  relation=2;kind='money-help';goal='實質協助與資源界線';actor='需要協助的人與能提供支援的人'
+  action='先確認對方需要的是哪種具體協助，僅承諾自己可承擔的範圍'
+  if(/借錢|借款|借貸/.test(t)){action='先核對用途、金額和還款安排，再決定是否能負擔';gate='可核實的用途、金額及承擔能力'}
+  watch='是否形成具體且可負擔的協助安排';avoid='替他人承擔無法負擔的財務責任';when='需求及自己可承擔的範圍明確後'
+ }else{
+  // Reusable cross-domain stages: concrete request, already acted, response,
+  // setback, waiting. Use observable facts only; don't assert mental states.
+  if(tried){now='已採取初步行動';action='先等這次行動的具體回應，再決定是否需要追加投入';when='已有回覆或到了原先約定的確認時間'}
+  if(known(t,/已送出申請|申請已送出|已提交申請|已送件|已經報名/)){
+   now='申請或報名已送出';action='保留申請紀錄，照規定補齊資料並等待正式通知';watch='是否收到受理、補件或結果通知';when='有正式補件或結果通知時'
+  }else if(known(t,/已簽約|已簽租約|已確認入住|已完成付款/)){
+   now='已有正式安排或付款';action='核對已確認的條件，保留紀錄並安排後續交接';watch='約定的下一步是否履行';when='依已約定的日期安排'
+  }else if(known(t,/已經練習|已完成模擬考|做完模擬考|已考完|考完試/)&&relation===3){
+   now='已有實際練習或考試進度';action='用已知結果整理弱項，按剩餘時間調整準備';watch='下一次測驗或正式成績的資訊';when='有成績或評量回饋後'
+  }else if(event&&support){
+   action='先確認對方需要的具體協助，自己可做的是：'+action;actor='當事人與提供協助者';avoid='替對方決定或承擔超過自己能力的責任'
+  }
+  if(refusal){now='先前安排已有挫折';avoid='反覆重做已被拒絕或取消的安排';when='出現新條件或有新的可行方案時'}
+  if(replied){facts.push('已有聯絡或回應');if(support){action='先回覆對方目前能提供的具體協助，確認下一步由誰負責';avoid='把對方的再次聯絡視為必須繼續承擔的責任'}}
+  if(delayed){facts.push('目前仍在等待回覆');if(!tried){when='等原先約定的時間，或出現新的可核實訊號'}}
+ }
+ if(resource&&!facts.some(x=>x.includes('資源')))facts.push('現有資源可能有壓力')
+ if(replied&&kind.startsWith('job')&&support)facts.push('對方已有聯絡或回覆')
+ if(delayed&&kind.startsWith('job'))facts.push('目前仍在等待回覆')
+ return {d,relation,topic,kind,goal,action,watch,gate,avoid,actor,role,stage,now,when,contrast,facts,resource,replied,tried,refusal,delayed}
+}
+function name(i){return i>=40?['猛虎','赤狐','赤馬','赤腹松鼠','揚子鱷','天鵝','鮭魚','小水獺','熊鷹','台灣藍鵲','遊隼','寬尾鳳蝶','台灣黑熊','梅花鹿','水牛','台灣野兔'][i-40]:['山櫻','蓮花','桂竹','稻穗'][Math.floor(i/10)]+(i%10+1)}
+// The main scene sets the reading; change/amplifier cards preserve the
+// transition rather than silently replacing the first main card.
+function interpret(s,q){
+ const c=context(q), m=s.ms.at(-1), major=MAJORS[m], cards=s.cards.map(i=>MINORS[i])
+ const original=MAJORS[s.ms[0]],amplified=s.ms.length>1
+ const changing=/分手|離職|放下|疏遠/.test(c.topic)||c.refusal
+ const values=x=>changing&&x.good==='change'&&['死神','高塔','聖杯八','寶劍六','寶劍十'].includes(x.name)?Math.max(0,x.value):x.value
+ const mv=amplified?values(major)*.8+values(original)*.2:values(major)
+ const score=mv*.7+cards.reduce((sum,x)=>sum+values(x)*.1,0)
+ const idx=score>=1.15?4:score>=.30?3:score<=-1.15?0:score<=-.30?1:2
+ const speed=(major.speed*.7+cards.reduce((v,x)=>v+x.speed*.1,0))
+ const slow=speed<=-.25,fast=speed>=.25
+ const trend=slow?'進度偏慢':fast?'變化可能較快':'進度仍需條件配合'
+ const negative=cards.filter(x=>values(x)<0)
+ const strong=cards.filter(x=>values(x)>0)
+ const neutral=cards.filter(x=>values(x)===0)
+ const risk=clip(Math.round(2.5-score*.65+negative.length*.35+(c.resource?.4:0)+(c.delayed?.2:0)+(c.refusal?.3:0)),1,5)
+ const court=s.cards.find(i=>i>=40)
+ const person=court===undefined?(c.role==='helper'?c.actor+'（非牌面指認）':'未指向特定人物；'+c.actor):CARD_ROLES[court%4]+'；可留意'+c.actor+'（不指認身份）'
+ const lens=DOMAIN_LENSES[c.relation]
+ let action=c.action,avoid=c.avoid,when=c.when
+ const obstruction=negative.slice().sort((a,b)=>values(a)-values(b))[0]||cards.find(x=>['boundary','control','overload','delay','uncertain','anxiety','scarcity'].includes(x.bad))||major
+ const restriction=obstruction.bad
+ // Shared policy: respect agency, actual evidence, boundary and reversibility.
+ // These rules apply to all topics, rather than a single hand / question.
+ if(c.kind==='job-help'){
+  if(c.stage>=1&&(major.bad==='isolation'||restriction==='anxiety'||restriction==='boundary'||risk>=3)){
+   action=c.replied?'如實回覆履歷已轉交的進度，讓對方繼續求職；不替他保證結果':'先讓對方知道履歷已轉交，等待正式回覆；請他繼續投其他職缺'
+   if(c.stage>1)action=c.action
+   avoid='反覆催招募方、保證錄取，或把對方的求職責任攬到自己身上'
+  }
+ }else if(c.kind==='hiring'){
+  // An observer of hiring should not be told to chase decision makers.
+ }else if(c.kind==='money-help'){
+  avoid=c.avoid
+ }else if(c.role==='helper'&&['boundary','overload','anxiety','scarcity','control'].includes(restriction)){
+  avoid='替對方做決定或承擔超過自己能力的責任；'+c.avoid
+ }else if(c.role==='observer'&&c.d!==6){
+  action='留意'+c.watch+'，不代替當事人決定'
+ }else if(c.refusal){
+  action='尊重目前的結果，保留其他選擇；'+c.action
+ }else if(!c.tried){
+  // Select an actionable strategy based on the dominant shadow and
+  // opportunity, not on the luck label alone.
+  if(risk>=3&&['boundary','overload','scarcity'].includes(restriction)){
+   action='先限定自己可負擔的時間或資源，再'+c.action
+  }else if(risk>=3&&['control','uncertain'].includes(restriction)){
+   action='先確認'+c.gate+'；'+c.action
+  }else if(risk>=3&&restriction==='conflict'){
+   action='先釐清各方不同需求；'+c.action
+  }else if(risk>=3&&['delay','anxiety','isolation'].includes(restriction)){
+   action='不急著加大投入；'+c.action
+  }else if(risk>=3&&restriction==='loss'){
+   action='先保留替代方案；'+c.action
+  }else if(fast&&strong.some(x=>x.good==='action'||x.good==='new')){
+   action='可先小步推進：'+c.action
+  }
+ }
+ if(c.when==='先從可驗證的小步驟開始'){
+  when=slow?'先完成準備；等下一步有明確訊號再推進':fast?'近期先做可逆的一步；重要承諾等條件確認':'可先做準備，等'+c.gate+'明確後再推進'
+ }
+ const outlook=idx>2?c.goal+'有望':idx<2?c.goal+'仍有阻力':c.goal+'尚不明朗'
+ let outcome=outlook
+ if(c.kind==='hiring'&&c.stage===4)outcome='人選已接受，報到仍待確認'
+ if(c.kind==='job'&&c.stage===4)outcome='已接受錄取，後續看報到安排'
+ const next=c.watch.replace(/^是否/,'')
+ let head
+ switch(Number(q.intent)){
+  case 0:head=outcome+'，'+trend+'，'+(c.kind==='hiring'&&!q.goal?'報到日還看不出來':'確切日期仍看不出來');break
+  case 1:head=outcome+'；'+(idx>2?'有利條件仍須落實':idx<2?'不要把阻力當成定局':'先看'+next);break
+  case 2:head=(c.now==='尚未提供具體進度'?outcome:c.now)+'；'+trend+'，留意'+next;break
+  case 3:head='主要留意'+(restriction==='anxiety'?'等待與壓力':restriction==='boundary'?'付出與責任界線':restriction==='scarcity'?'實際資源':restriction==='delay'?'進度與等待':restriction==='loss'?'原有安排變動':restriction==='control'?'條件與決策權':restriction==='conflict'?'立場落差':restriction==='overload'?'投入超出負荷':'資訊尚未明朗')+'；'+trend;break
+  case 4:head=action;break
+  case 5:head=court===undefined?'先看'+c.actor+'的實際行動；牌面未指認個人':CARD_ROLES[court%4]+'可能影響進度，身份仍未知';break
+  case 6:head='先確認'+c.gate+'；'+(slow?'留出準備時間':'再決定下一步');break
+  case 7:head='以'+c.gate+'比較選項；'+(risk>=3||slow?'先保留退路，不急著承諾':'先試可驗證且可調整的一項');break
+  default:head=outcome
+ }
+ // Card-level readings retain individual meaning and contextualize the
+ // material role: not all same-rank cards have the same interpretation.
+ function implication(card){
+  const positive=values(card)>0,neg=values(card)<0,tag=positive?card.good:neg?card.bad:card.good
+  let link
+  if(c.kind==='job-help'){
+   const table={care:'善意與引薦可以幫忙，但不等於必須包辦',resource:'實質推薦或資源協助有作用，仍需保留自己的界線',anxiety:'求職困境可能引發擔心；牌面無法判定是誰的心情',delay:'引薦和招募回覆需要時間',boundary:'協助不等於承擔他人的求職結果',isolation:'讓求職者保有獨立選擇，不必替他解決全部問題',success:'有利於形成實際機會，仍要看正式通知'}
+   link=table[tag]
+  }else if(c.kind==='hiring'){
+   const table={resource:'有利於人力或實際資源安排',success:'人選或交接有望落實，仍待通知',care:'有機會遇到願意加入的人',mutual:'雙方對職務的期待有機會接近',delay:'招募流程仍需時間',control:'用人條件與核准流程可能限制進度',anxiety:'空缺等待或不確定性可能增加壓力',scarcity:'預算或人力條件可能不足'}
+   link=table[tag]
+  }
+  if(!link)link=neg?'留意'+lens[1]+'：'+familyTags[tag]:positive?'有利於'+lens[0]+'：'+familyTags[tag]:'可用於'+lens[0]+'，但需要看'+c.watch.replace(/^是否/,'')
+  return link
+ }
+ const detail=i=>{
+  const x=MINORS[i],v=values(x)
+  if(i>=40)return x.core+'；'+x.strength+'。'+x.challenge+'；可留意'+c.actor+'的實際作為。'
+  return x.core+'。'+(v<0?x.challenge:v>0?x.strength:x.strength+'；'+x.challenge)+'；'+implication(x)+'。'
+ }
+ const scene=(amplified?'先有'+original.core+'，再轉向':'')+major.core+'。'+(major.value<0?major.challenge:major.strength)+'；'+(c.kind.startsWith('job')||c.kind==='hiring'?implication(major):'就'+c.goal+'而言，'+(slow?'適合先觀察與準備':fast?'宜先採取可調整的行動':'仍需配合實際條件'))+'。'
+ const pro=strong.map(x=>name(x.id)+' · '+x.strength)
+ if(major.value>0)pro.unshift('主景 · '+major.strength)
+ if(court!==undefined)pro.push(name(court)+' · '+MINORS[court].strength)
+ if(!pro.length&&neutral.length)pro.push(name(neutral[0].id)+' · '+neutral[0].strength)
+ const con=negative.map(x=>name(x.id)+' · '+x.challenge)
+ if(major.value<0)con.unshift('主景 · '+major.challenge)
+ if(c.resource)con.push('情境 · 現有資源壓力')
+ if(!con.length)con.push((slow?'節奏 · ':'仍需留意 · ')+obstruction.challenge)
+ const future=['投資','偏財','買房','借貸'].includes(c.topic)?'不以牌面推斷收益或決定交易；觀察實際條件':outcome+'；'+trend
+ const now=(c.now==='尚未提供具體進度'?c.goal+' · '+major.core:c.now)+(c.facts.length?'；'+c.facts.join('、'):'')
+ if(['投資','偏財','買房','借貸'].includes(c.topic)){head=Number(q.intent)===4?action:'先以'+c.gate+'評估；牌面不能預測獲利或替代現實決策'}
+ const cells=[['當前處境',now],['未來走勢',future],['有利因素',pro.slice(0,3).join('；')||'尚無明顯助力','good'],['不利因素',con.slice(0,3).join('；'),'bad'],['風險程度',['低','偏低','中等','偏高','高'][risk-1]],['關鍵人物',person],['行動方向',action],['行動時機',when]]
+ const timeframe=slow&&q.days<=14?'較適合觀察下一步消息，不宜預設會在期限內完成':fast?'可留意近期出現的消息或安排':'先觀察條件是否逐步到位'
+ const window=q.days+' 天內｜'+c.watch+'；'+timeframe+'。'
+ return {head,idx,risk,trend,person,detail,scene,watch:c.watch,check:window,outcome,now,yes:action,no:avoid,condition:c.gate,timed:Number(q.intent)===0,cells,context:c,score,speed}
+}
+function facets(q,s,o){return {cells:o.cells,yes:o.yes,no:o.no}}
+function windowNote(q,s,o){return o.check}
+return {context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS}
+})()
+// V18 ENGINE END
+function interpret(s,q){return q.engine==='V17'?interpret17(s,q):V18.interpret(s,q)}
+function facets(q,s,o){return q.engine==='V17'?facets17(q,s,o):V18.facets(q,s,o)}
+function windowNote(q,s,o){return q.engine==='V17'?windowNote17(q,s,o):V18.windowNote(q,s,o)}
 function panel(q,s,o){
  const {cells,yes,no}=facets(q,s,o)
  const bars='<span class="risk" aria-hidden="true">'+seq(5).map(i=>'<i class="'+(i<o.risk?'solidbar':'')+'"></i>').join('')+'</span>'
@@ -834,8 +1272,8 @@ function display(){
  const thumb=document.createElement('canvas');thumb.width=thumb.height=88
  thumb.getContext('2d').drawImage(cv,430,0,676,676,0,0,88,88)
  const icon=m===17?stars:'<img alt="" src="'+thumb.toDataURL()+'">'
- const note=m===17&&q.hire&&o.idx>2?'補人有希望，但進展偏慢。':meanings[m]+'。'
- sky.innerHTML='<span class="skyIcon">'+icon+'</span><b>'+sceneLabel+'</b><span>'+note+(q.hire&&q.phase<3&&earth>=2?'挑對人比趕時間更重要。':'')+'</span>'
+ const note=o.scene||(m===17&&q.hire&&o.idx>2?'補人有希望，但進展偏慢。':meanings[m]+'。')
+ sky.innerHTML='<span class="skyIcon">'+icon+'</span><b>'+sceneLabel+'</b><span>'+note+(!o.scene&&q.hire&&q.phase<3&&earth>=2?'挑對人比趕時間更重要。':'')+'</span>'
  sky.onclick=()=>{focus=-1;paint();Array.from(details.children).slice(1).forEach(x=>x.setAttribute('aria-pressed',false));$('frame').scrollIntoView({behavior:'smooth',block:'center'})}
  details.appendChild(sky)
  s.cards.forEach((i,j)=>{
@@ -906,7 +1344,7 @@ function openDraw(){
  let text=$('q').value.trim(),sub=$('sub').value
  if(/醫療|健康|生病|癌症|用藥|診斷|病情|手術|懷孕|治療/.test(text)){$('q').setCustomValidity('不提供健康或醫療占卜，請改問其他生活議題。');$('q').reportValidity();return}
  let hire=cat===1&&sub==='招募補人'
- last={goal:$('phase').hidden?0:+$('goal').value||0,days,date:period(days),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||sub+' · '+$('intent').value,hire,phase:$('phase').hidden?0:$('stage').selectedIndex}
+ last={engine:'V18',goal:$('phase').hidden?0:+$('goal').value||0,days,date:period(days),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||sub+' · '+$('intent').value,hire,phase:$('phase').hidden?0:$('stage').selectedIndex}
  state=randomDeal(false)
  const animate=typeof requestAnimationFrame==='function'&&typeof $('unfold').showModal==='function'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  const base=animate?sketchCanvas():null
@@ -946,14 +1384,38 @@ function persist(){
  if(durable)try{localStorage.setItem(storageKey,JSON.stringify(records))}catch{durable=false}
  badge()
 }
+// Explicit local-first feedback: no network requests on draw or rating.
+const FEEDBACK_ENDPOINT='https://sosotarot-feedback.sunososobro.workers.dev'
+let uploading=false
+function readingSnapshot(q,s,o){
+ const f=facets(q,s,o)
+ return [o.head,s.ms.map(i=>themes[i]).join(' → '),o.scene||meanings[s.ms.at(-1)],...s.cards.map(i=>naturalName(i)+'：'+o.detail(i)),windowNote(q,s,o),...f.cells.map(([k,v])=>k+'：'+v),'宜：'+f.yes,'忌：'+f.no].join('\n')
+}
+async function sendFeedback(){
+ const record=current
+ if(uploading||!record||record.vote==null||!$('consent').checked)return
+ const raw=$('shareRaw').checked, q=record.q, s=record.s
+ const ctrl=new AbortController(),timer=setTimeout(()=>ctrl.abort(),12000)
+ uploading=true;statusText()
+ const send=async(path,body)=>{
+  const response=await fetch(FEEDBACK_ENDPOINT+path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',signal:ctrl.signal})
+  if(!response.ok)throw Error('upload failed')
+ }
+ try{
+  await send('/reading',{id:record.id,category:cats[q.cat],subcategory:q.sub||'',question_type:intents[q.intent],question:raw?q.text:'',consent:true,question_consent:raw,observe_days:q.days,major:themes[s.ms.at(-1)],minors:s.cards.map(short),reading:record.reading||record.summary,engine_version:q.engine||'V17',major_sequence:s.ms})
+  await send('/feedback',{id:record.id,rating:answers[record.vote],actual:record.note||'',consent:true})
+  record.sent=true;record.sentRaw=raw;persist()
+  if(current===record){$('consent').checked=false;$('shareRaw').checked=false;$('uploadStatus').textContent='已送出匿名回饋。'}
+ }catch{if(current===record)$('uploadStatus').textContent='未確認送達，紀錄仍存在本機，可稍後重試。'}
+ finally{clearTimeout(timer);uploading=false;if(current)statusText()}
+}
 function remember(){
- current={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),q:last,s:{...state},day:twDay(),end:twDay()+last.days-1,note:'',vote:null,summary:$('headline').textContent}
- records.unshift(current);persist()
- try{fetch('https://sosotarot-feedback.sunososobro.workers.dev/reading',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:current.id,category:cats[last.cat],subcategory:last.sub||'',question_type:intents[last.intent],question:last.text||'',consent:!!($('consent')&&$('consent').checked),observe_days:last.days,major:themes[state.ms.at(-1)],minors:state.cards.map(short),reading:current.summary,engine_version:'V17'})})}catch(e){}
- drawVote()
+ current={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),q:last,s:{...state},day:twDay(),end:twDay()+last.days-1,note:'',vote:null,summary:$('headline').textContent,reading:readingSnapshot(last,state,interpret(state,last))}
+ records.unshift(current);persist();drawVote()
 }
 function statusText(){
  let o=current
+ $('sendFeedback').disabled=uploading||o.vote==null||!$('consent').checked
  $('until').textContent=(twDay()>o.end?'觀察期已結束':'觀察至 '+labelDay(o.end))+' · '+(pending(o)?'等結果明朗再評也可以。':'可以隨時修改。')
  $('saved').textContent=!durable?'目前只暫存在本頁，重整後會遺失。':o.vote===3?'已記下，期滿後再到「我的卦紀錄」回顧。':o.vote==null?'只存在本機，不會傳給站方。':'已記錄「'+answers[o.vote]+'」，感謝回饋。'
 }
@@ -962,9 +1424,10 @@ function drawVote(){
  answers.forEach((label,i)=>{
  let b=document.createElement('button');b.textContent=['✓ ','◐ ','× ','◷ '][i]+label;b.setAttribute('aria-pressed',current.vote===i)
  b.onclick=()=>{current.vote=i;current.dayVoted=twDay();current.updated=Date.now();persist();
- try{fetch('https://sosotarot-feedback.sunososobro.workers.dev/feedback',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:current.id,rating:answers[i],actual:current.note||'',consent:!!($('consent')&&$('consent').checked)})})}catch(e){}Array.from($('votes').children).forEach((x,j)=>x.setAttribute('aria-pressed',i===j));statusText()}
+ Array.from($('votes').children).forEach((x,j)=>x.setAttribute('aria-pressed',i===j));statusText()}
  $('votes').appendChild(b)
  })
+ $('consent').checked=$('shareRaw').checked=false;$('uploadStatus').textContent=current.sent?'曾上傳這卦回饋；再次送出會更新原紀錄。':'';
  $('note').value=current.note;$('comment').open=!!current.note;statusText()
 }
 function listPast(){
@@ -977,7 +1440,7 @@ function listPast(){
  meta.textContent=labelDay(o.day)+' – '+labelDay(o.end).slice(5)+'　·　'+cats[o.q.cat]+'　·　'+(due(o)?'到期待回顧':answers[o.vote]||'尚未回饋')
  q.textContent=o.q.text;head.textContent=o.summary;bar.className='row'
  review.textContent=pending(o)?'看原卦並回饋':'看原卦或修改';review.className='solid'
- review.onclick=()=>{current=o;last=o.q;state={...o.s};focus=-1;hide=false;paint();display();drawVote();$('history').hidden=true;$('out').hidden=false;$('feedback').scrollIntoView({block:'center'})}
+ review.onclick=()=>{current=o;last={...o.q,engine:o.q.engine||'V17'};state={...o.s};focus=-1;hide=false;paint();display();drawVote();$('history').hidden=true;$('out').hidden=false;$('feedback').scrollIntoView({block:'center'})}
  del.textContent='刪除';del.onclick=()=>{if(!confirm('確定刪除這一卦和回饋？'))return;records=records.filter(x=>x!==o);if(o===current){previous=false;current=null;$('resume').hidden=true;$('q').value='';$('note').value=''}persist();listPast()}
  bar.appendChild(review);bar.appendChild(del);for(let el of [meta,q,head,bar])box.appendChild(el);host.appendChild(box)
  }
@@ -990,7 +1453,7 @@ function reviewSet(hand,d,i,n){
  for(const sub of QTREE[catName].concat(k===8?[]:['其他'])){
  intents.forEach((intent,j)=>{
  if(i>=0&&i!==j)return
- const q={cat:k,sub,intent:j,text:question(sub,j),hire:sub==='招募補人',phase:0,goal:0,days:n}
+ const q={engine:'V18',cat:k,sub,intent:j,text:question(sub,j),hire:sub==='招募補人',phase:0,goal:0,days:n}
  const o=interpret(hand,q)
  results.push({q,o,tip:windowNote(q,hand,o)})
  })
@@ -1030,6 +1493,7 @@ function qaSetup(){
 }
 function setup(){
  initJournal()
+ $('consent').onchange=()=>statusText();$('sendFeedback').onclick=sendFeedback
  cats.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>choose(i);$('areas').appendChild(b)})
  ;[7,14,30,60,90].forEach(n=>{let b=document.createElement('button');b.textContent=n+' 天';b.onclick=()=>span(n);$('days').appendChild(b)})
  $('intent').innerHTML=opt(intents);$('intent').onchange=suggested;$('sub').onchange=()=>{$('stage').selectedIndex=0;$('goal').value='0';$('q').value='';resetGoals()};$('stage').onchange=resetGoals;$('goal').onchange=suggested;choose(1);span(30)
