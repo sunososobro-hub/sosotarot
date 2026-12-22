@@ -121,6 +121,7 @@ if(require.main===module&&(!process.argv[2]||process.argv[2]==='V18.5')){
   const o=E.interpret(x.s,x.q),all=[o.context.goal,x.head,x.action,o.watch].join(' ')
   assert.match(i<20?x.head+' '+x.action:all,i<20?old[i]:rules[i-20],'case '+(i+1)+' '+all)
   assert(!/undefined|NaN|\[object Object\]/.test(JSON.stringify(x)),'case '+(i+1))
+  assert(!/權杖|聖杯|寶劍|錢幣/.test(x.synthesis+x.cells.join()),'tarot names in case '+(i+1))
   // No invented dates: no calendar dates, weekdays or "N days later it happens".
   assert(!/\d+月\d+日|\d{4}\/\d+|星期[一二三四五六日]|\d+\s*天後(?:會|就)/.test(JSON.stringify(x)),'date in case '+(i+1))
  })

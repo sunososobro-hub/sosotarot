@@ -1324,6 +1324,8 @@ function interpret(s,q){
  const v6=q.engine==='V18.6',refined=v6||q.engine==='V18.5',layered=refined||q.engine==='V18.4',modern=layered||q.engine==='V18.3',binary=Number(q.intent)===9,noWindow=!q.days
  const c=context(q), m=s.ms.at(-1), major=MAJORS[m], cards=s.cards.map(i=>MINORS[i])
  const original=MAJORS[s.ms[0]],amplified=s.ms.length>1
+ const SCENES='晨霧初開 雲隙透光 靜湖映月 春回大地 赤峰臨水 群山環抱 雙溪交會 飛瀑奔流 暗火藏峰 雪峰獨立 風雲流轉 清光分水 霧鎖重山 冰消雪霽 煙暖平湖 暮色深潭 雷動千山 疏星入夜 滿月湧潮 朝陽普照 雲開天光 山水同輝'.split(' ')
+ const cardLabel=x=>q.engine!=='V18.6'?rwsName(x):MAJORS[x.id]===x?SCENES[x.id]:name(x.id)
  const changing=/分手|離職|放下|疏遠/.test(c.topic)||c.refusal
  const values=x=>changing&&x.good==='change'&&['死神','高塔','聖杯八','寶劍六','寶劍十'].includes(x.name)?Math.max(0,x.value):x.value
  const mv=amplified?values(major)*.8+values(original)*.2:values(major)
@@ -1516,8 +1518,8 @@ function interpret(s,q){
   future=c.cause||noWindow?'觀察'+c.watch.replace(/^是否/,''):'留意'+c.watch.replace(/^是否/,'')
   person=court===undefined?'無特定人物；可自行觀察':'象徵'+MINORS[court].core+'；未指向特定個人'
   risk=uncertainty?3:2
-  pro.splice(0,pro.length,...[major,...strong,...(court===undefined?[]:[MINORS[court]])].map(x=>rwsName(x)+' · '+spiritualCue(x)))
-  con.splice(0,con.length,...(negative.length?negative.map(x=>rwsName(x)+' · '+spiritualCue(x)):['目前資訊不足，不能確認現象來源']))
+  pro.splice(0,pro.length,...[major,...strong,...(court===undefined?[]:[MINORS[court]])].map(x=>cardLabel(x)+' · '+spiritualCue(x)))
+  con.splice(0,con.length,...(negative.length?negative.map(x=>cardLabel(x)+' · '+spiritualCue(x)):['目前資訊不足，不能確認現象來源']))
  }
  if(binary){
   head=verifyOnly?'無法判定有或沒有；牌面不能確認客觀事實':verdict==='尚不明朗'?'牌面訊號不一致，目前不宜下定論':verdict+'（牌面傾向，不是事實判定）'
@@ -1580,7 +1582,7 @@ function interpret(s,q){
   const balance=interaction[dominant][counterpart]+(third===undefined?'':'，同時'+interaction[counterpart][third])
   const parts=s.cards.map((i,j)=>{
    const card=cards[j],value=values(card),meaning=c.kind==='spiritual'?spiritualCue(card):value<0?card.challenge:value>0?card.strength:i>=40?card.core:card.core
-   return {name:rwsName(card),value,meaning,suit:suitOf(i)}
+   return {name:cardLabel(card),value,meaning,suit:suitOf(i)}
   })
   const support=parts.filter(x=>x.value>0),tension=parts.filter(x=>x.value<0),conditional=parts.filter(x=>x.value===0)
   const describe=a=>a.map(x=>x.name+'（'+x.meaning+'）').join('、')
@@ -1611,13 +1613,13 @@ function interpret(s,q){
    }
   }
   const direction=focusCheck?'；回到你關注的'+focusCheck:'；回到'+c.gate
-  synthesis='主景'+rwsName(major)+'（'+major.core+'）定調；'+combined+'。'+relationText+'，'+balance+direction+'。'+(status?'目前先依「'+status+'」調整下一步。':'')
+  synthesis='主景'+cardLabel(major)+'（'+major.core+'）定調；'+combined+'。'+relationText+'，'+balance+direction+'。'+(status?'目前先依「'+status+'」調整下一步。':'')
   if(spatialSelection.length)synthesis+='對應你勾選的功能區，優先觀察'+spatialSelection.join('、')+'。'
   if(Number(q.intent)===4&&!spaceTopic(q.sub)&&!verifyOnly)head=action
   if(binary&&verifyOnly)head='無法判定有或沒有；牌面不能確認客觀事實'
   if(refined){
    const intent=Number(q.intent),text=q.text||'',special=c.kind.startsWith('job')||c.kind==='hiring'||c.kind==='money-help'||c.petCause
-   const el=['火','水','風','土']
+   const el=v6?['山櫻','蓮花','桂竹','稻穗']:['火','水','風','土']
    const elementLine=present.map(i=>el[i]+'×'+counts[i]).join('、')
    const tags=a=>a.map(x=>x.name).join('、')
    const links=[support.length?'助力：'+tags(support):'',tension.length?'牽制：'+tags(tension):'',conditional.length?'條件：'+tags(conditional):''].filter(Boolean).join('；')
@@ -1635,7 +1637,7 @@ function interpret(s,q){
    ]
    const themes=spaceTopic(q.sub)?['採光與活動','舒適與感受','動線與通風','空間及物品安排']:domainElements[c.relation]
    const priority=present.length===1?'著重'+themes[dominant]:counts[dominant]>1?el[dominant]+'較多，'+themes[dominant]+'是重點；配合'+themes[counterpart]:'同時看'+present.map(i=>themes[i]).join('、')
-   synthesis=(amplified?s.ms.map(i=>rwsName(MAJORS[i])).join(' → '):rwsName(major))+'定調：'+major.core+'。'+links+'。'+elementLine+'｜'+priority+'。'
+   synthesis=(amplified?s.ms.map(i=>cardLabel(MAJORS[i])).join(' → '):cardLabel(major))+'定調：'+major.core+'。'+links+'。'+elementLine+'｜'+priority+'。'
    if(tension.length&&support.length)synthesis+='以助力處理牽制，先確認'+c.gate+'。'
    else if(tension.length)synthesis+='先處理牽制，再談推進。'
    else if(support.length)synthesis+='助力需透過'+c.gate+'落實。'
@@ -1696,7 +1698,7 @@ function interpret(s,q){
     head='夢境意象可從記憶、情緒與近期經驗整理，不判定預兆'
     future='對照夢境反覆出現的情節、醒後感受與近期事件'
     if(sit.focus)action+='；重點記下'+focusCheck
-    if(cards.some(x=>x.name==='聖杯六'))synthesis+='聖杯六提示過往記憶，可與主景一起觀照，不是原因判定。'
+    if(cards.some(x=>x.name==='聖杯六'))synthesis+=(v6?'蓮花6':'聖杯六')+'提示過往記憶，可與主景一起觀照，不是原因判定。'
    }
    if(!spaceTopic(q.sub)&&c.kind!=='spiritual'&&!c.petCause&&!binary){
     if(focusCheck)future='觀察重點：'+focusCheck+'；實際進展看'+c.watch.replace(/^是否/,'')
