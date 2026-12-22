@@ -1308,6 +1308,7 @@ function interpret(s,q){
  }
  const detail=i=>{
   const x=MINORS[i],v=values(x)
+  if(modern&&c.kind==='spiritual')return x.core+'。'+spiritualCue(x)+'。'
   if(i>=40&&(c.petCause||c.kind==='spiritual'))return x.core+'。'+implication(x)+'。'
   if(i>=40)return x.core+'；'+x.strength+'。'+x.challenge+'；可留意'+c.actor+'的實際作為。'
   return x.core+'。'+(v<0?x.challenge:v>0?x.strength:x.strength+'；'+x.challenge)+'；'+implication(x)+'。'
