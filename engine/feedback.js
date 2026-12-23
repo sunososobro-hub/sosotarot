@@ -30,13 +30,14 @@ function newRecordId(allowed){
  return allowed?'v181_'+visitor()+'_'+randomHex(8):'local_'+randomHex(12)
 }
 function readingSnapshot(q,s,o){
+ if(s.type==='pair')return [o.head,o.synthesis,...o.groups.flatMap((g,i)=>[PAIR_POSITIONS[i]+'：'+g.summary,g.group.ms.map(m=>themes[m]).join(' → '),...g.group.cards.map(id=>naturalName(id)+'：'+g.o.detail(id))]),o.check,...o.cells.map(([k,v])=>k+'：'+v),'宜：'+o.yes,'忌：'+o.no].join('\n')
  const f=facets(q,s,o)
  return [o.head,...(o.synthesis?[o.synthesis]:[]),s.ms.map(i=>themes[i]).join(' → '),o.scene||meanings[s.ms.at(-1)],...s.cards.map(i=>naturalName(i)+'：'+o.detail(i)),windowNote(q,s,o),...f.cells.map(([k,v])=>k+'：'+v),'宜：'+f.yes,'忌：'+f.no].join('\n')
 }
 function readingBody(o,raw=false,detail=false){
  const q=o.q,s=o.s
  const id=o.id,match=/^v181_([a-f0-9]{16})_/.exec(id)
- return {id,visitor_id:match?match[1]:undefined,category:cats[q.cat],subcategory:(q.sub||'')+(q.subDefault?'（預設）':''),question_type:intents[q.intent]+(q.intentDefault?'（預設）':''),question:raw||q.shareAsk||q.quick?q.text:'',consent:!!(raw||q.shareAsk||q.quick||detail),question_consent:!!(raw||q.shareAsk),observe_days:q.days,major:themes[s.ms.at(-1)],minors:s.cards.map(short),reading:detail?(o.reading||o.summary):'（僅統計，未分享文字）',engine_version:q.engine||'V17',major_sequence:[...s.ms]}
+ return {id,visitor_id:match?match[1]:undefined,category:cats[q.cat],subcategory:(q.sub||'')+(q.subDefault?'（預設）':''),question_type:intents[q.intent]+(q.intentDefault?'（預設）':''),question:raw||q.shareAsk||q.quick?q.text:'',consent:!!(raw||q.shareAsk||q.quick||detail),question_consent:!!(raw||q.shareAsk),observe_days:q.days,major:themes[s.ms.at(-1)],minors:s.cards.map(short),reading:detail?(o.reading||o.summary):'（僅統計，未分享文字）',engine_version:q.engine||'V17',major_sequence:[...s.ms],...(s.type==='pair'?{spread_type:'pair',spread_groups:s.groups.map(g=>({major:g.ms,minor:g.cards,physicalMajors:g.physicalMajors}))}:{})}
 }
 function ratingBody(o,vote,actual=''){
  if(vote==null)return null

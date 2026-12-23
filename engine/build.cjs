@@ -16,5 +16,9 @@ const artStart='// ART ENGINE START\n',artEnd='// ART ENGINE END'
 const ai=html.indexOf(artStart),aj=html.indexOf(artEnd,ai+artStart.length)
 if(ai<0||aj<0)throw Error('art markers absent')
 html=html.slice(0,ai+artStart.length)+art+html.slice(aj)
+const pair=['pair.js','pair-art.js'].map(x=>fs.readFileSync(path.join(__dirname,x),'utf8').trimEnd()).join('\n')+'\n'
+const ps='// PAIR ENGINE START\n',pe='// PAIR ENGINE END',pi=html.indexOf(ps),pj=html.indexOf(pe,pi+ps.length)
+if(pi<0||pj<0)throw Error('pair markers absent')
+html=html.slice(0,pi+ps.length)+pair+html.slice(pj)
 fs.writeFileSync(target,html)
-console.log('V18.6 HTML rebuilt')
+console.log('V19 HTML rebuilt')

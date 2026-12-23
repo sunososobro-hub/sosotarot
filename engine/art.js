@@ -140,7 +140,7 @@ function makeArtPlan(s){
   const start=type==='bamboo'?45:Math.min(width*.25,170)
   for(let i=0;i<ids.length;i++){
    const candidate=()=>{const q=landCandidate(start,max);return {...q,clear:type==='bamboo'?16:25}}
-   const clearView=q=>!(type==='bamboo'&&subject&&['land','perch'].includes(subject.kind)&&q.y>=subject.depth-4&&Math.abs(q.x-subject.x)<subject.w*.56+15)
+   const clearView=q=>!(type==='bamboo'&&subject&&['land','perch','water'].includes(subject.kind)&&q.y>=subject.depth-4&&Math.abs(q.x-subject.x)<subject.w*.56+15)
    let p=choose(candidate,q=>ground(q.x,q.y,32)&&clearView(q),feet)
    if(!p)p=choose(candidate,q=>ground(q.x,q.y,32),feet)
    if(!p)throw Error('No plant habitat')
@@ -416,24 +416,24 @@ function artLeaf(x,y,angle,l,yDepth,r){
  c.restore()
 }
 function artTree(p,r){
- const {x,y,h,dir,apex,perch,flowers}=p
- artShadow(x,y,128,22)
- for(let j=0;j<5;j++)artBranch(x,y-5,x+(j-2)*17,y+5+r()*9,9,r,y)
- const fork={x:x+dir*86,y:y-h*.40}
- artBranch(x,y,fork.x,fork.y,43*artScale(y),r,y,.45)
- artBranch(fork.x,fork.y,apex.x,apex.y,24*artScale(y),r,y,.78)
+ const {x,y,h,dir,apex,perch,flowers}=p,compact=p.group!==undefined,shrink=compact?.60:1
+ artShadow(x,y,128*shrink,22*shrink)
+ for(let j=0;j<5;j++)artBranch(x,y-5,x+(j-2)*17*shrink,y+5+r()*9,9*shrink,r,y)
+ const fork={x:x+dir*86*shrink,y:y-h*.40}
+ artBranch(x,y,fork.x,fork.y,43*artScale(y)*shrink,r,y,.45)
+ artBranch(fork.x,fork.y,apex.x,apex.y,24*artScale(y)*shrink,r,y,.78)
  // A supporting bough joins the trunk, and the animal anchor lies on its end.
- if(p.subject){artBranch(fork.x,fork.y,perch.x,perch.y,16,r,y);artBranch(perch.x,perch.y,perch.x+dir*69,perch.y-18,8,r,y)}
- const anchors=Array.from({length:7},(_,i)=>({x:artClamp(apex.x+dir*((i-3)*59),36,W-36),y:apex.y+32+Math.sin(i*1.4)*70}))
+ if(p.subject){artBranch(fork.x,fork.y,perch.x,perch.y,16*shrink,r,y);artBranch(perch.x,perch.y,perch.x+dir*69*shrink,perch.y-18,8*shrink,r,y)}
+ const anchors=Array.from({length:7},(_,i)=>({x:artClamp(apex.x+dir*((i-3)*59*(compact?.74:1)),36,W-36),y:apex.y+32*shrink+Math.sin(i*1.4)*70*shrink}))
  for(let j=0;j<anchors.length;j++){
   const a=anchors[j],root=j<2?fork:apex
-  artBranch(root.x,root.y,a.x,a.y,5+r()*7,r,y)
+  artBranch(root.x,root.y,a.x,a.y,(5+r()*7)*shrink,r,y)
   // Washes of narrow cherry leaves on twig ends; no uncounted blossoms.
-  for(let m=0;m<6;m++){
-   const ex=artClamp(a.x+(r()-.5)*113,18,W-18),ey=a.y+(r()-.5)*72
+  for(let m=0;m<(compact?3:6);m++){
+   const ex=artClamp(a.x+(r()-.5)*113*shrink,18,W-18),ey=a.y+(r()-.5)*72*shrink
    artBranch(a.x,a.y,ex,ey,1.8+r(),r,y)
    for(let n=0;n<5;n++){
-    const ang=r()*PI*2,rx=ex+(r()-.5)*22,ry=ey+(r()-.5)*17,l=14+r()*19
+    const ang=r()*PI*2,rx=ex+(r()-.5)*22,ry=ey+(r()-.5)*17,l=(14+r()*19)*(compact?.75:1)
     artLeaf(rx,ry,ang,l,y,r)
    }
   }
@@ -471,15 +471,15 @@ function artBamboo(p,r){
    line(ax,ay,ax+(X-px)*.12,ay+(Y-py)*(.05+r()*.23),artRGB(green.map(z=>z*(n%2?.72:1.22)),.24+r()*.12),.5+r()*.65)
   }
   line(X-th*.58,Y+1,X+th*.58,Y+1,dark,Math.max(1,th*.18));line(X-th*.48,Y-1,X+th*.48,Y-1,edge,.65)
-  if(i===8||i>=3&&r()<.55){
+  if(i===8||i>=3&&r()<(p.group!==undefined?.33:.55)){
    for(const direction of (i===8?[-1,1]:[r()<.5?-1:1])){
     const ex=X+direction*(14+r()*38),ey=Y-10-r()*32
-    const subject=artPlan.subject
+    const subject=artPlan.subject||artPlan.objects.find(o=>o.group!==undefined&&['land','water'].includes(o.kind)&&Math.abs(ex-o.x)<o.w*.55&&Math.abs(ey-(o.y-o.w*.54))<o.w*.58)
     // At the depth of a court animal, avoid placing a leaf cluster directly
     // across its most recognizable upper body. Culms may still overlap naturally.
-    const covered=subject&&['land','perch'].includes(subject.kind)&&p.depth>=subject.depth&&Math.abs(ex-subject.x)<subject.w*.56&&Math.abs(ey-(subject.y-subject.w*(subject.kind==='land'?.62:.38)))<subject.w*.42
+    const covered=subject&&['land','perch','water'].includes(subject.kind)&&p.depth>=subject.depth&&Math.abs(ex-subject.x)<subject.w*.56&&Math.abs(ey-(subject.y-subject.w*(subject.kind==='land'?.62:.38)))<subject.w*.42
     line(X,Y,ex,ey,tone,1.5)
-    if(!covered)artStamp('p14',ex,ey,(48+r()*64)*artScale(y),0,direction*(-.24-r()*.64),direction<0,.03,.12,y)
+    if(!covered)artStamp('p14',ex,ey,(48+r()*64)*artScale(y)*(p.group!==undefined?.66:1),0,direction*(-.24-r()*.64),direction<0,.03,.12,y)
    }
   }
   px=X;py=Y
@@ -569,15 +569,15 @@ function artAnimal(p,r){
 }
 function paint(base=null){
  $('resetZoom').hidden=focus<0
- const cacheKey=JSON.stringify([state.seed,state.ms,state.cards,state.view??null,hide])
+ const cacheKey=JSON.stringify([state.seed,state.ms,state.cards,state.groups??null,state.view??null,hide])
  if(!base&&cacheKey===artLastKey){
   ctx.drawImage(artFinished.canvas,0,0);marks=artLastMarks.map(m=>({...m}));c=ctx
  }else{
- marks=[];seed=state.seed;main=state.ms.at(-1);animal=(state.cards.find(id=>id>=40)??39)-40
- artPlan=makeArtPlan(state);mirror=artPlan.mirror
+ marks=[];seed=state.seed;main=state.ms.at(-1);animal=((state.type==='pair'?state.groups.flatMap(g=>g.cards):state.cards).find(id=>id>=40)??39)-40
+ artPlan=state.type==='pair'?makePairPlan(state):makeArtPlan(state);mirror=artPlan.mirror
  scene();artPalette={sky:artSample(700,300),bank:artSample(1360,608),water:artSample(675,780)};artPaper=artPaperTexture()
  for(const im of artSpriteCache.values()){im.width=1;im.height=1}
- artSpriteCache.clear();artBank(artPlan)
+ artSpriteCache.clear();artBank(artPlan);if(state.type==='pair')pairMajorAccents(state)
  if(base){base.save();if(mirror){base.translate(960,0);base.scale(-1,1)}base.drawImage(cv,0,0,960,640);base.restore()}
  ink.clearRect(0,0,W,H);fauna.clearRect(0,0,W,H)
  for(const [i,p] of artPlan.objects.entries()){
@@ -600,7 +600,7 @@ function paint(base=null){
  artFinished.clearRect(0,0,W,H);artFinished.drawImage(cv,0,0);artLastMarks=marks.map(m=>({...m}));artLastKey=cacheKey
  }
 if(focus>=0){
-let id=state.cards[focus]
+let id=(state.type==='pair'?state.groups[pairActive].cards:state.cards)[focus]
 let list=marks.filter(m=>m.id===id)
 if(list.length){
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
