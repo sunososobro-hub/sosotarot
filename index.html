@@ -94,6 +94,7 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 .rws-tag{display:block;font-size:.72rem;font-weight:500;color:#4b615b;line-height:1.35;margin-top:3px;white-space:normal;overflow-wrap:anywhere}.rws-tag[data-suit="0"]{color:#8e3d38}.rws-tag[data-suit="1"]{color:#365e77}.rws-tag[data-suit="2"]{color:#48664b}.rws-tag[data-suit="3"]{color:#856426}
 #timeBlock[hidden],#timeOptional[hidden],#timeLabel[hidden],#timeChoices[hidden]{display:none!important}#timeOptional{display:flex;align-items:center;gap:6px}#timeOptional input{width:auto}
 #situationBlock{margin:12px 0;padding:12px;border:1px solid #d5d9cc;border-radius:12px;background:#f3f5ef}.context-heading{display:flex;justify-content:space-between;align-items:center}.context-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px 12px}.context-fields label{display:block;margin-top:8px}.context-fields select{width:100%;min-width:0}.context-heading small,#spaceBlock small{color:#617267}#spaceChoices{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:5px 0}#spaceChoices button{font-size:.82rem;padding:8px 4px}#spaceChoices button[aria-pressed=true]{background:#315c49;color:#fff}#spaceBlock[hidden],#knownSituation[hidden],#ctxStageField[hidden]{display:none!important}#knownSituation{font-size:.8rem;color:#50685d;margin-top:5px}.synthesis{background:#eaf0e8;border:1px solid #c2cfc2;border-radius:12px;padding:12px 14px;margin-bottom:10px}.synthesis b{color:#275c47;font-size:.88rem}.synthesis p{margin:6px 0 0;line-height:1.65}@media(max-width:450px){#spaceChoices{grid-template-columns:repeat(2,minmax(0,1fr))}.context-fields{gap:6px}}
+#spreadChoice{margin:10px 0}#spreadChoice[hidden],#pairGroups[hidden]{display:none!important}#pairGroups{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin:10px 0}.pair-role{display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;padding:7px 3px;white-space:normal;font-size:13px}.pair-role small{font-size:11px;line-height:1.45;margin-top:4px}.pair-role[aria-pressed=true]{background:#315d4c;color:#fff}.pair-role[aria-pressed=true] small{color:#e9f1e7}#details .pair-scene{grid-template-columns:96px 1fr} @media(max-width:600px){#pairGroups{grid-template-columns:repeat(3,minmax(0,1fr))}.pair-role{padding:8px 4px}}
 </style><main><header><h1>一卦一景</h1><span id="headpath">選問題　›　看畫　›　解景</span><button id="journal">我的卦紀錄</button></header><input id="importFile" type="file" accept=".json,application/json" hidden><small id="importStatus" role="status"></small>
 <section id="qa" hidden><div class="row"><h2>解讀試閱</h2><button id="exitQA">返回</button></div><p>同一組牌比較不同問題，試閱不會存入卦紀錄。</p><div class="row"><select aria-label="領域" id="qc"></select><select id="qi" aria-label="問法"></select><select id="qd" aria-label="期間"></select><select id="qm" aria-label="主景"></select><button id="reroll">換三張小牌</button></div><p id="sample"></p><div id="examples"></div></section><section id="history"  hidden><div class="row"><h2>我的卦紀錄</h2><button id="return">返回</button></div><div id="stats"></div><small>自評分布不代表預測準確率。到期但未評的卦會排在最前面。紀錄只保存在這個瀏覽器，請用同一個檔案開啟。</small><div id="past"></div><button id="export">匯出回饋 JSON</button><button id="importHistory" type="button">匯入卦檔</button><br><small>匯出領域、問法類型、觀察天數、經過天數、牌組與評價，不含原問題或補充文字。由你決定是否分享。</small></section>
 <section id="form"><div class="row"><h2>想問哪件事？</h2><button id="resume" hidden>回到上一卦</button></div>
@@ -109,13 +110,13 @@ background:#3c6b52;color:#fff;font-size:16px;letter-spacing:.35em;cursor:pointer
 <div class="context-fields"><div><label for="ctxWho">當事人</label><select id="ctxWho"></select></div><div id="ctxStageField"><label for="ctxStage">目前狀態</label><select id="ctxStage"></select></div><div><label for="ctxFocus" id="focusLabel">關注重點</label><select id="ctxFocus"></select></div><div><label for="ctxLimit">主要限制</label><select id="ctxLimit"></select></div></div>
 <div id="spaceBlock" hidden><label>家中有的功能區（複選）</label><div id="spaceChoices"></div><small>僅從勾選區域提供檢視方向；未選則不指定位置。</small></div>
 </section>
-<div id="timeBlock" style="margin-top:12px"><label id="timeLabel">想看多久的趨勢？</label><label id="timeOptional" hidden><input type="checkbox" id="limitTime"> 指定觀察期間（選填）</label><div id="timeChoices"><div id="days"></div><small id="range"></small></div></div>
-<label class="statOpt"><input id="statsOptIn" type="checkbox" checked> 同意預設匿名使用統計（可取消）<small>記錄隨機瀏覽器碼、分類、牌組、版本，以及您點選的常見問法；自己打的問題要另外勾選才上傳，解讀文字與補充結果不會自動上傳。</small></label><button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small><div class="row fileActions"><button id="importReading" type="button">匯入卦檔 · 重新解讀</button><small>山水 V18.6 · 解牌 V18.6</small></div></section>
+<div id="spreadChoice" hidden><label for="pairSelect">牌陣</label><select id="pairSelect"><option value="single">山水問心（預設）</option><option value="pair">兩岸觀心</option></select></div><div id="timeBlock" style="margin-top:12px"><label id="timeLabel">想看多久的趨勢？</label><label id="timeOptional" hidden><input type="checkbox" id="limitTime"> 指定觀察期間（選填）</label><div id="timeChoices"><div id="days"></div><small id="range"></small></div></div>
+<label class="statOpt"><input id="statsOptIn" type="checkbox" checked> 同意預設匿名使用統計（可取消）<small>記錄隨機瀏覽器碼、分類、牌組、版本，以及您點選的常見問法；自己打的問題要另外勾選才上傳，解讀文字與補充結果不會自動上傳。</small></label><button class="solid" id="ask" disabled>抽牌看景</button><small id="privacy"></small><div class="row fileActions"><button id="importReading" type="button">匯入卦檔 · 重新解讀</button><small>山水 V18.6 · 解牌 V19</small></div></section>
 <dialog id="unfold" aria-label="山水成畫"><canvas id="scrollArt" width="960" height="640"></canvas><div class="row"><span id="brushStage"></span><button id="fastForward">直接看結果</button></div></dialog>
 <section id="out" hidden><div id="top" role="region" aria-labelledby="headline"><small id="path"></small><div id="query"></div><h2 id="headline"></h2><div id="forecast"></div><div id="knownSituation" hidden></div><div id="replayInfo" hidden></div></div>
 <div class="spread"><figure id="frame"><button id="resetZoom" hidden>回到全景</button><canvas id="painting" width="1536" height="1024"></canvas></figure>
 <div id="dash"><div class="sceneTitle"><div class="d-name" id="name"></div><div id="luck"></div><div id="toolbar" class="row"><button id="save">存畫</button><button id="exportReading" title="下載含原始問題與牌組的 JSON；請妥善保管">匯出卦檔</button></div></div>
-<div id="details"></div><div id="tips"></div></div></div><section id="insight" aria-label="情境分析"></section><div class="foot">
+<div id="pairGroups" hidden aria-label="五個牌位"></div><div id="details"></div><div id="tips"></div></div></div><section id="insight" aria-label="情境分析"></section><div class="foot">
 <div id="legend">僅供自我整理。請以實際通知與可核實資訊為準。</div><section id="feedback"><h3>回頭看，這一卦準嗎？</h3><small id="until"></small><div id="votes"></div><details id="comment"><summary>補充實際結果（選填）</summary><textarea id="note" rows="3" maxlength="400" aria-label="實際結果" placeholder="例如：新人確定會來，但比預期晚兩週。"></textarea></details><details id="shareDetails"><summary>分享原題與詳解（選填）</summary><label><input type="checkbox" id="shareRaw"> 上傳原始問題</label><label><input type="checkbox" id="shareReading"> 上傳完整解讀文字</label><label><input type="checkbox" id="shareActual"> 上傳補充實際結果</label><small>僅送出已選內容，並附分類與牌組；請勿包含姓名或其他個資。</small><button id="sendFeedback" type="button">分享選取內容</button></details><button id="retryStats" type="button" hidden>重試匿名統計</button><small id="uploadStatus" role="status"></small><small role="status" id="saved"></small></section><button id="again">再問一句</button></div></section></main><script>
 (()=>{
 const $=id=>document.getElementById(id),W=1536,H=1024,cv=$('painting'),ctx=cv.getContext('2d'),images={},PI=Math.PI
@@ -282,7 +283,7 @@ function makeArtPlan(s){
   const start=type==='bamboo'?45:Math.min(width*.25,170)
   for(let i=0;i<ids.length;i++){
    const candidate=()=>{const q=landCandidate(start,max);return {...q,clear:type==='bamboo'?16:25}}
-   const clearView=q=>!(type==='bamboo'&&subject&&['land','perch'].includes(subject.kind)&&q.y>=subject.depth-4&&Math.abs(q.x-subject.x)<subject.w*.56+15)
+   const clearView=q=>!(type==='bamboo'&&subject&&['land','perch','water'].includes(subject.kind)&&q.y>=subject.depth-4&&Math.abs(q.x-subject.x)<subject.w*.56+15)
    let p=choose(candidate,q=>ground(q.x,q.y,32)&&clearView(q),feet)
    if(!p)p=choose(candidate,q=>ground(q.x,q.y,32),feet)
    if(!p)throw Error('No plant habitat')
@@ -558,24 +559,24 @@ function artLeaf(x,y,angle,l,yDepth,r){
  c.restore()
 }
 function artTree(p,r){
- const {x,y,h,dir,apex,perch,flowers}=p
- artShadow(x,y,128,22)
- for(let j=0;j<5;j++)artBranch(x,y-5,x+(j-2)*17,y+5+r()*9,9,r,y)
- const fork={x:x+dir*86,y:y-h*.40}
- artBranch(x,y,fork.x,fork.y,43*artScale(y),r,y,.45)
- artBranch(fork.x,fork.y,apex.x,apex.y,24*artScale(y),r,y,.78)
+ const {x,y,h,dir,apex,perch,flowers}=p,compact=p.group!==undefined,shrink=compact?.60:1
+ artShadow(x,y,128*shrink,22*shrink)
+ for(let j=0;j<5;j++)artBranch(x,y-5,x+(j-2)*17*shrink,y+5+r()*9,9*shrink,r,y)
+ const fork={x:x+dir*86*shrink,y:y-h*.40}
+ artBranch(x,y,fork.x,fork.y,43*artScale(y)*shrink,r,y,.45)
+ artBranch(fork.x,fork.y,apex.x,apex.y,24*artScale(y)*shrink,r,y,.78)
  // A supporting bough joins the trunk, and the animal anchor lies on its end.
- if(p.subject){artBranch(fork.x,fork.y,perch.x,perch.y,16,r,y);artBranch(perch.x,perch.y,perch.x+dir*69,perch.y-18,8,r,y)}
- const anchors=Array.from({length:7},(_,i)=>({x:artClamp(apex.x+dir*((i-3)*59),36,W-36),y:apex.y+32+Math.sin(i*1.4)*70}))
+ if(p.subject){artBranch(fork.x,fork.y,perch.x,perch.y,16*shrink,r,y);artBranch(perch.x,perch.y,perch.x+dir*69*shrink,perch.y-18,8*shrink,r,y)}
+ const anchors=Array.from({length:7},(_,i)=>({x:artClamp(apex.x+dir*((i-3)*59*(compact?.74:1)),36,W-36),y:apex.y+32*shrink+Math.sin(i*1.4)*70*shrink}))
  for(let j=0;j<anchors.length;j++){
   const a=anchors[j],root=j<2?fork:apex
-  artBranch(root.x,root.y,a.x,a.y,5+r()*7,r,y)
+  artBranch(root.x,root.y,a.x,a.y,(5+r()*7)*shrink,r,y)
   // Washes of narrow cherry leaves on twig ends; no uncounted blossoms.
-  for(let m=0;m<6;m++){
-   const ex=artClamp(a.x+(r()-.5)*113,18,W-18),ey=a.y+(r()-.5)*72
+  for(let m=0;m<(compact?3:6);m++){
+   const ex=artClamp(a.x+(r()-.5)*113*shrink,18,W-18),ey=a.y+(r()-.5)*72*shrink
    artBranch(a.x,a.y,ex,ey,1.8+r(),r,y)
    for(let n=0;n<5;n++){
-    const ang=r()*PI*2,rx=ex+(r()-.5)*22,ry=ey+(r()-.5)*17,l=14+r()*19
+    const ang=r()*PI*2,rx=ex+(r()-.5)*22,ry=ey+(r()-.5)*17,l=(14+r()*19)*(compact?.75:1)
     artLeaf(rx,ry,ang,l,y,r)
    }
   }
@@ -613,15 +614,15 @@ function artBamboo(p,r){
    line(ax,ay,ax+(X-px)*.12,ay+(Y-py)*(.05+r()*.23),artRGB(green.map(z=>z*(n%2?.72:1.22)),.24+r()*.12),.5+r()*.65)
   }
   line(X-th*.58,Y+1,X+th*.58,Y+1,dark,Math.max(1,th*.18));line(X-th*.48,Y-1,X+th*.48,Y-1,edge,.65)
-  if(i===8||i>=3&&r()<.55){
+  if(i===8||i>=3&&r()<(p.group!==undefined?.33:.55)){
    for(const direction of (i===8?[-1,1]:[r()<.5?-1:1])){
     const ex=X+direction*(14+r()*38),ey=Y-10-r()*32
-    const subject=artPlan.subject
+    const subject=artPlan.subject||artPlan.objects.find(o=>o.group!==undefined&&['land','water'].includes(o.kind)&&Math.abs(ex-o.x)<o.w*.55&&Math.abs(ey-(o.y-o.w*.54))<o.w*.58)
     // At the depth of a court animal, avoid placing a leaf cluster directly
     // across its most recognizable upper body. Culms may still overlap naturally.
-    const covered=subject&&['land','perch'].includes(subject.kind)&&p.depth>=subject.depth&&Math.abs(ex-subject.x)<subject.w*.56&&Math.abs(ey-(subject.y-subject.w*(subject.kind==='land'?.62:.38)))<subject.w*.42
+    const covered=subject&&['land','perch','water'].includes(subject.kind)&&p.depth>=subject.depth&&Math.abs(ex-subject.x)<subject.w*.56&&Math.abs(ey-(subject.y-subject.w*(subject.kind==='land'?.62:.38)))<subject.w*.42
     line(X,Y,ex,ey,tone,1.5)
-    if(!covered)artStamp('p14',ex,ey,(48+r()*64)*artScale(y),0,direction*(-.24-r()*.64),direction<0,.03,.12,y)
+    if(!covered)artStamp('p14',ex,ey,(48+r()*64)*artScale(y)*(p.group!==undefined?.66:1),0,direction*(-.24-r()*.64),direction<0,.03,.12,y)
    }
   }
   px=X;py=Y
@@ -711,15 +712,15 @@ function artAnimal(p,r){
 }
 function paint(base=null){
  $('resetZoom').hidden=focus<0
- const cacheKey=JSON.stringify([state.seed,state.ms,state.cards,state.view??null,hide])
+ const cacheKey=JSON.stringify([state.seed,state.ms,state.cards,state.groups??null,state.view??null,hide])
  if(!base&&cacheKey===artLastKey){
   ctx.drawImage(artFinished.canvas,0,0);marks=artLastMarks.map(m=>({...m}));c=ctx
  }else{
- marks=[];seed=state.seed;main=state.ms.at(-1);animal=(state.cards.find(id=>id>=40)??39)-40
- artPlan=makeArtPlan(state);mirror=artPlan.mirror
+ marks=[];seed=state.seed;main=state.ms.at(-1);animal=((state.type==='pair'?state.groups.flatMap(g=>g.cards):state.cards).find(id=>id>=40)??39)-40
+ artPlan=state.type==='pair'?makePairPlan(state):makeArtPlan(state);mirror=artPlan.mirror
  scene();artPalette={sky:artSample(700,300),bank:artSample(1360,608),water:artSample(675,780)};artPaper=artPaperTexture()
  for(const im of artSpriteCache.values()){im.width=1;im.height=1}
- artSpriteCache.clear();artBank(artPlan)
+ artSpriteCache.clear();artBank(artPlan);if(state.type==='pair')pairMajorAccents(state)
  if(base){base.save();if(mirror){base.translate(960,0);base.scale(-1,1)}base.drawImage(cv,0,0,960,640);base.restore()}
  ink.clearRect(0,0,W,H);fauna.clearRect(0,0,W,H)
  for(const [i,p] of artPlan.objects.entries()){
@@ -742,7 +743,7 @@ function paint(base=null){
  artFinished.clearRect(0,0,W,H);artFinished.drawImage(cv,0,0);artLastMarks=marks.map(m=>({...m}));artLastKey=cacheKey
  }
 if(focus>=0){
-let id=state.cards[focus]
+let id=(state.type==='pair'?state.groups[pairActive].cards:state.cards)[focus]
 let list=marks.filter(m=>m.id===id)
 if(list.length){
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
@@ -815,7 +816,7 @@ function quickQuestions(sub,i,example){
  if($('q').value===pickedQuick)$('q').value=''
  pickedQuick=''
  $('quick').replaceChildren()
- ;(list?list.map(p=>p[0]):[example]).forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('q').value=pickedQuick=t;touched={sub:true,intent:true};$('q').setCustomValidity('')};$('quick').appendChild(b)})
+ ;(list?list.map(p=>p[0]):[example]).forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{$('q').value=pickedQuick=t;touched={sub:true,intent:true};$('q').setCustomValidity('');syncPairChoice()};$('quick').appendChild(b)})
 }
 function suggested(){
  const hiring=$('sub').value==='招募補人',i=$('intent').selectedIndex
@@ -826,7 +827,7 @@ function suggested(){
  $('q').placeholder=v
  previousSuggestion=v
  quickQuestions($('sub').value,i,v)
- updateTime();$('q').setCustomValidity('')
+ updateTime();$('q').setCustomValidity('');syncPairChoice()
 }
 function resetGoals(){
  const old=+$('goal').value||0
@@ -837,7 +838,7 @@ function resetGoals(){
 function choose(d){
  cat=d;Array.from($('areas').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===d))
  $('sub').innerHTML=opt(QTREE[cats[d]].concat(d===8?[]:['其他']))
- $('stage').selectedIndex=0;$('goal').value='0';$('q').value='';$('limitTime').checked=false;renderSituation(true);resetGoals()
+ $('stage').selectedIndex=0;$('goal').value='0';$('q').value='';$('limitTime').checked=false;renderSituation(true);resetGoals();syncPairChoice(true)
 }
 function renderSituation(reset=false){
  const sub=$('sub').value,schema=V18.situationSchema(cat,sub)
@@ -1999,7 +2000,216 @@ function windowNote(q,s,o){return o.check}
 return {labelFor,context,interpret,facets,windowNote,MAJORS,MINORS,TOPIC_ROWS,PRESETS,rwsName,situationSchema,cleanSituation,situationText}
 })()
 // V18 ENGINE END
-function interpret(s,q){return q.engine==='V17'?interpret17(s,q):V18.interpret(s,q)}
+// PAIR ENGINE START
+// V19 · 兩岸觀心 — one shared physical deck, five fixed positions.
+const PAIR_ENGINE='V19'
+const PAIR_POSITIONS=['我的心境','對方心境','關係現況','關係阻力','未來走向']
+const PAIR_TOPICS=['戀愛','曖昧','暗戀','復合','婚姻','分手','遠距離','第三者']
+function pairEligible(q){
+ if(q.cat!==0||!PAIR_TOPICS.includes(q.sub))return false
+ if(['我在協助他人','我在觀察他人的事情'].includes(q.situation?.who))return false
+ const t=(q.text||'').replaceAll('其他','')
+ if(/還沒(?:有)?(?:認識|遇到)|沒有(?:特定|喜歡的)?對象|尚未有對象|未來(?:的)?(?:另一半|對象)|下一任|何時脫單|什麼時候脫單|桃花運|何時遇到|遇見真愛/.test(t))return false
+ return ['曖昧','暗戀','復合','分手','遠距離','婚姻','第三者'].includes(q.sub)||q.situation?.who==='我與對方'||/對方|另一半|男友|女友|男朋友|女朋友|伴侶|老公|老婆|前任|喜歡的人|曖昧對象|暗戀對象|心儀|[他她]/.test(t)
+}
+function drawPair(random=Math.random){
+ const majors=seq(44),minors=seq(56),seed=Math.floor(random()*4294967296)
+ const take=(pool,eligible=()=>true)=>{
+  const choices=pool.filter(eligible)
+  const id=choices[Math.floor(random()*choices.length)]
+  if(id===undefined)throw Error('牌庫已空')
+  pool.splice(pool.indexOf(id),1);return id
+ }
+ const groups=PAIR_POSITIONS.map((_,i)=>{
+  const physicalMajors=[take(majors)]
+  while(amp(physicalMajors.at(-1)%22))physicalMajors.push(take(majors))
+  const ms=physicalMajors.map(x=>x%22),cards=[]
+  while(cards.length<3)cards.push(take(minors,id=>id<40||!cards.some(x=>x>=40)))
+  return {m:ms[0],ms,cards,physicalMajors,seed:(seed+Math.imul(i+1,2654435761))>>>0}
+ })
+ return {...groups[2],type:'pair',groups,seed}
+}
+function validPairSpread(s){
+ const int=(n,lo,hi)=>Number.isInteger(n)&&n>=lo&&n<=hi
+ if(s?.type!=='pair'||!int(s.seed,0,4294967295)||!Array.isArray(s.groups)||s.groups.length!==5)return false
+ const seenM=new Set(),seenS=new Set()
+ for(const g of s.groups){
+  if(!g||!Array.isArray(g.physicalMajors)||!Array.isArray(g.ms)||!Array.isArray(g.cards)||g.physicalMajors.length!==g.ms.length||g.ms.length<1||g.ms.length>5||g.m!==g.ms[0]||!int(g.seed,0,4294967295)||!g.ms.slice(0,-1).every(amp)||amp(g.ms.at(-1))||g.cards.length!==3||g.cards.filter(x=>x>=40).length>1)return false
+  for(const [i,p] of g.physicalMajors.entries()){
+   if(!int(p,0,43)||seenM.has(p)||g.ms[i]!==p%22)return false
+   seenM.add(p)
+  }
+  for(const n of g.cards){if(!int(n,0,55)||seenS.has(n))return false;seenS.add(n)}
+ }
+ return true
+}
+function pairCanonical(s){
+ if(!validPairSpread(s))throw Error('兩岸觀心卦檔的實體牌有重複或不完整。')
+ const groups=s.groups.map(g=>({m:g.m,ms:[...g.ms],cards:[...g.cards],physicalMajors:[...g.physicalMajors],seed:g.seed}))
+ return {...groups[2],type:'pair',groups,seed:s.seed}
+}
+function pairLabel(id){return id>=40?animals[id-40]:flowers[id/10|0]+(id%10+1)}
+function pairInterpret(s,q){
+ const groups=s.groups.map((g,i)=>{
+  const o=V18.interpret(g,{...q,engine:'V18.6',intent:[8,8,2,3,q.intent][i]})
+  const m=V18.MAJORS[g.ms.at(-1)],cards=g.cards.map(x=>V18.MINORS[x])
+  const support=cards.filter(x=>x.value>0).sort((a,b)=>b.value-a.value)[0]
+  const constraint=cards.slice().sort((a,b)=>a.value-b.value)[0]
+  const mood=themes[m.id]+'：'+m.core
+  const hints=[
+   mood+'。可回頭看自己是否把「'+m.strength+'」當成期待，以及是否受「'+constraint.challenge+'」影響。',
+   mood+'。象徵可能的互動姿態是「'+m.strength+'」，同時留意「'+constraint.challenge+'」。不能據此認定對方心意。',
+   mood+'。'+(support?pairLabel(support.id)+'提示'+support.strength+'，但仍須看':'先確認')+o.watch+'。',
+   mood+'。'+pairLabel(constraint.id)+'提示「'+constraint.challenge+'」；'+(support?'可用'+pairLabel(support.id)+'所代表的'+support.strength+'來應對。':'先避免加重壓力。'),
+   mood+'。'+(o.score>=.3?'有推進的象徵條件':o.score<=-.3?'走向仍有牽制':'暫未見單一明確走向')+'；'+o.trend+'。'
+  ]
+  return {group:g,o,m,support,constraint,summary:hints[i]}
+ })
+ const [own,other,now,block,future]=groups
+ const original=V18.interpret(s.groups[2],{...q,engine:'V18.6'}),stage=original.inference?.stage
+ const blocked=['stopped','closed','waiting'].includes(stage)||q.sub==='復合'
+ const difference=own.o.score-other.o.score
+ const contrast=Math.abs(difference)>=.65?'兩岸的牌面步調有落差':'兩岸牌面步調較接近，但仍需實際確認'
+ const head=stage==='stopped'?'尊重對方停止聯絡的界線':stage==='closed'||q.sub==='復合'?'不預設關係能重啟，先確認雙方意願':stage==='waiting'?'先等對方明確回應，不重複邀約':q.intent===0?'時機取決於雙向回應，確切日期尚無法判定':q.intent===9?'牌面不能替對方作是非判定':future.o.score>.3&&now.o.score>=-.3?'關係有發展空間，仍須確認雙方意願':future.o.score<-.3?'關係發展仍有牽制，先看實際互動是否改善':'關係尚未明朗，先觀察雙向互動'
+ const action=blocked?original.yes:V18.interpret(s.groups[3],{...q,engine:'V18.6',intent:4}).yes
+ const synthesis=contrast+'。現況「'+themes[now.m.id]+'」與阻力「'+themes[block.m.id]+'」提示'+block.constraint.challenge+'；未來「'+themes[future.m.id]+'」'+(future.o.score>=.3?'有助力':future.o.score<=-.3?'仍受牽制':'尚待條件')+'，不能跨過對方意願。'+(blocked?'依目前已知界線行動。':'先以'+original.inference.watch+'作為進展依據。')
+ const watch=blocked?original.inference.watch:original.inference?.watch||'雙方是否有持續、自願的互動'
+ const cells=[['當前處境',now.summary],['未來走勢',future.summary],['有利因素',groups.filter(g=>g.support).map(g=>pairLabel(g.support.id)+' · '+g.support.strength).slice(0,3).join('；')||'仍待實際互動確認','good'],['不利因素',block.summary,'bad'],['牌面風險提示',['','低','偏低','中等','偏高','高'][Math.max(now.o.risk,block.o.risk)]],['行動時機',blocked?original.cells.find(x=>x[0]==='行動時機')?.[1]||original.condition:future.o.speed<-.25?'先觀察對方回應，不急於承諾':'依雙方自願的下一步安排']]
+ return {...original,head,idx:future.o.idx,verdict:q.intent===9?'無法判定':null,synthesis,groups,cells,yes:action,no:original.no,check:(q.days?q.days+' 天內｜':'觀察線索｜')+watch+'；不代表完成日期。'}
+}
+let pairActive=2
+function syncPairChoice(reset=false){
+ const ok=pairEligible({cat,sub:$('sub').value,text:$('q').value,situation:{who:$('ctxWho').value}})
+ $('spreadChoice').hidden=!ok
+ if(!ok||reset)$('pairSelect').value='single'
+}
+function pairSelected(){return !$('spreadChoice').hidden&&$('pairSelect').value==='pair'}
+function displayPair(s,q,o){
+ $('path').textContent=cats[q.cat]+' › '+q.sub+' › '+intents[q.intent]+' › 兩岸觀心'
+ $('query').textContent=q.text;$('headline').textContent=o.head+'。'
+ const given=V18.situationText(V18.cleanSituation(q.situation,q.cat,q.sub));$('knownSituation').hidden=!given;$('knownSituation').textContent=given?'已知情境：'+given:''
+ $('forecast').textContent=q.days?'未來 '+q.days+' 天 · '+q.date.range+' ｜ 觀察雙向互動':'不限定期間 · 依目前牌面解讀'
+ $('name').textContent='《兩岸觀心》';$('luck').textContent=o.verdict||['大凶','偏凶','中平','偏吉','大吉'][o.idx];$('luck').setAttribute('data-level',o.verdict?2:o.idx)
+ const host=$('pairGroups');host.hidden=false;host.replaceChildren()
+ for(const [i,g] of o.groups.entries()){
+  const b=document.createElement('button');b.className='pair-role';b.setAttribute('aria-pressed',i===pairActive)
+  const name=document.createElement('b');name.textContent=PAIR_POSITIONS[i]
+  const scene=document.createElement('small');scene.textContent=g.group.ms.map(k=>themes[k]).join(' → ')
+  b.appendChild(name);b.appendChild(scene);b.onclick=()=>{pairActive=i;focus=-1;paint();displayPair(s,q,o)}
+  host.appendChild(b)
+ }
+ const details=$('details');details.replaceChildren()
+ const group=o.groups[pairActive],g=group.group
+ const sky=document.createElement('button');sky.className='pair-scene'
+ sky.innerHTML='<b>'+PAIR_POSITIONS[pairActive]+'<small class="rws-tag">'+g.ms.map(i=>V18.rwsName(V18.MAJORS[i])).join(' → ')+'</small></b><span>'+group.summary+'</span>'
+ sky.onclick=()=>{focus=-1;paint();displayPair(s,q,o)};details.appendChild(sky)
+ for(const [j,id] of g.cards.entries()){
+  const row=document.createElement('button'),key=id>=40?'a'+(id-40):['p8','p0','p14','p12'][id/10|0]
+  row.innerHTML='<img alt="" src="'+images[key].src+'"><b>'+naturalName(id)+'<small class="rws-tag">'+V18.rwsName(V18.MINORS[id])+'</small></b><span>'+group.o.detail(id)+'</span>'
+  row.setAttribute('aria-pressed',focus===j);row.onclick=()=>{focus=focus===j?-1:j;paint();Array.from(details.children).slice(1).forEach((x,k)=>x.setAttribute('aria-pressed',focus===k));$('frame').scrollIntoView({behavior:'smooth',block:'center'})};details.appendChild(row)
+ }
+ $('tips').textContent=o.check
+ $('insight').innerHTML='<div class="synthesis"><b>五景合讀</b><p>'+o.synthesis+'</p></div><div class="d-grid">'+o.cells.map(([k,v,style])=>'<div class="d-cell '+(style||'')+'"><div class="d-lab">'+k+'</div><div class="d-val">'+v+'</div></div>').join('')+'<div class="d-cell good"><div class="d-lab">✓ 宜</div><div class="d-val">'+o.yes+'</div></div><div class="d-cell bad"><div class="d-lab">× 忌</div><div class="d-val">'+o.no+'</div></div></div>'
+ cv.setAttribute('aria-label','兩岸觀心，'+s.groups.map((g,i)=>PAIR_POSITIONS[i]+'：'+g.ms.map(k=>themes[k]).join('、')+'，'+g.cards.map(naturalName).join('、')).join('；'))
+}
+// Shared landscape, five soft depth/shore preferences (not five panels).
+const PAIR_ZONES=[{x:275,y:690},{x:1240,y:720},{x:760,y:735},{x:1150,y:915},{x:420,y:915}]
+function makePairPlan(s){
+ const r=rng(s.seed^792813),phase=r()*6.28
+ const banks=[{side:1,width:550+r()*125,top:585+r()*40,slope:330+r()*95},{side:-1,width:520+r()*135,top:585+r()*37,slope:350+r()*90}]
+ const shore=(x,b)=>{const u=(b.side===1?x:W-x)/b.width;return b.top+b.slope*Math.max(0,u)**1.55+14*Math.sin(u*5+phase)*Math.sin(Math.min(1,u)*PI)+5*Math.sin(x*.039)}
+ const ground=(x,y,m=0)=>banks.some(b=>y>=shore(x,b)+m)
+ const openWater=(x,y,m=0)=>x>145+m&&x<W-35-m&&y>525+m&&y<H-15-m&&(x<765-m||y>744+m)&&!banks.some(b=>y+m>=shore(x,b))
+ const objects=[],trees=[],lilies=[],feet=[],waterUsed=[],canopy=[],air=[]
+ function select(zone,make,valid,used){
+  let best=null,score=-Infinity
+  for(let i=0;i<320;i++){
+   const p=make(i);if(!valid(p))continue
+   const space=used.length?Math.min(...used.map(o=>artDistance(p,o)/(p.clear+o.clear))):2
+   const preference=Math.hypot((p.x-zone.x)/610,(p.y-zone.y)/350)
+   const v=Math.min(2,space)-preference*.44
+   if(v>score){best=p;score=v}
+  }
+  if(!best)throw Error('兩岸觀心：找不到合理棲地')
+  return best
+ }
+ const land=(z,clear,plant=false)=>select(z,()=>{const x=52+r()*(W-104),y=620+r()*365;return{x,y,clear}},p=>p.x>clear+9&&p.x<W-clear-9&&ground(p.x,p.y,35)&&(!plant||!objects.some(o=>['land','water'].includes(o.kind)&&p.y>o.depth-20&&p.y<o.depth+145&&Math.abs(p.x-o.x)<o.w*.70+clear)),feet)
+ const wet=(z,w,margin=.74)=>select(z,()=>({x:180+r()*(W-360),y:555+r()*425,w,clear:w*.66}),p=>openWater(p.x,p.y,w*margin),waterUsed)
+ const zone=i=>({...PAIR_ZONES[i],x:PAIR_ZONES[i].x+(r()-.5)*80,y:PAIR_ZONES[i].y+(r()-.5)*45})
+ const groups=s.groups.map((g,i)=>({g,z:zone(i),i,counts:artCounts(g.cards),k:(g.cards.find(x=>x>=40)??39)-40}))
+ // Put larger fauna and tree roots in place before competing small plants.
+ for(const {g,z,i,counts,k} of groups){
+  const kind=k<0?'none':k>=4&&k<=7?'water':[3,8,9].includes(k)?'perch':[10,11].includes(k)?'air':'land'
+  if(kind==='land'){
+   const size=({0:164,1:118,2:186,12:169,13:146,14:172,15:71})[k],p=land(z,size*.52),w=size*artScale(p.y)*.84
+   const a={...p,w,id:k+40,k,group:i,kind,flip:p.x<W/2?k!==15:k===15,depth:p.y};objects.push(a);feet.push(a)
+  }
+  if(kind==='water'){
+   const w=[172,151,130,145][k-4]*.88,p=wet(z,w,.5),a={...p,k,id:k+40,group:i,kind,flip:p.x>W/2,depth:p.y};objects.push(a);waterUsed.push(a)
+  }
+  if(counts[0].length||kind==='perch'){
+   const p=land(z,82,true),dir=p.x<W/2?1:-1,h=(250+r()*70)*artScale(p.y)
+   const x=p.x,y=p.y,apex={x:artClamp(x+dir*90,130,W-130),y:y-h},perch={x:artClamp(x+dir*148,120,W-120),y:y-h*.53}
+   const tree={...p,kind:'tree',group:i,h,dir,apex,perch,depth:y-2,flowers:[]}
+   if(kind==='perch')tree.subject={...perch,id:40+k,k,group:i,w:({3:72,8:108,9:95})[k]*artScale(y),kind,flip:dir<0,depth:y-1}
+   for(const id of counts[0]){
+    const f=select(apex,()=>{const w=(22+r()*11)*artScale(y);return{x:apex.x+(r()-.5)*270,y:apex.y+(r()-.4)*140,w,clear:w*.60}},p=>p.x>30&&p.x<W-30&&p.y>35&&p.y<y-85&&(!tree.subject||Math.hypot(p.x-perch.x,p.y-perch.y+tree.subject.w*.5)>tree.subject.w*.65),canopy)
+    tree.flowers.push({...f,id});canopy.push(f)
+   }
+   objects.push(tree);trees.push(tree);feet.push(tree)
+  }
+ }
+ for(const {z,i,counts,k} of groups){
+  for(const [kind,ids] of [['bamboo',counts[2]],['rice',counts[3]]])for(const id of ids){
+   const p=land(z,kind==='bamboo'?16:20,true),scale=artScale(p.y),h=(kind==='bamboo'?180+r()*105:80+r()*37)*scale
+   const a={...p,kind,id,group:i,depth:p.y,h,w:(kind==='bamboo'?6+r()*5:30+r()*10)*scale,lean:(r()-.5)*(kind==='bamboo'?40:25)}
+   objects.push(a);feet.push(a)
+  }
+  for(const id of counts[1]){
+   const w=(39+r()*18)*(z.y>800?1:.80),p=wet(z,w),a={...p,kind:'lotus',id,group:i,depth:p.y};objects.push(a);lilies.push(a);waterUsed.push(a)
+  }
+  if(k===10||k===11){
+   let p
+   const f=lilies.find(f=>f.group===i)||trees.find(t=>t.group===i)?.flowers[0]
+   if(k===11&&f)p={x:f.x+f.w*.52,y:f.y-f.w*.67,w:31,depth:(f.depth||z.y)+.02}
+   else p=select({x:z.x,y:365},()=>({x:225+r()*1090,y:150+r()*350,w:k===10?76:34,clear:55,depth:450}),p=>p.x>100&&p.x<W-100,air)
+   objects.push({...p,id:k+40,k,group:i,kind:'air',flip:r()<.5});air.push(p)
+  }
+ }
+ objects.sort((a,b)=>a.depth-b.depth)
+ return {layout:'兩岸長卷',mirror:false,native:false,banks,ground,openWater,shore,objects,subject:null,trees,lilies}
+}
+// One weather system. Secondary majors are local pigment, mist, light or
+// water rhythms — never five incompatible skies or a second physical sun.
+function pairMajorAccents(s){
+ c=ctx
+ const tones=['#f2e7c6','#ffe7a1','#b6dce5','#d8e9b7','#df8f62','#ddd5b8','#e9c9bd','#def1ef','#d98e70','#c5d7e1','#f7e2ad','#f5f0dd','#e0dfdf','#bac9d3','#f0d6ac','#916b80','#b6b5c7','#c9daed','#bdc8e2','#ffe5a1','#fff1bf','#e2daa2']
+ for(let i=0;i<5;i++){
+  if(i===2)continue
+  const z=PAIR_ZONES[i],ids=s.groups[i].ms
+  for(const m of ids){
+   const r=rng(s.seed^((i+1)*4193+m*597)),x=z.x,y=i<2?304:z.y-105,t=tones[m]
+   const a=night?.30:.32
+   c.save();c.globalAlpha=a
+   if([0,2,9,12,13,14,15,18].includes(m)){
+    for(let j=0;j<6;j++)glow(x+(r()-.5)*180,y+(r()-.5)*100,145+r()*100,18+r()*28,t+'a0')
+   }else if([6,7,11,21].includes(m)){
+    for(let j=0;j<12;j++){const xx=x+(r()-.5)*210,yy=y+35+r()*150;line(xx,yy,xx+18+r()*72,yy+r()*3,t+'80',1+r()*3)}
+   }else if(m===19){
+    glow(x,y,240,155,'#ffe7a1');glow(x,z.y-55,185,70,'#ffdb94a0')
+   }else if(m===17){
+    for(let j=0;j<8;j++)glow(x+(r()-.5)*180,y-80+r()*80,12,12,t+'b0')
+   }else if(m===16){
+    for(let j=0;j<4;j++)glow(x+20*j,y+j*16,48,32,t+'90')
+   }else {
+    glow(x,y,215,130,t+'d0');glow(x,y+150,120,195,t+'65')
+   }
+   c.restore()
+  }
+ }
+}
+// PAIR ENGINE END
+function interpret(s,q){return s.type==='pair'?pairInterpret(s,q):q.engine==='V17'?interpret17(s,q):V18.interpret(s,q)}
 function facets(q,s,o){return q.engine==='V17'?facets17(q,s,o):V18.facets(q,s,o)}
 function windowNote(q,s,o){return q.engine==='V17'?windowNote17(q,s,o):V18.windowNote(q,s,o)}
 function panel(q,s,o){
@@ -2014,6 +2224,8 @@ function panel(q,s,o){
 }
 function display(){
  const q=last,s=state,o=interpret(s,q),m=s.ms.at(-1)
+ if(s.type==='pair'){displayPair(s,q,o);return}
+ $('pairGroups').hidden=true
  const text=(id,v)=>$(id).textContent=v
  text('path',cats[q.cat]+' › '+q.sub+(q.goal?' › '+goals[q.goal]:'')+' › '+intents[q.intent])
  text('query',q.text);text('headline',o.head+'。')
@@ -2105,7 +2317,7 @@ function openDraw(){
  const duration=selectedDays($('intent').selectedIndex,$('limitTime').checked,days)
  last={engine:CURRENT_ENGINE,goal:$('phase').hidden?0:+$('goal').value||0,days:duration,date:period(duration),cat:cat,sub:sub,intent:$('intent').selectedIndex,text:text||question(sub,$('intent').selectedIndex,+$('goal').value||0),situation:getSituation(),hire,phase:$('phase').hidden?0:$('stage').selectedIndex,quick:!!pickedQuick&&text===pickedQuick,shareAsk:$('shareAsk').checked,subDefault:!touched.sub,intentDefault:!touched.intent}
  $('shareAsk').checked=false
- state=randomDeal(false)
+ syncPairChoice();if(pairSelected()){last.engine=PAIR_ENGINE;state=drawPair();pairActive=2}else state=randomDeal(false)
  const animate=typeof requestAnimationFrame==='function'&&typeof $('unfold').showModal==='function'&&!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
  const base=animate?sketchCanvas():null
  focus=-1;hide=false;paint(base);display();remember()
@@ -2127,7 +2339,7 @@ function initJournal(){
  $('return').onclick=()=>{$('history').hidden=true;$('out').hidden=!previous;$('form').hidden=previous}
  $('note').oninput=()=>{if(current){current.note=$('note').value;current.updated=Date.now();persist();statusText()}}
  $('export').onclick=()=>{
- let data=records.filter(o=>o.vote!=null).map(o=>({domain:cats[o.q.cat],questionType:intents[o.q.intent],days:o.q.days,daysElapsed:o.dayVoted-o.day,major:o.s.ms.map(i=>themes[i]),minor:o.s.cards.map(short),feedback:answers[o.vote]}))
+ let data=records.filter(o=>o.vote!=null).map(o=>({domain:cats[o.q.cat],questionType:intents[o.q.intent],days:o.q.days,daysElapsed:o.dayVoted-o.day,major:o.s.ms.map(i=>themes[i]),minor:o.s.cards.map(short),...(o.s.type==='pair'?{spread_type:'pair',groups:o.s.groups.map(g=>({major:g.ms.map(i=>themes[i]),minor:g.cards.map(short),physicalMajors:g.physicalMajors}))}:{}),feedback:answers[o.vote]}))
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download='OneDraw-feedback.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
  }
  document.addEventListener('visibilitychange',()=>{if(!document.hidden){badge();if(!$('history').hidden)listPast();else if(current)statusText()}})
@@ -2176,13 +2388,14 @@ function newRecordId(allowed){
  return allowed?'v181_'+visitor()+'_'+randomHex(8):'local_'+randomHex(12)
 }
 function readingSnapshot(q,s,o){
+ if(s.type==='pair')return [o.head,o.synthesis,...o.groups.flatMap((g,i)=>[PAIR_POSITIONS[i]+'：'+g.summary,g.group.ms.map(m=>themes[m]).join(' → '),...g.group.cards.map(id=>naturalName(id)+'：'+g.o.detail(id))]),o.check,...o.cells.map(([k,v])=>k+'：'+v),'宜：'+o.yes,'忌：'+o.no].join('\n')
  const f=facets(q,s,o)
  return [o.head,...(o.synthesis?[o.synthesis]:[]),s.ms.map(i=>themes[i]).join(' → '),o.scene||meanings[s.ms.at(-1)],...s.cards.map(i=>naturalName(i)+'：'+o.detail(i)),windowNote(q,s,o),...f.cells.map(([k,v])=>k+'：'+v),'宜：'+f.yes,'忌：'+f.no].join('\n')
 }
 function readingBody(o,raw=false,detail=false){
  const q=o.q,s=o.s
  const id=o.id,match=/^v181_([a-f0-9]{16})_/.exec(id)
- return {id,visitor_id:match?match[1]:undefined,category:cats[q.cat],subcategory:(q.sub||'')+(q.subDefault?'（預設）':''),question_type:intents[q.intent]+(q.intentDefault?'（預設）':''),question:raw||q.shareAsk||q.quick?q.text:'',consent:!!(raw||q.shareAsk||q.quick||detail),question_consent:!!(raw||q.shareAsk),observe_days:q.days,major:themes[s.ms.at(-1)],minors:s.cards.map(short),reading:detail?(o.reading||o.summary):'（僅統計，未分享文字）',engine_version:q.engine||'V17',major_sequence:[...s.ms]}
+ return {id,visitor_id:match?match[1]:undefined,category:cats[q.cat],subcategory:(q.sub||'')+(q.subDefault?'（預設）':''),question_type:intents[q.intent]+(q.intentDefault?'（預設）':''),question:raw||q.shareAsk||q.quick?q.text:'',consent:!!(raw||q.shareAsk||q.quick||detail),question_consent:!!(raw||q.shareAsk),observe_days:q.days,major:themes[s.ms.at(-1)],minors:s.cards.map(short),reading:detail?(o.reading||o.summary):'（僅統計，未分享文字）',engine_version:q.engine||'V17',major_sequence:[...s.ms],...(s.type==='pair'?{spread_type:'pair',spread_groups:s.groups.map(g=>({major:g.ms,minor:g.cards,physicalMajors:g.physicalMajors}))}:{})}
 }
 function ratingBody(o,vote,actual=''){
  if(vote==null)return null
@@ -2248,9 +2461,9 @@ const PORTABLE_SCHEMA='sosotarot.reading',PORTABLE_VERSION=1
 const medicalQuery=/醫療|健康|生病|癌症|用藥|診斷|病情|手術|懷孕|治療/
 function portableReading(o){
  const q=o.q,s=o.s
- return {schema:PORTABLE_SCHEMA,version:PORTABLE_VERSION,engine:q.engine||'V17',originalEngine:o.sourceEngine||q.engine||'V17',drawnDay:o.day,
+ return {schema:PORTABLE_SCHEMA,version:s.type==='pair'?2:PORTABLE_VERSION,engine:q.engine||'V17',originalEngine:o.sourceEngine||q.engine||'V17',drawnDay:o.day,
   question:{domain:cats[q.cat],topic:q.sub,intent:intents[q.intent],text:q.text,days:q.days,phase:q.phase||0,goal:q.goal||0,...(q.situation?{situation:V18.cleanSituation(q.situation,q.cat,q.sub)}:{})},
-  spread:{major:[...s.ms],minor:[...s.cards],seed:s.seed},
+  spread:s.type==='pair'?{type:'pair',seed:s.seed,groups:s.groups.map(g=>({m:g.m,ms:[...g.ms],cards:[...g.cards],physicalMajors:[...g.physicalMajors],seed:g.seed}))}:{major:[...s.ms],minor:[...s.cards],seed:s.seed},
   previousSummary:String(o.summary||'').slice(0,800),...(o.originalDays!=null?{originalDays:o.originalDays}:{})}
 }
 function validInt(n,min,max){return Number.isInteger(n)&&n>=min&&n<=max}
@@ -2258,7 +2471,7 @@ function parsePortable(input){
  const fail=()=>{throw Error('不是可讀取的一卦一景卦檔，或牌組／問題資料不完整。')}
  if(typeof input!=='string'||input.length>32768)fail()
  let p;try{p=JSON.parse(input)}catch{fail()}
- if(!p||p.schema!==PORTABLE_SCHEMA||p.version!==PORTABLE_VERSION||typeof p.engine!=='string'||!/^[A-Za-z0-9.-]{1,20}$/.test(p.engine))fail()
+ if(!p||p.schema!==PORTABLE_SCHEMA||![PORTABLE_VERSION,2].includes(p.version)||typeof p.engine!=='string'||!/^[A-Za-z0-9.-]{1,20}$/.test(p.engine))fail()
  const q=p.question,s=p.spread
  if(!q||!s||!validInt(p.drawnDay,10957,twDay()+1))fail()
  const cat=cats.indexOf(q.domain),intent=intents.indexOf(q.intent)
@@ -2268,11 +2481,12 @@ function parsePortable(input){
  if(medicalQuery.test(q.text))throw Error('本系統不提供健康或醫療占卜，原卦仍可保留。')
  const ms=s.major,minor=s.minor
  const validArray=(a,max)=>Array.isArray(a)&&a.every(n=>validInt(n,0,max))&&new Set(a).size===a.length
- if(!validArray(ms,21)||ms.length<1||ms.length>3||!ms.slice(0,-1).every(amp)||amp(ms.at(-1))||
-  !validArray(minor,55)||minor.length!==3||minor.filter(n=>n>=40).length>1||!validInt(s.seed,0,4294967295))fail()
+ if(p.version===1&&(!validArray(ms,21)||ms.length<1||ms.length>3||!ms.slice(0,-1).every(amp)||amp(ms.at(-1))||
+  !validArray(minor,55)||minor.length!==3||minor.filter(n=>n>=40).length>1||!validInt(s.seed,0,4294967295)))fail()
+ if(p.version===2&&(!validPairSpread(s)||cat!==0||!PAIR_TOPICS.includes(q.topic)))fail()
  const hire=cat===1&&q.topic==='招募補人',duration=timeMode(intent)==='none'?0:q.days
- return {q:{engine:CURRENT_ENGINE,cat,sub:q.topic,intent,text:q.text.trim(),days:duration,situation:V18.cleanSituation(q.situation,cat,q.topic),phase:hire?q.phase:0,goal:hire?q.goal:0,hire,date:period(duration,new Date(p.drawnDay*86400000))},
-  s:{m:ms[0],ms:[...ms],cards:[...minor],seed:s.seed},
+ return {q:{engine:p.version===2?PAIR_ENGINE:CURRENT_ENGINE,cat,sub:q.topic,intent,text:q.text.trim(),days:duration,situation:V18.cleanSituation(q.situation,cat,q.topic),phase:hire?q.phase:0,goal:hire?q.goal:0,hire,date:period(duration,new Date(p.drawnDay*86400000))},
+  s:p.version===2?pairCanonical(s):{m:ms[0],ms:[...ms],cards:[...minor],seed:s.seed},
   day:p.drawnDay,originalDays:validInt(p.originalDays,0,90)?p.originalDays:q.days,sourceEngine:typeof p.originalEngine==='string'&&/^[A-Za-z0-9.-]{1,20}$/.test(p.originalEngine)?p.originalEngine:p.engine,
   previousEngine:p.engine,previousSummary:typeof p.previousSummary==='string'?p.previousSummary.slice(0,800):''}
 }
@@ -2282,18 +2496,18 @@ function exportReading(o){
  a.href=url;a.download='sosotarot-'+labelDay(o.day).replaceAll('/','-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000)
 }
 function replayForecast(o){
- return (o.end==null?'不限定期間':'原觀察期 '+labelDay(o.day)+' – '+labelDay(o.end))+'　｜　'+CURRENT_ENGINE+' 重新解讀（未重抽）'
+ return (o.end==null?'不限定期間':'原觀察期 '+labelDay(o.day)+' – '+labelDay(o.end))+'　｜　'+(o.q.engine||CURRENT_ENGINE)+' 重新解讀（未重抽）'
 }
 function importReading(contents){
  const p=parsePortable(contents)
- last=p.q;state=p.s;focus=-1;hide=false;paint();display()
+ last=p.q;state=p.s;pairActive=2;focus=-1;hide=false;paint();display()
  current={id:newRecordId(false),q:last,s:{...state},day:p.day,end:last.days?p.day+last.days-1:null,originalDays:p.originalDays,note:'',vote:null,
  summary:$('headline').textContent,reading:readingSnapshot(last,state,interpret(state,last)),imported:true,statsAllowed:false,
  sourceEngine:p.sourceEngine,previousEngine:p.previousEngine,previousSummary:p.previousSummary}
  records.unshift(current);persist();drawVote()
  $('form').hidden=$('history').hidden=true;$('out').hidden=false;$('resume').hidden=false
  $('forecast').textContent=replayForecast(current)
- $('replayInfo').hidden=false;$('replayInfo').textContent='原解讀 '+p.previousEngine+' → '+CURRENT_ENGINE+(p.previousSummary?'　｜　原結論：'+p.previousSummary:'')
+ $('replayInfo').hidden=false;$('replayInfo').textContent='原解讀 '+p.previousEngine+' → '+last.engine+(p.previousSummary?'　｜　原結論：'+p.previousSummary:'')
  window.scrollTo(0,0)
  return current
 }
@@ -2321,7 +2535,7 @@ function statusText(){
  $('saved').textContent=o.imported?'重新解讀僅存本機，不計入新抽牌。':!durable?'瀏覽器未開放儲存，重整後會遺失。':allow?(busy?'統計傳送中…':o.statsSent?(o.vote==null?(o.q.shareAsk||o.q.quick?'匿名統計與這句問題已送達。':'匿名統計已送達；原文仍只存本機。'):o.syncedVote===o.vote?'評價已記錄。':'評價已保存在本機，尚未確認送達。'):'本機已保留；匿名統計尚未確認送達。'):'這卦不會自動上傳；可自願分享選取內容。'
 }
 function renderReplay(o){
- $('replayInfo').hidden=!o.imported;$('replayInfo').textContent=o.imported?'原解讀 '+o.previousEngine+' → '+CURRENT_ENGINE+(o.previousSummary?'　｜　原結論：'+o.previousSummary:''):''
+ $('replayInfo').hidden=!o.imported;$('replayInfo').textContent=o.imported?'原解讀 '+o.previousEngine+' → '+(o.q.engine||CURRENT_ENGINE)+(o.previousSummary?'　｜　原結論：'+o.previousSummary:''):''
  if(o.imported)$('forecast').textContent=replayForecast(o)
 }
 function drawVote(){
@@ -2347,7 +2561,7 @@ function listPast(){
  meta.textContent=labelDay(o.day)+(o.end==null?' · 不限定期間':' – '+labelDay(o.end).slice(5))+'　·　'+cats[o.q.cat]+'　·　'+(due(o)?'到期待回顧':answers[o.vote]||'尚未回饋')
  q.textContent=o.q.text;head.textContent=o.summary;bar.className='row'
  review.textContent=pending(o)?'看原卦並回饋':'看原卦或修改';review.className='solid'
- review.onclick=()=>{current=o;last={...o.q,engine:o.q.engine||'V17'};state={...o.s};focus=-1;hide=false;paint();display();drawVote();$('history').hidden=true;$('out').hidden=false;$('feedback').scrollIntoView({block:'center'})}
+ review.onclick=()=>{current=o;last={...o.q,engine:o.q.engine||'V17'};state={...o.s};pairActive=2;focus=-1;hide=false;paint();display();drawVote();$('history').hidden=true;$('out').hidden=false;$('feedback').scrollIntoView({block:'center'})}
  del.textContent='刪除';del.onclick=()=>{if(!confirm('確定刪除這一卦和回饋？'))return;records=records.filter(x=>x!==o);if(o===current){previous=false;current=null;$('resume').hidden=true;$('q').value='';$('note').value=''}persist();listPast()}
  saveFile.textContent='匯出卦檔';saveFile.title='包含原始問題，請妥善保管';saveFile.onclick=()=>exportReading(o);bar.appendChild(review);bar.appendChild(del);bar.appendChild(saveFile);for(let el of [meta,q,head,bar])box.appendChild(el);host.appendChild(box)
  }
@@ -2403,10 +2617,10 @@ function setup(){
  loadStatsPreference();setupPortable();for(const id of ['shareRaw','shareReading','shareActual'])$(id).onchange=()=>statusText();$('sendFeedback').onclick=sendFeedback;$('retryStats').onclick=()=>syncRecord(current,{forceRating:true})
  cats.forEach((v,i)=>{let b=document.createElement('button');b.textContent=v;b.onclick=()=>choose(i);$('areas').appendChild(b)})
  ;[7,14,30,60,90].forEach(n=>{let b=document.createElement('button');b.textContent=n+' 天';b.onclick=()=>span(n);$('days').appendChild(b)})
- $('intent').innerHTML=opt(intents);$('intent').selectedIndex=1;$('limitTime').checked=false;$('limitTime').onchange=updateTime;$('intent').onchange=()=>{touched.intent=true;suggested()};$('sub').onchange=()=>{touched.sub=true;$('stage').selectedIndex=0;$('goal').value='0';$('q').value='';$('limitTime').checked=false;renderSituation(true);resetGoals()};$('stage').onchange=resetGoals;$('goal').onchange=suggested;choose(1);span(30)
- $('q').oninput=()=>$('q').setCustomValidity('');$('ask').disabled=false
- $('ask').onclick=()=>openDraw()
- $('save').onclick=()=>{let before=focus;focus=-1;paint();let a=document.createElement('a');a.download=themes[main]+'.png';a.href=cv.toDataURL();a.click();focus=before;paint()}
+ $('intent').innerHTML=opt(intents);$('intent').selectedIndex=1;$('limitTime').checked=false;$('limitTime').onchange=updateTime;$('intent').onchange=()=>{touched.intent=true;suggested()};$('sub').onchange=()=>{touched.sub=true;$('stage').selectedIndex=0;$('goal').value='0';$('q').value='';$('limitTime').checked=false;renderSituation(true);resetGoals();syncPairChoice(true)};$('stage').onchange=resetGoals;$('goal').onchange=suggested;choose(1);span(30)
+ $('q').oninput=()=>{$('q').setCustomValidity('');syncPairChoice()};$('ctxWho').onchange=()=>syncPairChoice();$('ask').disabled=false
+ $('ask').onclick=()=>{if(!pairSelected()||typeof requestAnimationFrame!=='function'){openDraw();return}const b=$('ask');b.disabled=true;b.textContent='山水成景中…';requestAnimationFrame(()=>requestAnimationFrame(()=>{try{openDraw()}finally{b.disabled=false;b.textContent='抽牌看景'}}))}
+ $('save').onclick=()=>{let before=focus;focus=-1;paint();let a=document.createElement('a');a.download=(state.type==='pair'?'兩岸觀心':themes[main])+'.png';a.href=cv.toDataURL();a.click();focus=before;paint()}
 
  $('resetZoom').onclick=()=>$('details').children[0].onclick()
  cv.onclick=()=>focus>=0?$('resetZoom').onclick():document.fullscreenElement?document.exitFullscreen():$('frame').requestFullscreen?.()
