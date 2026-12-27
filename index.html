@@ -2632,3 +2632,4 @@ const atlas={"sniff":"UklGRirFAABXRUJQVlA4WAoAAAAwAAAA5wEAPwEASUNDUMgBAAAAAAHIAA
 Promise.all(Object.keys(atlas).map(k=>new Promise((res,rej)=>{let img=images[k]=new Image();img.onload=res;img.onerror=rej;img.src='data:image/webp;base64,'+atlas[k]}))).then(setup).catch(e=>{$('range').textContent='素材載入失敗，請下載完整 HTML 再用瀏覽器開啟。';console.error(e)});
 })()
 </script></html>
+<script src="https://game.jovenven.com/count.js" data-game="tarot" async></script>
